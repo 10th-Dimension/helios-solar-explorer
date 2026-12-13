@@ -14,7 +14,6 @@ export function resolveSolarOrbitAnchor(
   bodyGroups: ReadonlyMap<string, THREE.Group>,
   focusedId: string | null,
   releasedSolarId: string | null,
-  aurora: boolean,
 ): SolarOrbitAnchor | null {
   if (![eye.x, eye.y, eye.z].every(Number.isFinite)) return null;
   for (const [id, inspection] of [
@@ -39,7 +38,7 @@ export function resolveSolarOrbitAnchor(
       center,
       minDistance:
         inspection && Number.isFinite(physicalRadius) && physicalRadius > 0
-          ? Math.max(0.3, physicalRadius * (aurora && id === 'earth' ? 0.12 : 1.14))
+          ? Math.max(0.3, physicalRadius * 1.14)
           : 5,
     };
   }

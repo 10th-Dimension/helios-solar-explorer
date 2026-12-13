@@ -11,7 +11,7 @@ import {
 } from './siriusOrbit';
 import { majorMoons, moonSizeRatio } from './majorMoons';
 import { EPOCH_LIMITS, motionAvailability } from './epochPolicy';
-import { localStellarObjects, stellarObjects, stellarSystems } from './stellar';
+import { localStellarObjects, stellarObjects, stellarSourceRecordHref, stellarSystems } from './stellar';
 import { getDestinationSystemByAnchor } from './destinationSystems';
 
 type Props = {
@@ -161,7 +161,7 @@ export function ScienceTools({
             exact future-position precision is asserted. Linear error grows away
             from the reference epoch; binary accelerations are excluded here.
           </p>
-          <a href={star.astrometry?.sourceUrl} target="_blank" rel="noreferrer">
+          <a href={stellarSourceRecordHref(star.id)} target="_blank" rel="noreferrer">
             Open catalog source
           </a>
         </div>
@@ -269,7 +269,7 @@ export function ScienceTools({
                       orbital solution.
                     </p>
                     <a
-                      href={o.astrometry?.sourceUrl}
+                      href={stellarSourceRecordHref(o.id)}
                       target="_blank"
                       rel="noreferrer"
                     >

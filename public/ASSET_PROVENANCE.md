@@ -22,7 +22,7 @@ Credit: NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS d
 
 ## Cloud map
 
-[Original JPEG](https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg) · [source record](https://visibleearth.nasa.gov/images/57747/blue-marble-clouds/77558l)
+[Bundled JPEG](./earth-clouds-nasa-2048.jpg) · [source record](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-2181/)
 
 Credit: NASA Goddard Space Flight Center; Reto Stöckli (land surface, shallow water, clouds), Robert Simmon (enhancements). Terra MODIS composite: two days of visible-light data and a third day of thermal IR near the poles. Published February 11, 2002. Grayscale luminance supplies coverage, not JPEG alpha.
 

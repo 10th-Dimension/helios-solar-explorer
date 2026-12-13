@@ -281,7 +281,6 @@ for (const r of records)
       pointerStart: { x: 10, y: 10 },
       easeInOutCubic: (t) => t,
       renderer: { domElement: { style: {} } },
-      auroraPreviewRef: { current: false },
       onSelectExoplanetRef: { current: (id) => (selection = id) },
       onSelectSystemObjectRef: { current: (id) => (selection = id) },
       onArriveRef: { current: (id) => (arrived = id) },

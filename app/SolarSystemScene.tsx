@@ -205,7 +205,6 @@ type SceneProps = {
   stellarEpoch?: number;
   graphicsQuality: GraphicsQuality | 'AUTO';
   eventPreview: number;
-  auroraPreview: boolean;
   pauseAnimations?: boolean;
   selectedId: string | null;
   solarInspectionId?: string | null;
@@ -251,7 +250,6 @@ type SceneRuntime = {
   solarNavigationAspect: number;
   applyQuality: (quality: GraphicsQuality | 'AUTO') => void;
   previewEvents: () => void;
-  frameAurora: (enabled: boolean) => void;
   camera: THREE.PerspectiveCamera;
   controls: UniverseOrbitControls;
   bodyGroups: Map<string, THREE.Group>;
@@ -546,7 +544,6 @@ export default function SolarSystemScene({
   onDestinationFocusRelease,
   graphicsQuality,
   eventPreview,
-  auroraPreview,
   pauseAnimations = false,
   selectedId,
   solarInspectionId,
@@ -659,15 +656,10 @@ export default function SolarSystemScene({
   const [sceneScale, setSceneScale] = useState<CosmicScale>('SYSTEM');
   const [webglError, setWebglError] = useState(false);
   const qualityRef = useRef(graphicsQuality);
-  const auroraPreviewRef = useRef(auroraPreview);
   const pauseAnimationsRef = useRef(pauseAnimations);
   useEffect(() => {
     pauseAnimationsRef.current = pauseAnimations;
   }, [pauseAnimations]);
-  useEffect(() => {
-    auroraPreviewRef.current = auroraPreview;
-    runtimeRef.current?.frameAurora(auroraPreview);
-  }, [auroraPreview]);
   const hoveredStellarRef = useRef<string | null>(null);
   useEffect(() => {
     qualityRef.current = graphicsQuality;
@@ -727,7 +719,6 @@ export default function SolarSystemScene({
     ) {
       releaseInspectionControls(runtime.controls);
       // RELEASE ends ownership now, not only after a later distance crossing.
-      // Clearing before the callback also prevents aurora return-pose snapping.
       if (runtime.focusedId) {
         runtime.releasedInspection = { id: runtime.focusedId, domain: 'solar' };
         runtime.focusedId = null;
@@ -2037,92 +2028,10 @@ export default function SolarSystemScene({
       tieredTextures.forEach(resizeTexture);
       host.dataset.quality = currentQuality;
     };
-    let auroraReturnView: {
-      position: THREE.Vector3;
-      target: THREE.Vector3;
-      fov: number;
-    } | null = null;
-    const frameAurora = (enabled: boolean) => {
-      const earth = bodyGroups.get('earth');
-      const runtime = runtimeRef.current;
-      if (!earth || runtime?.focusedId !== 'earth') {
-        auroraReturnView = null;
-        return;
-      }
-      scene.updateMatrixWorld(true);
-      const center = earth.getWorldPosition(new THREE.Vector3());
-      const mesh = earth.userData.bodyMesh as THREE.Mesh;
-      const pole = new THREE.Vector3(0.16, 0.98, -0.12)
-        .normalize()
-        .applyQuaternion(mesh.getWorldQuaternion(new THREE.Quaternion()));
-      const night = center
-        .clone()
-        .sub(bodyGroups.get('sun')!.getWorldPosition(new THREE.Vector3()))
-        .normalize();
-      night.addScaledVector(pole, -night.dot(pole)).normalize();
-      const direction = night
-        .clone()
-        .multiplyScalar(0.788)
-        .addScaledVector(pole, 0.616)
-        .normalize();
-      const targetDirection = night
-        .multiplyScalar(0.375)
-        .addScaledVector(pole, 0.927)
-        .normalize();
-      const radius =
-        (earth.userData.entity as SpatialEntity).renderRadius *
-        mesh.getWorldScale(new THREE.Vector3()).x;
-      if (!enabled) {
-        if (
-          auroraReturnView &&
-          !runtime.stellarTravel &&
-          (!runtime.transition || runtime.transition.targetId === 'earth')
-        ) {
-          runtime.transition = null;
-          controls.enabled = true;
-          camera.position.copy(auroraReturnView.position);
-          controls.target.copy(auroraReturnView.target);
-          camera.fov = auroraReturnView.fov;
-          camera.updateProjectionMatrix();
-          controls.minDistance = Math.max(0.65, radius * 1.14);
-          controls.update();
-        }
-        auroraReturnView = null;
-        return;
-      }
-      controls.freeLook = false;
-      controls.clearMotion();
-      auroraReturnView = {
-        position: camera.position.clone(),
-        target: controls.target.clone(),
-        fov: camera.fov,
-      };
-      controls.enabled = false;
-      runtime.transition = {
-        startAt: performance.now(),
-        duration:
-          pauseAnimationsRef.current ||
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            ? 80
-            : 1600,
-        fromPosition: camera.position.clone(),
-        toPosition: center.clone().addScaledVector(direction, radius * 1.35),
-        fromTarget: controls.target.clone(),
-        toTarget: center
-          .clone()
-          .addScaledVector(targetDirection, radius * 1.026),
-        targetId: 'earth',
-        targetDomain: 'solar',
-        targetRadius: radius,
-        fromFov: camera.fov,
-        toFov: 43,
-      };
-    };
     runtimeRef.current = {
       canonicalOverviewResizeEligible: true,
       solarNavigationAspect: initialAspect,
       applyQuality,
-      frameAurora,
       previewEvents: () => {
         eventPreviewUntil = performance.now() + 16000;
       },
@@ -3278,7 +3187,6 @@ export default function SolarSystemScene({
             interiorVisible: [...bodyGroups.values()].some((group) =>
               Boolean(group.userData.interiorGroup?.visible),
             ),
-            auroraPreview: auroraPreviewRef.current,
             originOffset: runtime.renderOriginOffset,
           },
           camera.position,
@@ -3421,7 +3329,6 @@ export default function SolarSystemScene({
           bodyGroups,
           rt.focusedId,
           released,
-          auroraPreviewRef.current,
         );
       }
       const visibleInScene = (group: THREE.Object3D) => {
@@ -4484,10 +4391,7 @@ export default function SolarSystemScene({
             controls.minDistance = targetEntity
               ? Math.max(
                   0.3,
-                  targetEntity.renderRadius *
-                    (auroraPreviewRef.current && targetEntity.id === 'earth'
-                      ? 0.12
-                      : 1.14),
+                  targetEntity.renderRadius * 1.14,
                 )
               : 5;
             // A finite inspection cap used to trap every approached world.
@@ -4743,22 +4647,6 @@ export default function SolarSystemScene({
           // Clearing only inspection state avoids a Home flight or camera snap.
           onArriveRef.current(null);
         }
-      }
-      if (
-        auroraPreviewRef.current &&
-        runtime?.focusedId === 'earth' &&
-        !runtime.transition
-      ) {
-        const earth = bodyGroups.get('earth')!;
-        const center = earth.getWorldPosition(new THREE.Vector3());
-        const radius =
-          (earth.userData.entity as SpatialEntity).renderRadius *
-          earth.getWorldScale(new THREE.Vector3()).x;
-        const offset = camera.position.clone().sub(center);
-        if (offset.length() < radius * 1.035)
-          camera.position
-            .copy(center)
-            .add(offset.normalize().multiplyScalar(radius * 1.035));
       }
       if (runtime && !runtime.transition && !runtime.stellarTravel) {
         const focusId =
@@ -5039,7 +4927,7 @@ export default function SolarSystemScene({
         'AURORAL_OVAL',
         elapsed,
         64,
-        now < eventPreviewUntil || auroraPreviewRef.current,
+        true, // Keep the illustrative aurora visible without owning the camera.
       );
       const previewDirection = bodyGroups
         .get('sun')!
@@ -5131,9 +5019,7 @@ export default function SolarSystemScene({
       if (Math.floor(now / 1000) !== Math.floor((now - frameInterval) / 1000)) {
         host.dataset.solarActivity = solarEvent.intensity.toFixed(3);
         host.dataset.auroraActivity = auroralEvent.intensity.toFixed(3);
-        host.dataset.auroraMode = auroraPreviewRef.current
-          ? 'STRONG_PREVIEW'
-          : 'PROCEDURAL_CYCLE';
+        host.dataset.auroraMode = 'ALWAYS_ON';
         host.dataset.earthOutline = 'NONE';
         host.dataset.wheelInputPeak = wheelInputPeak.toFixed(1);
         host.dataset.wheelAppliedPeak = wheelAppliedPeak.toFixed(1);

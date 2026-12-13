@@ -377,7 +377,6 @@ for (const aspect of aspects)
         solarSystem,
         controls: r.controls,
         renderer: { domElement: { style: {} } },
-        auroraPreviewRef: { current: false },
         onArriveRef: { current: (id) => (callback = id) },
       });
       assert.equal(callback, targetId, 'real arrival callback preserved');

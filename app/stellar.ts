@@ -245,6 +245,11 @@ export function separationLightYears(fromId: string | null, toId: string, epoch:
   return Math.hypot(destination.x - origin.x, destination.y - origin.y, destination.z - origin.z);
 }
 
+/** Link to Helios's cited historical record, independent of catalog outages. */
+export function stellarSourceRecordHref(id: string): string {
+  return id === 'sol' ? 'https://science.nasa.gov/sun/' : '/source-record/' + encodeURIComponent(id);
+}
+
 export function getStellarObject(id: string) {
   return stellarObjects.find((object) => object.id === id);
 }

@@ -1,3 +1,4 @@
+import { nebulaNavigationRoutes, pickNebulaRoute, visibleNebulaRoutes } from './nebulaNavigation';
 import {
   AtlasPickGesture,
   atlasApproachIntent,
@@ -594,12 +595,20 @@ export class GalaxyDomain {
     if (
       !this.active ||
       !click ||
-      this.transit ||
-      !['atlas', 'milky-way'].includes(this.state.view)
+      this.transit
     )
       return;
-    const rect = this.canvas.getBoundingClientRect(),
-      ray = new THREE.Raycaster();
+    const rect = this.canvas.getBoundingClientRect();
+    if (galaxyById(this.state.view)?.kind === 'nebula') {
+      const id = pickNebulaRoute(
+        this.projectNebulaRoutes(),
+        e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height,
+      );
+      if (id) this.command({ sequence: 0, action: 'visit', id });
+      return;
+    }
+    if (!['atlas', 'milky-way'].includes(this.state.view)) return;
+    const ray = new THREE.Raycaster();
     ray.setFromCamera(
       new THREE.Vector2(
         ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -2623,6 +2632,13 @@ export class GalaxyDomain {
       this.lastEmit = now;
     }
   }
+  private projectNebulaRoutes() {
+    this.camera.updateMatrixWorld();
+    return nebulaNavigationRoutes(this.state.view).map((route) => {
+      const {x, y, z} = this.pose(route.id).target.project(this.camera);
+      return { ...route, x, y, z };
+    });
+  }
   private publish() {
     this.state.freeRoam = this.controls.freeLook;
     this.state.history = this.history.length;
@@ -2660,6 +2676,11 @@ export class GalaxyDomain {
           name: record.name,
           p: nebulaHostAnchor(record, galaxyById(record.parent!)!),
         });
+      }
+      if (galaxyById(this.state.view)?.kind === 'nebula') {
+        for (const {id, name, x, y} of visibleNebulaRoutes(this.projectNebulaRoutes())) {
+          labels.push({ id, name, x: (x + 1) * 50, y: (1 - y) * 50 });
+        }
       }
       for (const a of anchors) {
         const p = a.p.project(this.camera);

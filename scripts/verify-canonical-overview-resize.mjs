@@ -15,7 +15,7 @@ function harness(guard=canResizeCanonicalOverview){
  const camera=new THREE.PerspectiveCamera(60,390/844,.035,65000);camera.position.copy(overview(camera.aspect));
  const controls={enabled:true,freeLook:false,target:new THREE.Vector3()};
  const runtime={canonicalOverviewResizeEligible:true,cosmicScale:'SYSTEM',transition:null,stellarTravel:null,focusedId:null,focusedExoplanetId:null,focusedSystemObjectId:null,releasedInspection:null,releasedDestinationId:null,renderOriginOffset:new THREE.Vector3()};
- const context={camera,controls,host:{clientWidth:1920,clientHeight:855},runtimeRef:{current:runtime},followingRef:{current:true},arrivedStellarRef:{current:null},auroraPreviewRef:{current:false},galaxy:null,galaxyLoading:false,galaxyLost:false,bodyGroups:new Map(),canResizeCanonicalOverview:guard,systemOverviewCamera:overview,solarOverviewFrame,renderer:{setSize(){}},applyQuality(){},qualityRef:{current:'AUTO'}};
+ const context={camera,controls,host:{clientWidth:1920,clientHeight:855},runtimeRef:{current:runtime},followingRef:{current:true},arrivedStellarRef:{current:null},galaxy:null,galaxyLoading:false,galaxyLost:false,bodyGroups:new Map(),canResizeCanonicalOverview:guard,systemOverviewCamera:overview,solarOverviewFrame,renderer:{setSize(){}},applyQuality(){},qualityRef:{current:'AUTO'}};
  context.resize=vm.runInNewContext(compile(resizeSource+'onResize;'),context);return context;
 }
 let cases=0;
@@ -40,7 +40,6 @@ const mutations={
  releasedInspection:x=>x.runtimeRef.current.releasedInspection={},
  releasedDestination:x=>x.runtimeRef.current.releasedDestinationId='sirius-a',
  interior:x=>x.bodyGroups.set('earth',{userData:{interiorGroup:{visible:true}}}),
- aurora:x=>x.auroraPreviewRef.current=true,
  origin:x=>x.runtimeRef.current.renderOriginOffset.x=.001,
  target:x=>x.controls.target.x=.001,
  up:x=>x.camera.up.x=.001,
@@ -74,7 +73,7 @@ const rearmMatch = source.match(/runtime\.canonicalOverviewResizeEligible\s*=\s*
 assert.ok(rearmMatch, 'only a solar overview arrival may rearm resizing');
 assert(compact(source).includes('if(/^[wasdqe]$/i.test(event.key))invalidateOverviewResize()'));
 assert.match(source, /\bif\s*\(\s*runtime\?\.transition\s*\|\|\s*runtime\?\.stellarTravel\s*\)\s*(?:\{\s*)?invalidateOverviewResize\(\)/, 'An actual transition checks ownership and invalidates the overview before any other action');
-console.log(`Canonical overview resize: ${cases} actual-handler cases passed, including 23 independent protected states and 23 removed-guard controls; bidirectional responsive overview stays Solar.`);
+console.log(`Canonical overview resize: ${cases} actual-handler cases passed, including ${Object.keys(mutations).length} protected states and as many removed-guard controls; bidirectional responsive overview stays Solar.`);
 
 // Execute accepted-key ownership bookkeeping, not just its source spelling.
 class Element {constructor(ui=false){this.ui=ui;}closest(){return this.ui;}}

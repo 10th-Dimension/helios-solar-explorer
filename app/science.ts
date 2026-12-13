@@ -1,5 +1,5 @@
 import { worlds, type Confidence } from './worlds.ts';
-import { stellarObjects, distanceLightYears, STELLAR_EPOCH_POLICY } from './stellar.ts';
+import { stellarObjects, stellarSourceRecordHref, distanceLightYears, STELLAR_EPOCH_POLICY } from './stellar.ts';
 import { exoplanets } from './exoplanets.ts';
 import { nearbyCatalog } from './nearbyCatalog.ts';
 
@@ -144,7 +144,7 @@ for (const world of worlds) {
 for (const star of stellarObjects) {
   const a = star.astrometry;
   if (!a) continue;
-  const id = source('simbad.' + star.id, a.sourceLabel, 'CDS/SIMBAD', a.sourceUrl, { retrievedOn: a.queriedOn, scope: 'Record identity, source position and parallax; linked bibliography belongs to the catalog epoch, not this app release.' });
+  const id = source('simbad.' + star.id, a.sourceLabel, 'CDS/SIMBAD', stellarSourceRecordHref(star.id), { retrievedOn: a.queriedOn, scope: 'Record identity, source position and parallax; linked bibliography belongs to the catalog epoch, not this app release.' });
   const expansionRow = nearbyCatalog.some(row => row.id === star.id);
   add({ id: 'stellar.' + star.id + '.astrometry', title: star.name + ': source position', value: 'RA ' + a.rightAscensionDeg + '°, Dec ' + a.declinationDeg + '°; parallax ' + a.parallaxMas + ' mas',
     confidence: 'measured', sourceIds: [id, ...(expansionRow ? ['snapshot.simbad'] : [])], verification: expansionRow ? 'snapshot-matched' : 'review-needed',
@@ -219,7 +219,13 @@ export function validateScienceGraph(items: readonly ScientificClaim[] = claimRe
   }
   for (const [id, reference] of Object.entries(references)) {
     if (id !== reference.id || !reference.organization || !reference.scope) errors.push(id + ': invalid source metadata');
-    try { if (new URL(reference.url).protocol !== 'https:') errors.push(id + ': source must use HTTPS'); } catch { errors.push(id + ': invalid source URL'); }
+    const starId = id.startsWith('simbad.') ? id.slice('simbad.'.length) : null;
+    const isCitedLocalRecord = starId !== null
+      && stellarObjects.some((star) => star.id === starId && star.astrometry)
+      && reference.url === stellarSourceRecordHref(starId);
+    if (!isCitedLocalRecord) {
+      try { if (new URL(reference.url).protocol !== 'https:') errors.push(id + ': source must use HTTPS'); } catch { errors.push(id + ': invalid source URL'); }
+    }
     for (const date of [reference.publishedOn, reference.observedOn, reference.retrievedOn, reference.checkedOn]) {
       if (date !== null && !validDate(date)) errors.push(id + ': invalid source date');
     }

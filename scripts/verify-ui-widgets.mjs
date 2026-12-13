@@ -5,7 +5,7 @@ import ts from 'typescript';
 import * as jsx from 'react/jsx-runtime';
 import {checkedObservation,playbackStep} from '../app/observedWeather.ts';
 import {claimsForContext,claimsById,confidenceExplanations,scientificSources,verificationExplanations} from '../app/science.ts';
-import {localStellarObjects} from '../app/stellar.ts';
+import {getStellarObject,localStellarObjects} from '../app/stellar.ts';
 const archive=JSON.parse(readFileSync(new URL('../data/observed-weather.json',import.meta.url),'utf8'));
 function harness(filename,name,dependencies={}){
  const src=readFileSync(new URL(`../app/${filename}`,import.meta.url),'utf8');
@@ -50,7 +50,23 @@ for(const claim of Object.values(claimsById)){
  let t=h.render({claimIds:[claim.id]});assert.equal(nodes(t,n=>n.type==='article').length,0);
  const detail={open:true};t.props.onToggle({target:detail,currentTarget:detail});t=h.render({claimIds:[claim.id]});
  assert.equal(nodes(t,n=>n.type==='h4').map(text)[0],claim.title);if(claim.value===null)assert.match(text(t),/Unknown [—-] not supplied/);
- const refs=nodes(t,n=>n.type==='a');for(const ref of refs){assert.match(ref.props.href,/^https:\/\//);assert.equal(ref.props.target,'_blank');assert.match(ref.props.rel,/noopener/);}links+=refs.length;
+ const refs=nodes(t,n=>n.type==='a');
+ for(const ref of refs){
+  const href=ref.props.href;
+  if(href.startsWith('/source-record/')){
+   const prefix='simbad.';
+   const cited=claim.sourceIds.find(id=>id.startsWith(prefix)&&scientificSources[id].url===href);
+   assert.ok(cited, 'A same-origin record must be an exact source for this claim');
+   const star=getStellarObject(cited.slice(prefix.length));
+   assert.ok(star?.astrometry, 'The cited star must have published astrometry');
+   assert.equal(href,'/source-record/'+encodeURIComponent(star.id));
+  }else{
+   assert.match(href,/^https:\/\//);
+  }
+  assert.equal(ref.props.target,'_blank');
+  assert.match(ref.props.rel,/noopener/);
+ }
+ links+=refs.length;
  t.props.onToggle({target:{open:false},currentTarget:detail});t=h.render({claimIds:[claim.id]});assert.equal(nodes(t,n=>n.type==='article').length,1,'Nested disclosure must not collapse the parent inspector');
  detail.open=false;t.props.onToggle({target:detail,currentTarget:detail});t=h.render({claimIds:[claim.id]});assert.equal(nodes(t,n=>n.type==='article').length,0);inspected++;
 }

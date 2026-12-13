@@ -27,12 +27,12 @@ The Solar System, local catalog, science tools and four guided lessons are still
 - **Look inside.** Select regions in interactive 3D cutaways and discover the evidence behind interior models.
 - **Learn in the same scene.** Four guided journeys connect exploration with explanations, questions and written alternatives. Pause and resume your lesson in the same browser.
 - **See how we know.** Inspect sources and distinguish measured properties, inferred models, uncertain claims, unknowns and illustrative visuals.
-- **Choose your view.** Adjust graphics quality, hide the HUD, inspect Earth's historical day/night imagery, or try an illustrative aurora preview.
+- **Choose your view.** Adjust graphics quality, hide the HUD, or see Earth's illustrative aurora alongside historical day/night imagery.
 - **Use the Science workbench.** Change the catalog epoch, compare sourced moon records, inspect the fitted Sirius relative orbit, play archived SDO observations or record local resource samples.
 
 The original design rule still applies: **the universe is the interface**. Drag to orbit, approach a visible target, select a star by its persistent name or release into six-axis drift without replacing the canvas. Open information when you need it.
 
-Look for NASA's historical day, cloud and night-light Earth imagery, the procedural aurora and polar-night preview, Saturn's and Uranus's rings, and the Sun's labeled false-color plasma view. These are sourced or illustrative visualizations, not live views. Interior callouts connect the selected region to its explanation; bodies don't just open a separate fact sheet.
+Look for NASA's historical day, cloud and night-light Earth imagery, the procedural aurora, Saturn's and Uranus's rings, and the Sun's labeled false-color plasma view. These are sourced or illustrative visualizations, not live views. Interior callouts connect the selected region to its explanation; bodies don't just open a separate fact sheet.
 
 | Solar System | Local Neighborhood and control hub |
 | --- | --- |

@@ -1,5 +1,5 @@
 import { exoplanets } from './exoplanets.ts';
-import { getStellarObject, getStellarSystem, localStellarObjects, stellarObjects } from './stellar.ts';
+import { getStellarObject, stellarSourceRecordHref, getStellarSystem, localStellarObjects, stellarObjects } from './stellar.ts';
 import type { Confidence } from './worlds';
 import { siriusRenderPosition } from './siriusOrbit.ts';
 
@@ -114,7 +114,7 @@ export const destinationSystems: DestinationSystemRecord[] = [
     provenance: [
       { label: 'Bond et al. 2017 — Tables 2, 4 and 5', url: 'https://arxiv.org/html/1703.10625v1', supports: 'Seven-element relative visual fit, scalar errors and adopted parallax; physical semimajor axis is calculated from angular axis/parallax', queriedOn: '2026-11-03' },
       { label: 'NASA Hubble · The Dog Star, Sirius, and its Tiny Companion', url: 'https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/', supports: 'Sirius B classification, approximately 50-year period, and 19.7 AU relative semimajor axis', queriedOn: '2026-08-24' },
-      { label: 'USNO · Sixth Catalog of Orbits of Visual Binary Stars', url: 'https://crf.usno.navy.mil/data_products/WDS/orb6/orb6.html', supports: 'Authoritative visual-binary orbit catalog and orbital-element conventions', queriedOn: '2026-08-24' },
+      { label: 'USNO · Sixth Catalog of Orbits of Visual Binary Stars', url: 'https://www.astro.gsu.edu/wds/orb6.html', supports: 'Authoritative visual-binary orbit catalog and orbital-element conventions', queriedOn: '2026-08-24' },
     ],
   },
 ];
@@ -135,7 +135,7 @@ for (const anchor of localStellarObjects.filter(object => object.id !== 'sol')) 
     orientation:[.08,.2,0],arrivalStandOff:Math.max(85,planets.length*18+30),
     coordinatePolicy:{scientificFrame:'ANCHOR_RELATIVE',scientificDistanceUnit:'AU',renderTransform:'DESTINATION_COMPRESSED',phasePolicy:'ILLUSTRATIVE_FIXED_PHASE'},bodies,
     orbits:planets.map(planet=>({id:planet.id+'-orbit',bodyId:planet.id+'-body',scientific:{semiMajorAxis:planet.semiMajorAxisAU,unit:'AU',period:planet.orbitalPeriodDays,periodUnit:'day',confidence:'measured'},render:{radius:planet.renderOrbit,inclinationDeg:planet.inclination,phaseRad:planet.phase}})),
-    provenance:[{label:anchor.astrometry?.sourceLabel ?? 'SIMBAD',url:anchor.astrometry?.sourceUrl ?? 'https://simbad.cds.unistra.fr/',supports:'Catalog identity, position and spectral class; companion visual layout is illustrative',queriedOn:'2026-10-23'},...(planets.length ? [{label:'NASA Exoplanet Archive PSCompPars',url:'https://exoplanetarchive.ipac.caltech.edu/',supports:'Noncontroversial confirmed-planet rows and orbital parameters',queriedOn:'2026-10-23'}] : [])],
+    provenance:[{label:anchor.astrometry?.sourceLabel ?? 'SIMBAD',url:stellarSourceRecordHref(anchor.id),supports:'Catalog identity, position and spectral class; companion visual layout is illustrative',queriedOn:'2026-10-23'},...(planets.length ? [{label:'NASA Exoplanet Archive PSCompPars',url:'https://exoplanetarchive.ipac.caltech.edu/',supports:'Noncontroversial confirmed-planet rows and orbital parameters',queriedOn:'2026-10-23'}] : [])],
   });
 }
 

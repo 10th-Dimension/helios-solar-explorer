@@ -56,8 +56,11 @@ assert.equal(sha(canon(post)), '6b7f44ffa16c023acb1f4542daf3c849d35182a95ce23ff8
   'v35 host extinction, final lens blend and canvas alpha are unchanged');
 assert.match(source, /diskEmissionAttenuation: \{ value: 0 \}/, "Unbound shader uniform preserves v35 brightness");
 assert.match(source, /u\.diskEmissionAttenuation\.value = 1 - blackHoleDiskEmissionGain\(visibility\);\s*renderer\.setRenderTarget\(this\.traced\);/);
-assert.equal(sha(readFileSync(new URL('../app/cosmicJourney.ts', import.meta.url))),
-  '48d7035c9af733e73f628c9d056bf343f4b68083309b8e74388894c505d9d140', 'Exact v35 visibility function');
+const journey = readFileSync(new URL('../app/cosmicJourney.ts', import.meta.url), 'utf8');
+const openGravityReference = 'https://arxiv.org/abs/2101.12098';
+assert.equal(journey.split(openGravityReference).length - 1, 1, 'Exactly one reference migrated');
+assert.equal(sha(journey.replace(openGravityReference, 'https://doi.org/10.1051/0004-6361/202040208')),
+  '48d7035c9af733e73f628c9d056bf343f4b68083309b8e74388894c505d9d140', 'Exact v35 visibility code, ignoring only the reviewed GRAVITY link change');
 // Bind the original render/LOD/camera bodies, not unrelated pointer handlers in the same class.
 // The original v37 render/update bodies predate named multi-galaxy flights and cursor zoom.
 // Lock the formatted v39 camera methods independently of the unchanged trace and compositor tests.
@@ -68,7 +71,7 @@ assert.ok(canon(domain).includes('constscenicGalaxyVisit=t.namedGalaxyVisit&&!t.
 for (const [from, until, expected] of [
   ['  private pose(view:', '  private replaceModel(', '5361d4b465190650520dbe3df8bb7faaa8adeb163dd4fabc713637f501c9ffc5'],
   ['  render(renderer:', '  private anchorLocalReverse(', 'eb5cc0e70b0a39e076694e72f9e7010ac0a0feced35b400d81edefd1f4748339'],
-  ['  update(now:', '  private publish()', '7c07f3f42bcd2894fdf3b8ea31e4a9b288bf31aea47597cb1d79e1395654bce3'],
+  ['  update(now:', '  private projectNebulaRoutes()', '7c07f3f42bcd2894fdf3b8ea31e4a9b288bf31aea47597cb1d79e1395654bce3'],
 ]) {
   const start = domain.indexOf(from), end = domain.indexOf(until, start);
   assert.ok(start >= 0 && end > start, 'Missing camera/renderer boundary ' + from);

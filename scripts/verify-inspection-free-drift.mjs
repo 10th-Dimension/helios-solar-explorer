@@ -473,12 +473,9 @@ assert(
   c.object.position.z + r.renderOriginOffset.z > 6,
   'first post-travel free frame is swept from arrival',
 );
-// Manual RELEASE during scripted Solar/stellar travel is ignored. Clearing
-// Earth ownership precedes the aurora-off callback, avoiding its saved-pose jump.
-const aurora = nodes.find(
-  (n) => ts.isVariableDeclaration(n) && n.name.getText(file) === 'frameAurora',
-);
-for (const mode of ['transition', 'stellarTravel', 'aurora']) {
+// Manual RELEASE during scripted Solar/stellar travel is ignored. Ordinary
+// Earth release leaves the camera and pivot untouched with the aurora visible.
+for (const mode of ['transition', 'stellarTravel', 'ordinary']) {
   const c = controls(20);
   c.domElement.focus = () => {};
   const runtime = {
@@ -493,30 +490,35 @@ for (const mode of ['transition', 'stellarTravel', 'aurora']) {
     followingRef: { current: true },
     runtimeRef: { current: runtime },
     releaseInspectionControls,
-    auroraReturnView: { position: new THREE.Vector3(900, 800, 700) },
-    bodyGroups: new Map([['earth', {}]]),
   });
-  const frameAurora = vm.runInContext(
-    code('(' + aurora.initializer.getText(file) + ')'),
-    scope,
-  );
   scope.onArriveRef = {
-    current: () => {
+    current: (id) => {
       callbacks++;
-      frameAurora(false);
+      assert.equal(id, null);
+      assert.equal(runtime.focusedId, null, 'Release clears ownership before the callback');
     },
   };
   const p = c.object.position.clone();
+  const target = c.target.clone();
+  const fov = c.object.fov;
   vm.runInContext(
     code('(' + followingEffect.arguments[0].getText(file) + ')()'),
     scope,
   );
-  assert.equal(callbacks, mode === 'aurora' ? 1 : 0);
-  near(c.object.position, p, 'no release/aurora return snap');
-  if (mode === 'aurora') assert.equal(scope.auroraReturnView, null);
+  assert.equal(callbacks, mode === 'ordinary' ? 1 : 0);
+  near(c.object.position, p, 'no release camera snap');
+  near(c.target, target, 'no release pivot snap');
+  assert.equal(c.object.fov, fov);
+  if (mode === 'ordinary') {
+    assert.equal(runtime.releasedInspection?.id, 'earth');
+    assert.equal(runtime.releasedInspection?.domain, 'solar');
+  } else {
+    assert.equal(runtime.focusedId, 'earth');
+    assert.equal(runtime.releasedInspection, undefined);
+  }
 }
 console.log(
-  'Residual wheel, Solar/stellar/rebased return guard, scripted manual-release immunity and aurora cleanup regressions pass.',
+  'Residual wheel, Solar/stellar/rebased return guard, scripted manual-release immunity and ordinary Earth handoff regressions pass.',
 );
 
 await import('./verify-inspection-reentry.mjs');

@@ -31,6 +31,7 @@ import {
   localStellarObjects,
   distanceLightYears,
   getStellarObject,
+  stellarSourceRecordHref,
   getStellarSystem,
   separationLightYears,
   STELLAR_EPOCH_POLICY,
@@ -611,9 +612,8 @@ function CatalogPanel({
           <a
             className="catalog-source"
             href={
-              getStellarObject(selected.id)?.astrometry?.sourceUrl ??
               getExoplanet(selected.id)?.provenance.sourceUrl ??
-              'https://science.nasa.gov/sun/'
+              stellarSourceRecordHref(selected.id)
             }
             target="_blank"
             rel="noreferrer"
@@ -826,7 +826,6 @@ export default function Home() {
   const [eventPreview, setEventPreview] = useState(0);
   const [stellarEpoch, setStellarEpoch] = useState<number>(2026.81);
   const [pauseAnimations, setPauseAnimations] = useState(false);
-  const [auroraPreview, setAuroraPreview] = useState(false);
   const [experienceMode, setExperienceMode] =
     useState<ExperienceMode>('EXPLORE');
   const [selectedCatalogId, setSelectedCatalogId] =
@@ -1271,7 +1270,6 @@ export default function Home() {
       if (!id) {
         // A scroll/pinch departure ends inspection without issuing a Home flight.
         setInteriorMode(false);
-        setAuroraPreview(false);
         setDetailOpen(false);
         setCompareOpen(false);
         setFollowing(true);
@@ -2680,9 +2678,6 @@ export default function Home() {
           pauseAnimations={pauseAnimations}
           graphicsQuality={graphicsQuality}
           eventPreview={eventPreview}
-          auroraPreview={
-            auroraPreview && focusedId === 'earth' && !interiorMode
-          }
           selectedId={selectedId}
           solarInspectionId={focusedId}
           selectedStellarId={selectedStellarId}
@@ -3162,7 +3157,6 @@ export default function Home() {
                           aria-pressed={interiorMode}
                           onClick={() => {
                             setDetailOpen(false);
-                            setAuroraPreview(false);
                             setInteriorMode((open) => {
                               if (!open)
                                 setActiveLayer(world.layers.length - 1);
@@ -3183,21 +3177,6 @@ export default function Home() {
                         </button>
                       </>
                     )}
-                    {!sceneUnavailable && world.id === 'earth' && (
-                      <button
-                        aria-label="Strong aurora preview"
-                        aria-pressed={auroraPreview}
-                        className={auroraPreview ? 'active' : ''}
-                        onClick={() => {
-                          setInteriorMode(false);
-                          setDetailOpen(false);
-                          setFollowing(true);
-                          setAuroraPreview((value) => !value);
-                        }}
-                      >
-                        {auroraPreview ? 'AURORA ON' : 'AURORA'}
-                      </button>
-                    )}
                     <button onClick={returnToOrdinaryHome}>SYSTEM</button>
                   </div>
                   <p>
@@ -3205,9 +3184,7 @@ export default function Home() {
                       ? 'WORLD INFORMATION · 3D UNAVAILABLE'
                       : world.id === 'sun'
                         ? 'ENHANCED SOLAR COMPOSITE · RED FALSE-COLOR ACTIVITY VIEW · ILLUSTRATIVE, NOT LIVE'
-                        : world.id === 'earth' && auroraPreview
-                          ? 'STRONG AURORA PREVIEW · ILLUSTRATIVE · STAYS ON UNTIL SWITCHED OFF · DRAG TO ORBIT'
-                          : localCameraMode?.mode === 'free-roam'
+                        : localCameraMode?.mode === 'free-roam'
                             ? 'FREE ROAM · WASD to move · Q/E vertical · Shift accelerates'
                             : localCameraMode?.mode === 'orbit'
                               ? 'ORBIT · drag to circle · use Camera mode to switch'
@@ -3557,22 +3534,21 @@ export default function Home() {
               ? `${world.name}: J2000 pole, ${getBodyOrientation(world.id)?.obliquityDeg}° obliquity; visual spin accelerated 1080×. Phase and cutaway geometry are illustrative.`
               : 'Scientific positions and distances remain separate from compressed display spacing and exaggerated sizes.'}
           </p>
-          <button
-            className="science-preview"
-            onClick={() => {
-              if (galaxyState.active) sendGalaxyCommand('exit');
-              if (focusedId === 'earth') {
-                setInteriorMode(false);
-                setAuroraPreview(true);
-              } else setEventPreview((n) => n + 1);
-              setDataOpen(false);
-            }}
-          >
-            {galaxyState.active && 'RETURN TO SAVED VIEW AND '}
-            {focusedId === 'earth'
-              ? 'SHOW STRONG EARTH AURORA'
-              : 'PREVIEW ILLUSTRATIVE SOLAR ACTIVITY'}
-          </button>
+          {focusedId === 'earth' ? (
+            <p className="science-lead">Earth’s aurora is illustrative and stays visible without changing the camera.</p>
+          ) : (
+            <button
+              className="science-preview"
+              onClick={() => {
+                if (galaxyState.active) sendGalaxyCommand('exit');
+                setEventPreview((n) => n + 1);
+                setDataOpen(false);
+              }}
+            >
+              {galaxyState.active && 'RETURN TO SAVED VIEW AND '}
+              PREVIEW ILLUSTRATIVE SOLAR ACTIVITY
+            </button>
+          )}
           {focusedId === 'saturn' && (
             <p className="science-lead">
               Ring-to-globe intersections use the displayed ring geometry. Ring
@@ -3662,11 +3638,11 @@ export default function Home() {
               NASA Sun Science ↗
             </a>
             <a
-              href="https://simbad.cds.unistra.fr/simbad/"
+              href="https://github.com/10th-Dimension/helios-solar-explorer/blob/main/data/simbad-snapshot.json"
               target="_blank"
               rel="noreferrer"
             >
-              SIMBAD Astronomical Database ↗
+              Preserved SIMBAD source data ↗
             </a>
             <a
               href="https://exoplanetarchive.ipac.caltech.edu/"
@@ -3683,7 +3659,7 @@ export default function Home() {
               NASA Hubble · Sirius A/B ↗
             </a>
             <a
-              href="https://crf.usno.navy.mil/data_products/WDS/orb6/orb6.html"
+              href="https://www.astro.gsu.edu/wds/orb6.html"
               target="_blank"
               rel="noreferrer"
             >

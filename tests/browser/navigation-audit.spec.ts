@@ -437,16 +437,10 @@ test('@webgl audit every Solar world exposes working information layers release 
       dock.getByRole('button', { name: 'RELEASE', exact: true }),
     ).toBeVisible();
     if (world.id === 'earth') {
-      await dock
-        .getByRole('button', { name: 'Strong aurora preview', exact: true })
-        .click();
-      await expect(host(page)).toHaveAttribute(
-        'data-aurora-mode',
-        'STRONG_PREVIEW',
-      );
-      await dock
-        .getByRole('button', { name: 'Strong aurora preview', exact: true })
-        .click();
+      await expect(
+        dock.getByRole('button', { name: 'Strong aurora preview', exact: true }),
+      ).toHaveCount(0);
+      await expect(host(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
     }
     await dock.getByRole('button', { name: 'SYSTEM', exact: true }).click();
     await solarHome(page);

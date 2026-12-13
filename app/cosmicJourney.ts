@@ -35,7 +35,7 @@ export function approachStep(
           (1 - Math.exp(-Math.min(0.1, Math.max(0, dt)) * 12));
 }
 export const journeySources = {
-  center: 'https://doi.org/10.1051/0004-6361/202040208',
+  center: 'https://arxiv.org/abs/2101.12098',
   height: 'https://arxiv.org/abs/1809.03507',
   arms: 'https://arxiv.org/abs/1910.03357',
   oort: 'https://science.nasa.gov/solar-system/oort-cloud/facts/',
