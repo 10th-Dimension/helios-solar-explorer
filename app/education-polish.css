@@ -1,0 +1,883 @@
+/* Education-only refinement. Keep the existing scene viewport and resize contract. */
+.education-panel.education-polish[data-view='minimized'] {
+  left: auto;
+  right: 12px;
+  bottom: auto;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--hud-clearance, 100px) - 12px);
+  overflow: auto;
+}
+.education-panel.education-polish[data-view='minimized'] .education-header {
+  padding: 12px 15px;
+  border-bottom: 0;
+}
+.education-panel.education-polish[data-view='minimized'] .education-header h2 {
+  font-size: clamp(15px, 2.8vw, 18px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.education-panel.education-polish .education-minimized-stage {
+  display: block;
+  font-size: 12px;
+  color: #b7cbd7;
+}
+.education-panel.education-polish .education-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.education-panel.education-polish .education-reading[hidden] {
+  display: none;
+}
+.education-panel.education-polish {
+  border-color: #a5cbd332;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #111f2afc, #08121bfc 60%);
+  box-shadow: 0 24px 80px #0007;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.education-panel.education-polish .education-header {
+  padding: 18px 24px;
+  background: #ffffff03;
+  border-color: #bed8e51a;
+}
+.education-panel.education-polish h2 {
+  font-size: 23px;
+}
+.education-panel.education-polish button {
+  border-radius: 12px;
+  background: #bbd8ef09;
+  border-color: #b3d3e82e;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+.education-panel.education-polish button:hover:not(:disabled) {
+  background: #bbd8ef18;
+  border-color: #b3d3e879;
+}
+.education-panel.education-polish button:focus-visible,
+.education-panel.education-polish summary:focus-visible {
+  outline-offset: 2px;
+}
+.education-panel.education-polish .education-header button {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.education-panel.education-polish .education-reading {
+  padding: 24px 28px 32px;
+  scroll-padding: 20px;
+}
+.education-panel.education-polish p {
+  margin-bottom: 16px;
+}
+.education-panel.education-polish .education-intro {
+  display: flex;
+  align-items: baseline;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.education-panel.education-polish .education-intro p {
+  margin: 0;
+  font-size: 20px;
+  color: #f1f0e8;
+  letter-spacing: -0.025em;
+}
+.education-panel.education-polish .education-intro span {
+  color: #aabfcf;
+  font-size: 14px;
+}
+.education-panel.education-polish[data-view='library'] {
+  max-width: 1120px;
+}
+.education-panel.education-polish[data-view='library'] .education-reading {
+  padding: 22px 28px 28px;
+}
+.education-panel.education-polish .education-lesson-list {
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.education-panel.education-polish .education-lesson-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 10px 16px;
+  padding: 20px 22px 10px;
+  border: 1px solid #c1d8e21c;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #a6cce70b, #a6cce702);
+}
+.education-panel.education-polish .education-card-heading {
+  grid-column: 1/-1;
+  padding-right: 84px;
+  min-height: 104px;
+}
+.education-panel.education-polish .education-card-heading > .education-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  color: #b2c5d1;
+}
+.education-panel.education-polish .education-lesson-card h3 {
+  font-size: 23px;
+  margin: 5px 0 9px;
+}
+.education-panel.education-polish .education-card-heading p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b8c8d6;
+}
+.education-panel.education-polish
+  .education-lesson-card
+  > .education-card-start {
+  width: auto;
+  margin: 0;
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: start;
+  padding: 8px 15px;
+  min-height: 42px;
+  background: #c1e0d5;
+  border-color: transparent;
+  color: #17302c;
+  font-weight: 600;
+}
+.education-panel.education-polish .education-card-start > span {
+  font-size: 18px;
+}
+.education-panel.education-polish .education-card-start:hover:not(:disabled) {
+  background: #d4ebdf;
+  color: #102b29;
+}
+.education-panel.education-polish .education-lesson-card details {
+  grid-column: 1/-1;
+  margin: 0;
+  border-top: 1px solid #c1d8e216;
+}
+.education-panel.education-polish .education-lesson-card summary {
+  padding: 8px 0 2px;
+  font-size: 12px;
+  color: #b8cfdd;
+}
+.education-panel.education-polish .education-lesson-card h4 {
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+.education-panel.education-polish .education-lesson-card ul {
+  padding-left: 18px;
+  font-size: 14px;
+}
+.education-panel.education-polish .education-lesson-art {
+  position: absolute;
+  z-index: -1;
+  top: 28px;
+  right: 13px;
+  width: 90px;
+  height: 100px;
+  pointer-events: none;
+}
+.education-panel.education-polish .education-lesson-art b {
+  position: absolute;
+  left: 30px;
+  top: 34px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    #e3e2c1,
+    #8cab9d 45%,
+    #1a3a42 85%
+  );
+  box-shadow: 0 0 32px #afceca12;
+}
+.education-panel.education-polish .education-lesson-art i {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #d0e2e52b;
+  border-radius: 50%;
+  transform: rotate(-28deg) scaleY(0.57);
+}
+.education-panel.education-polish .education-lesson-art i:nth-child(2) {
+  inset: 19px;
+}
+.education-panel.education-polish .education-lesson-art i:nth-child(3) {
+  inset: 32px;
+}
+.education-panel.education-polish
+  [data-lesson='inside-the-sun']
+  .education-lesson-art
+  b {
+  background: radial-gradient(circle at 32% 29%, #ffebae, #db9c56 52%, #8b4528);
+  box-shadow: 0 0 36px #eab47722;
+}
+.education-panel.education-polish
+  [data-lesson='inside-the-sun']
+  .education-lesson-art
+  i {
+  transform: none;
+  border-color: #e4ae6a33;
+}
+.education-panel.education-polish
+  [data-lesson='inside-the-planets']
+  .education-lesson-art
+  b {
+  background: conic-gradient(
+    from 45deg,
+    #a5c9d4 0deg 267deg,
+    #d8bd8a 268deg 300deg,
+    #bd8e70 301deg 331deg,
+    #e6d6b8 332deg
+  );
+  box-shadow: inset -7px -5px 12px #001a2644;
+}
+.education-panel.education-polish
+  [data-lesson='inside-the-planets']
+  .education-lesson-art
+  i {
+  transform: rotate(-25deg) scaleY(0.76);
+}
+.education-panel.education-polish
+  [data-lesson='beyond-our-solar-system']
+  .education-lesson-art
+  b {
+  width: 20px;
+  height: 20px;
+  left: 37px;
+  top: 40px;
+  background: #ebc5bb;
+  box-shadow: 0 0 30px #e9b6a24d;
+}
+.education-panel.education-polish
+  [data-lesson='beyond-our-solar-system']
+  .education-lesson-art
+  i:nth-child(2)::after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  top: 4px;
+  right: 0;
+  background: #a2b9d2;
+}
+.education-panel.education-polish .education-resume {
+  width: 100%;
+  margin: 0 0 16px;
+  text-align: left;
+  border-color: #b3dcc555;
+  background: #accfc70c;
+}
+.education-panel.education-polish .education-resource-links {
+  margin: 16px 0 10px;
+  gap: 10px 24px;
+  font-size: 13px;
+}
+.education-panel.education-polish .education-storage-note {
+  font-size: 12px;
+  color: #9bb1c2;
+}
+.education-panel.education-polish .education-guidance summary {
+  font-size: 13px;
+}
+.education-panel.education-polish .education-clear {
+  margin-top: 10px;
+}
+.education-panel.education-polish .education-workspace-nav {
+  flex: none;
+  padding: 0 24px;
+  border-bottom: 1px solid #bed8e51a;
+}
+.education-panel.education-polish .education-outline-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 12px 0;
+  border-radius: 6px;
+}
+.education-panel.education-polish .education-outline-toggle > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 14px;
+}
+.education-panel.education-polish .education-outline-toggle strong {
+  font-size: 13px;
+  color: #e5eeeb;
+  font-weight: 600;
+}
+.education-panel.education-polish .education-outline-toggle span span {
+  font-size: 12px;
+  color: #abc0cf;
+}
+.education-panel.education-polish .education-outline-toggle > span:last-child {
+  font-size: 23px;
+  line-height: 1;
+}
+.education-panel.education-polish .education-stage-map {
+  max-height: min(240px, 32dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 12px;
+  scrollbar-gutter: stable;
+}
+.education-panel.education-polish .education-stage-map[hidden] {
+  display: none;
+}
+.education-panel.education-polish .education-stage-map p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #bbccd6;
+  margin: 0 0 10px;
+}
+.education-panel.education-polish .education-stage-map ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.education-panel.education-polish .education-stage-map button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-color: transparent;
+  font-size: 13px;
+}
+.education-panel.education-polish
+  .education-stage-map
+  button[aria-current='step'] {
+  border-color: #b1d2c76b;
+  background: #b1d2c715;
+}
+.education-panel.education-polish .education-stage-number {
+  font: 11px var(--font-geist-mono);
+  color: #abc8cc;
+  flex: none;
+  width: 19px;
+}
+.education-panel.education-polish .education-stage-map small {
+  display: block;
+  font-size: 10px;
+  color: #a1b6c3;
+  margin-top: 3px;
+}
+.education-panel.education-polish
+  .education-stage-map
+  [data-complete='true']
+  .education-stage-number {
+  color: #b8dfc4;
+}
+.education-panel.education-polish .education-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 12px;
+}
+.education-panel.education-polish .education-flow button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 7px 9px;
+  min-height: 38px;
+  font-size: 13px;
+  border-color: #c1d8e21b;
+}
+.education-panel.education-polish .education-flow button > span:first-child {
+  font: 10px var(--font-geist-mono);
+  color: #b6d8ca;
+}
+.education-panel.education-polish .education-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+}
+.education-panel.education-polish .education-progress progress {
+  width: 100px;
+  height: 4px;
+}
+.education-panel.education-polish .education-stage > h3 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.education-panel.education-polish .education-section-label {
+  margin: 0 0 12px;
+  font: 11px/1.5 var(--font-geist-mono);
+  color: #abc6d1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.education-panel.education-polish .education-explore-section {
+  margin-top: 16px;
+  border: 1px solid #a3c9da38;
+  border-radius: 14px;
+  padding: 14px;
+  background: #9fd2e70a;
+}
+.education-panel.education-polish .education-read-section {
+  border-top: 1px solid #bed8e526;
+  border-bottom: 1px solid #bed8e526;
+}
+.education-panel.education-polish .education-read-section > summary {
+  min-height: 40px;
+  margin: 0;
+  padding: 11px 0;
+  cursor: pointer;
+}
+.education-panel.education-polish .education-read-section > div {
+  padding: 4px 0 12px;
+}
+.education-panel.education-polish .education-explore-section,
+.education-panel.education-polish .education-read-section {
+  margin-bottom: 26px;
+  scroll-margin-top: 4px;
+}
+.education-panel.education-polish .education-instruction {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  margin: 0 0 14px;
+  color: #d8e5ef;
+}
+.education-panel.education-polish .education-travel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  background: #c1e0d5;
+  border-color: transparent;
+  color: #17302c;
+}
+.education-panel.education-polish .education-travel:hover:not(:disabled),
+.education-panel.education-polish .education-next:not(:disabled) {
+  background: #c1e0d5;
+  color: #17302c;
+}
+.education-panel.education-polish .education-interaction {
+  font-size: 12px;
+  color: #b8cfc8;
+  margin: 0 0 12px;
+}
+.education-panel.education-polish .education-scene-unavailable {
+  font-size: 13px;
+  color: #c9d6e0;
+}
+.education-panel.education-polish .education-alternative {
+  margin: 0;
+  padding: 0 16px 4px;
+  border-color: #bed8e51e;
+  border-radius: 14px;
+  background: #bbd8ef05;
+}
+.education-panel.education-polish .education-alternative summary {
+  font-size: 13px;
+}
+.education-panel.education-polish .education-alternative[open] {
+  padding-bottom: 16px;
+}
+.education-panel.education-polish .education-alternative p {
+  font-size: 14px;
+}
+.education-panel.education-polish .source-inspector {
+  border-color: #bed8e526;
+}
+.education-panel.education-polish .source-inspector-body {
+  background: #08121bcc;
+  border-color: #bed8e526;
+  border-radius: 14px;
+}
+.education-panel.education-polish .education-question {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  scroll-margin-top: 4px;
+}
+.education-panel.education-polish .education-question legend {
+  font-size: 19px;
+}
+.education-panel.education-polish .education-question label {
+  border-radius: 12px;
+  border-color: #bed8e52a;
+  background: #bbd8ef05;
+  padding: 12px 14px;
+}
+.education-panel.education-polish .education-question label:has(input:checked) {
+  background: #b1d2c712;
+  border-color: #b1d2c780;
+}
+.education-panel.education-polish .education-footer {
+  padding: 12px 24px;
+  background: #08121b;
+  border-color: #bed8e526;
+}
+.education-panel.education-polish .education-actions {
+  gap: 9px;
+}
+.education-panel.education-polish .education-next-hint {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 8px 0 0;
+  min-height: 34px;
+  margin: 0 !important;
+  font-size: 12px;
+  color: #b7d8e9;
+  border-radius: 4px;
+}
+.education-panel.education-polish .education-secondary-actions {
+  gap: 16px;
+  margin-top: 5px;
+}
+.education-panel.education-polish .education-secondary-actions button {
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+  min-height: 32px;
+}
+.education-panel.education-polish .education-secondary-actions span {
+  font-size: 11px;
+}
+.education-panel.education-polish .education-teacher-tools {
+  margin-top: 26px;
+  border-color: #bed8e526;
+}
+.education-panel.education-polish .education-scene-guide {
+  padding: 0 22px 18px;
+}
+.education-panel.education-polish .education-scene-guide > .education-eyebrow {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  margin: 13px 0 7px;
+}
+.education-panel.education-polish .education-scene-guide p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.education-panel.education-polish .education-scene-guide > div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.education-panel.education-polish .education-scene-guide [role='status'] {
+  color: #b4c9c3;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.education-panel.education-polish .education-scene-guide button {
+  flex: none;
+  font-size: 12px;
+  padding: 8px 12px;
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .education-panel.education-polish[data-view='library'] {
+    top: 78px;
+    bottom: 18px;
+  }
+  .education-panel.education-polish[data-view='library'] .education-header {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .education-panel.education-polish .education-lesson-card {
+    padding-top: 16px;
+  }
+  .education-panel.education-polish .education-card-heading {
+    min-height: 96px;
+  }
+  .education-panel.education-polish .education-lesson-list {
+    gap: 12px;
+  }
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .education-panel.education-polish .education-reading {
+    padding: 22px;
+  }
+  .education-panel.education-polish .education-header {
+    padding: 16px 20px;
+  }
+  .education-panel.education-polish .education-workspace-nav {
+    padding: 0 20px;
+  }
+  .education-panel.education-polish .education-stage-map ol {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .education-panel.education-polish,
+  .education-panel.education-polish[data-view='library'] {
+    inset: 100px 10px 10px;
+    width: auto;
+    border-radius: 18px;
+  }
+  .education-panel.education-polish .education-header {
+    padding: 14px 16px;
+    gap: 8px;
+  }
+  .education-panel.education-polish h2 {
+    font-size: 20px;
+  }
+  .education-panel.education-polish .education-header-actions {
+    max-width: 124px;
+    gap: 5px;
+  }
+  .education-panel.education-polish .education-header button {
+    font-size: 11px;
+    min-height: 36px;
+  }
+  .education-panel.education-polish .education-reading,
+  .education-panel.education-polish[data-view='library'] .education-reading {
+    padding: 20px 18px 26px;
+  }
+  .education-panel.education-polish .education-intro {
+    gap: 5px;
+    margin-bottom: 18px;
+  }
+  .education-panel.education-polish .education-intro p {
+    font-size: 19px;
+  }
+  .education-panel.education-polish .education-intro span {
+    font-size: 13px;
+  }
+  .education-panel.education-polish .education-lesson-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .education-panel.education-polish .education-lesson-card {
+    padding: 18px 16px 10px;
+  }
+  .education-panel.education-polish .education-card-heading {
+    padding-right: 45px;
+    min-height: 0;
+  }
+  .education-panel.education-polish .education-lesson-card h3 {
+    font-size: 22px;
+  }
+  .education-panel.education-polish .education-lesson-art {
+    width: 65px;
+    height: 75px;
+    right: 2px;
+    top: 18px;
+    opacity: 0.65;
+  }
+  .education-panel.education-polish .education-lesson-art b {
+    transform: scale(0.8);
+    left: 17px;
+    top: 22px;
+  }
+  .education-panel.education-polish .education-workspace-nav {
+    padding: 0 16px;
+  }
+  .education-panel.education-polish .education-outline-toggle {
+    padding: 10px 0;
+  }
+  .education-panel.education-polish
+    .education-outline-toggle
+    > span:first-child {
+    gap: 2px 10px;
+  }
+  .education-panel.education-polish .education-outline-toggle span span {
+    font-size: 11px;
+  }
+  .education-panel.education-polish .education-stage-map ol {
+    grid-template-columns: 1fr;
+  }
+  .education-panel.education-polish .education-stage > h3 {
+    font-size: 25px;
+  }
+  .education-panel.education-polish .education-footer {
+    padding: 10px 16px;
+  }
+  .education-panel.education-polish .education-actions button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .education-panel.education-polish .education-secondary-actions {
+    gap: 12px;
+  }
+  .education-panel.education-polish .education-secondary-actions span {
+    font-size: 10px;
+  }
+  .education-panel.education-polish[data-view='scene'] {
+    inset: auto 10px 10px;
+    width: auto;
+    max-height: 45dvh;
+    overflow: auto;
+  }
+  .education-panel.education-polish .education-scene-guide {
+    padding: 0 16px 14px;
+  }
+}
+@media (max-width: 380px) {
+  .education-panel.education-polish .education-card-heading {
+    padding-right: 0;
+  }
+  .education-panel.education-polish .education-lesson-art {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .education-panel.education-polish button {
+    transition: none;
+  }
+}
+
+/* The global HUD can wrap to a different number of rows at each width. */
+.education-panel.education-polish:not([data-view='scene']) {
+  top: max(86px, var(--hud-clearance, 86px));
+}
+@media (max-width: 900px) {
+  .education-panel.education-polish:not([data-view='scene']) {
+    top: max(100px, var(--hud-clearance, 100px));
+  }
+  .education-active:has(.education-polish[data-view='scene'])
+    .interior-inspector {
+    top: max(100px, var(--hud-clearance, 100px));
+  }
+}
+/* A short landscape screen needs a document scroll, not a zero-height reading pane. */
+@media (max-width: 900px) and (max-height: 520px) {
+  .education-panel.education-polish:not([data-view='scene']) {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .education-panel.education-polish .education-reading {
+    flex: none;
+    overflow: visible;
+  }
+  .education-panel.education-polish .education-header {
+    padding: 10px 16px;
+  }
+  .education-panel.education-polish h2 {
+    font-size: 18px;
+  }
+  .education-panel.education-polish .education-workspace-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0e1b26;
+  }
+  .education-panel.education-polish .education-outline-toggle {
+    padding: 5px 0;
+    min-height: 32px;
+  }
+  .education-panel.education-polish .education-flow {
+    padding-bottom: 8px;
+  }
+  .education-panel.education-polish .education-stage-map {
+    max-height: 30dvh;
+  }
+  .education-panel.education-polish .education-explore-section,
+  .education-panel.education-polish .education-read-section,
+  .education-panel.education-polish .education-check-section {
+    scroll-margin-top: 100px;
+  }
+
+  .education-panel.education-polish[data-view='scene'] {
+    left: auto;
+    width: min(300px, 36vw);
+    max-height: calc(100dvh - max(100px, var(--hud-clearance, 100px)) - 10px);
+  }
+  .education-active:has(.education-polish[data-view='scene'])
+    .interior-inspector {
+    width: min(340px, 38vw);
+    max-height: calc(100dvh - max(100px, var(--hud-clearance, 100px)) - 10px);
+  }
+}
+
+/* Scene mode is a compact companion, leaving the canvas as the workspace. */
+.education-panel.education-polish[data-view='scene'] .education-header {
+  padding: 8px 12px;
+  gap: 8px;
+  align-items: center;
+}
+.education-panel.education-polish[data-view='scene']
+  .education-header
+  > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.education-panel.education-polish[data-view='scene']
+  .education-header
+  > div:first-child
+  > span {
+  display: none;
+}
+.education-panel.education-polish[data-view='scene'] h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.education-panel.education-polish[data-view='scene'] .education-header-actions {
+  max-width: none;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+.education-panel.education-polish[data-view='scene'] .education-header button {
+  min-height: 36px;
+  padding: 6px 9px;
+  font-size: 11px;
+}
+.education-panel.education-polish[data-view='scene'] .education-scene-guide {
+  padding: 0 12px 12px;
+}
+.education-panel.education-polish[data-view='scene']
+  .education-scene-guide
+  > .education-eyebrow {
+  margin: 8px 0 6px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.education-panel.education-polish[data-view='scene'] .education-scene-guide p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.education-panel.education-polish[data-view='scene']
+  .education-scene-guide
+  > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.education-panel.education-polish[data-view='scene']
+  .education-scene-guide
+  [role='status'] {
+  font-size: 11px;
+  line-height: 1.4;
+}
+.education-panel.education-polish[data-view='scene']
+  .education-scene-guide
+  button {
+  min-height: 36px;
+  padding: 6px 9px;
+  font-size: 11px;
+}

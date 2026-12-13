@@ -79,6 +79,65 @@ assert.equal(session.stageIndex, 1);
 session = educationReducer(session, { type: 'back' });
 assert.equal(session.stageIndex, 0);
 
+
+// Check alone must move the real Planets Mantle stage without manufacturing
+// exploration. Wrong-only still requires the original teaching route.
+const planets = lessons.find((item) => item.id === 'inside-the-planets');
+const mantle = planets.stages[0];
+const mantleWrong = mantle.question.options.find((option) => option.id !== mantle.question.correctOptionId);
+const startPlanets = () => educationReducer(initialEducationSession(), { type:'start', lessonId:planets.id });
+let checked = startPlanets();
+assert.match(mantle.question.options.find((option) => option.id === mantle.question.correctOptionId).label,/seismic waves/);
+assert.equal(stageCanAdvance(checked),false,'Unanswered Check alone cannot advance');
+assert.strictEqual(educationReducer(checked,{type:'answer',optionId:'not-an-option'}),checked);
+checked=educationReducer(checked,{type:'answer',optionId:mantleWrong.id});
+assert.equal(stageCanAdvance(checked),false,'Wrong answer alone cannot advance');
+assert.equal(stageCanAdvance(educationReducer(checked,{type:'alternative'})),true,'Written alternative plus valid wrong attempt still advances');
+checked=educationReducer(checked,{type:'answer',optionId:mantle.question.correctOptionId});
+assert.equal(stageCanAdvance(checked),true,'Correct seismic-waves answer alone enables Next');
+assert.deepEqual(checked.observedStageIds,[]);
+assert.deepEqual(checked.alternativeStageIds,[]);
+assert.equal(stageCanAdvance(educationReducer(checked,{type:'retry-question'})),false,'Clearing an answer-only stage removes its completion evidence');
+const fromPause=parseEducationSession(JSON.stringify(educationReducer(checked,{type:'pause'})));
+assert.equal(fromPause.status,'paused');
+checked=educationReducer(fromPause,{type:'resume'});
+assert.equal(stageCanAdvance(checked),true,'Correct-only saved state resumes with Next available');
+checked=educationReducer(checked,{type:'next'});
+assert.equal(checked.stageIndex,1);
+assert.deepEqual(checked.observedStageIds,[]);
+for (const lesson of lessons) {
+  let state=educationReducer(initialEducationSession(),{type:'start',lessonId:lesson.id});
+  for (const stage of lesson.stages) {
+    assert.equal(currentEducationStage(state).id,stage.id);
+    if (stage.question) {
+      state=educationReducer(state,{type:'answer',optionId:stage.question.correctOptionId});
+    } else {
+      assert.equal(stageCanAdvance(state),false,'A stop without a question still needs a real observation or written alternative');
+      state=educationReducer(state,{type:'alternative'});
+    }
+    assert.equal(stageCanAdvance(state),true);
+    const expectedEvidence=lesson.stages.slice(0,state.stageIndex+1).filter((item)=>!item.question).map((item)=>item.id);
+    assert.deepEqual(state.observedStageIds,[]);
+    assert.deepEqual(state.alternativeStageIds,expectedEvidence);
+    state=educationReducer(state,{type:'next'});
+  }
+  assert.equal(state.status,'completed','Last-stage Check can finish '+lesson.id);
+  assert.equal(parseEducationSession(JSON.stringify(state)).status,'completed');
+}
+let answerOnlyAtFinish = startPlanets();
+for (const stage of planets.stages) {
+  answerOnlyAtFinish=educationReducer(answerOnlyAtFinish,{type:'answer',optionId:stage.question.correctOptionId});
+  if(stage!==planets.stages.at(-1))answerOnlyAtFinish=educationReducer(answerOnlyAtFinish,{type:'next'});
+}
+const oldFlaglessLibrary={...answerOnlyAtFinish,status:'library'};
+delete oldFlaglessLibrary.attemptCompleted;
+const migrated=parseEducationSession(JSON.stringify(oldFlaglessLibrary));
+assert.equal(migrated.attemptCompleted,false,'Legacy Library with correct-only answers must not silently infer that Finish was clicked');
+assert.equal(educationReducer(migrated,{type:'resume'}).status,'active');
+assert.equal(stageCanAdvance(migrated),true,'Saved last-stage answers remain eligible to Finish');
+const doneExplicitly=educationReducer(educationReducer(migrated,{type:'resume'}),{type:'complete'});
+assert.equal(parseEducationSession(JSON.stringify(doneExplicitly)).attemptCompleted,true,'Explicit correct-only Finish persists');
+console.log('Correct-only progression, truthful Explore records, wrong-only/invalid blocking, no-question alternative, retake, resume and final completion passed.');
 // Every stage must be finishable both through real observations and the text route.
 for (const mode of ['scene', 'alternative']) {
   for (const lesson of lessons) {

@@ -1,0 +1,96 @@
+/* Planet cutaway guidance lives in its inspector and object dock. The general
+   scene hint would otherwise peek out from behind that inspector on desktop. */
+.interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+  .scene-instructions {
+  display: none;
+}
+/* A cutaway needs a viewing area, not a globe hidden behind two floating cards.
+   These layouts are planet-only; stellar plasma and guided lessons are retained. */
+@media (max-width: 700px) {
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .space-stage
+    > .solar-scene {
+    top: calc(var(--hud-clearance, 112px) + 6px);
+    bottom: 46dvh;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .interior-inspector {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    width: calc(100vw - 24px);
+    height: 43dvh;
+    max-height: 43dvh;
+    padding: 16px;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .object-dock {
+    display: none;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .scene-instructions,
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .scene-scale,
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .planetary-layer-leader {
+    display: none;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .exit-interior {
+    position: relative;
+    bottom: auto;
+    z-index: 2;
+    width: 100%;
+    min-height: 44px;
+    background: #102231;
+    box-shadow:
+      0 0 0 6px #091520,
+      0 -8px 18px #091520;
+  }
+}
+@media (min-width: 701px) and (max-height: 580px) {
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .space-stage
+    > .solar-scene {
+    top: calc(var(--hud-clearance, 64px) + 6px);
+    left: min(342px, 40vw);
+    right: 12px;
+    bottom: 12px;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .interior-inspector {
+    top: var(--hud-clearance, 64px);
+    bottom: 12px;
+    left: 12px;
+    width: min(310px, 37vw);
+    height: auto;
+    max-height: calc(100dvh - var(--hud-clearance, 64px) - 12px);
+    padding: 14px;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .object-dock,
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .scene-instructions,
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .scene-scale,
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .planetary-layer-leader {
+    display: none;
+  }
+  .interior-active:not(.world-sun):not(.education-active):not(.minimal-ui)
+    .exit-interior {
+    position: relative;
+    bottom: auto;
+    z-index: 2;
+    width: 100%;
+    min-height: 44px;
+    background: #102231;
+    box-shadow:
+      0 0 0 6px #091520,
+      0 -8px 18px #091520;
+  }
+}

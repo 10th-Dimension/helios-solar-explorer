@@ -1,0 +1,210 @@
+{
+  "note": "Red R4 and current stellar source before requested shared prominence lifecycle change, 2026-11-13 UTC",
+  "surface": {
+    "vertex": "77679d62e59599db57ac3b73edd0069a210c925c125baaf051d5de4a52ea6377",
+    "fragment": "9d49e2c927bc7638badfa3f61ac4f1330d0aa8a131fabd48a1550cb0c76679f4",
+    "uniforms": "fb901842958c743598b44b6b92091a4667f1a9babf1426d2775af5d9c402287c"
+  },
+  "corona": {
+    "vertex": "7467c964f4f86f015c4d01e4fd0815bbe720254dbdde077bb6c7ed469af3cb89",
+    "fragment": "6fa7254019ac2d54a9123c1600a0cb2e552afa213f00ca64950c4e8ff99afe55",
+    "uniforms": "9097a719fa6329d402bac14174beb91eed08483bd528b9196d5d21b790fbabda"
+  },
+  "stellarAppearanceSource": "1fa7d56db94316b34a3e92df19ff7fbdb38b72a7bba3e52851de338312a7165e",
+  "solarGeometries": [
+    {
+      "positions": "407a8feed4fcdb8b4b5333af3b335dfac5f33ca63504ff84c0814b20f1209bde",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "84575bb5ccc342c983876152d4306445bdc57d82eed235f4f5d2fa674f99232c",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "877e8c11002825e5ab8a916247c8604ca25cdd416fe4eea4ad3ed72e44278eb1",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "593a67c681c801fd6b9d432bd75ecda53a3a2e38072326e2591ee16021396488",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "1b78bebdc2cc470da4a3dde9d8f6b04481a64c96510521a7474f44d324ca0822",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "7b42753e9dde52574b35940bb44da3a9efcde3f08a161a0b4d18a64a7bd62946",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "96a32d90e1db7d8d1dcaf192ed0d7008847a3080214e89981a001edef5f0a62d",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "e90bb11dec52fa70fd0f8cbcd3b432ab5f8c45032f7914f1ef43375a35373bf3",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "c8a062031ca5870528a570e955f9b9f2b6679739440dca1761414d9fef87a5b7",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "614f16d56747bb1b723a58740c874961d66b224eff46c1d2a4b2afcb88eec640",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "53513b84e81e2e48a62f325467fb5618cfc994181ce6b019a3c54962bc2b2695",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "d18304848d6da9a2b496aeb7bbb2969838cd3893880431418cf90bf9e3a4574f",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "eb616c014cb66dc3b0aa289b0b8c56ed862376bd89e0fc2b12ffe851269c8599",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "f2a7e05f91b62a1998f179de114c177c8507e18f290dc3bd016576feebd8a0d1",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "10626463af715140b033d581e2e1d39e99138140f63f44906f413de84455667e",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "70edb109c1ddcb9648052ab88b53e5104000f732228e59f45d909ffb77d19ab2",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "c69ac592c5540f3a0947ca8bebd5253e51a72ce3b62ee1fdbe90d91fb9f754c8",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "57619b936e264577c00ecdf8d86fe1e56fbeddcaeeb95da1333aa7c92ddda700",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "8663917c974dd1e6dc82ea1756568ba3a5445f650caed9f929befff59ed0c270",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "7c9f28c90b2f1f5c567f884cfc850f8bac31af3a48e34150549c8e06b0e9fdb6",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "63c6ebe17fb141c78665eb06b581452a5825dce86317b9399899a1dfcf426c78",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "da99961ddd3c9ed982acea99d4f9d745f5eb443ff088bc7e03baa27a75937a1d",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "f21199d54d8612dd881ed9e4f349836175473a49cfc68089017e9353c5d4f2b6",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "fe5d3414cc2f52e9d92c888727eb16632455aa8f84157a105fcf038c7c8949a5",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "ab5888d96c3662251743bbdfb4cedd46e5738e75111d3ea93f2ff8163cc93c63",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "1c2102da2e7e5e92c0b992f3f190feb0c6510e34227a185071cad40a3633dcf2",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "d6b54e8850a3a88e101dbf942784d0943e4aa0f044a806448c3e7bacdc9dc752",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "2055d39a6be2c09c2e82d27acfdb32373ae507466692d33f8e00ecd3e614d887",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "0241823320f2b7936fa04fd7cb0a6f5df8e57af3e5af30672212b0b87999ac9b",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "e2a5afa81f7de0bc50a12ac2dcc2ee4144827787ac71c1792b7fa08eff9d2d71",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "98cc94b325e9e6048ec6b9bb65f7ed653e493a4b34cd8bbd64fda34233ad7df2",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "c23f0464f3a543474e09fca5375cf6fca0b39d45b0d4df987d52f697b709c7a9",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "454ed8129d34a2fcd0ddb8e1221b0b121e50b9b90102e1c71a63631b1c720b7e",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "689fcd121f0940813ce32fcb82d100587506b29292255e6ee17d8bf348f48356",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "6268b918f13c742521635ad895062ff31c539b3b1546a9adcc837473ba0a4a58",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    },
+    {
+      "positions": "17f374b52e01c185952080b8ae77c1d830168281b70c6b100d6ffebf38041ceb",
+      "indices": "26b24916fa299be114c2ad17059b28c87dfb9ac1cda8d9e19a2ce3d0685c8afd",
+      "uv": "9df4418d501d10f419f95a1b5e25b080cb13679186713dda11d248fea8ac8196"
+    }
+  ],
+  "defaultLoopAppearanceStatements": [
+    "float thread=pow(.5+.5*cos(vUv.y*6.283),2.);",
+    "float flow=.42+.58*pow(.5+.5*sin(vUv.x*31.-uTime*4.5-uPhase),3.);",
+    "float pulse=.72+.28*sin(uTime*1.2+vUv.x*5.);",
+    "vec3 color=mix(vec3(2.2,.15,.004),vec3(3.2,.6,.025),flow);",
+    "color=mix(color,vec3(1.8,.07,.001),uGlow);",
+    "color=mix(uTint*(1.4+flow*.8),color,uFalseColor);"
+  ],
+  "solarLoopAppearanceStatements": [
+    "float thread=pow(.5+.5*cos(vUv.y*6.283),2.);",
+    "float flow=.48+.52*pow(.5+.5*sin(vUv.x*27.-uTime*2.1-uPhase),3.);",
+    "float limb=.08+.92*pow(1.-abs(dot(radial,view)),1.5);",
+    "vec3 color=mix(vec3(1.8,.12,.10),vec3(3.1,.36,.23),flow);"
+  ]
+}

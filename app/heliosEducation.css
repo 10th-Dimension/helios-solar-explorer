@@ -1,0 +1,274 @@
+/* Education-only palette and hierarchy. Existing scene/resize/scroll geometry is untouched. */
+.education-panel.education-polish {
+  --edu-surface: #0e1118;
+  --edu-card: #171c25;
+  --edu-text: #e6edf7;
+  --edu-muted: #aebdce;
+  --edu-line: #2a3340;
+  --edu-accent: #8dd9ff;
+  background: var(--edu-surface);
+  border-color: var(--edu-line);
+  color: var(--edu-text);
+  box-shadow: 0 22px 64px #0008;
+}
+.education-panel.education-polish :is(.education-header,.education-footer,.education-workspace-nav) {
+  background: var(--edu-surface);
+  border-color: var(--edu-line);
+}
+.education-panel.education-polish :is(.education-header h2,.education-intro p,.education-card-heading h3,.education-stage > h3) {
+  color: var(--edu-text);
+}
+.education-panel.education-polish :is(.education-intro span,.education-storage-note,.education-card-heading p) {
+  color: var(--edu-muted);
+}
+.education-panel.education-polish :is(.education-lesson-card,.education-stage-map,.education-teacher-tools,.education-guidance,.education-teacher-guide,.education-explore-section) {
+  background: var(--edu-card);
+  border: 1px solid var(--edu-line);
+}
+.education-panel.education-polish .education-lesson-card {
+  border-radius: 14px;
+}
+.education-panel.education-polish .education-lesson-art {
+  opacity: 0.72;
+}
+.education-panel.education-polish .education-resume {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 65px;
+  padding: 12px 14px;
+  border: 1px solid #41647b;
+  border-radius: 12px;
+  background: var(--edu-card);
+  color: var(--edu-text);
+}
+.education-panel.education-polish .education-resume-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.education-panel.education-polish .education-resume-copy :is(small,span) {
+  color: var(--edu-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.education-panel.education-polish :is(.education-resume-action,.education-teacher-guide a) {
+  color: var(--edu-accent);
+  font-weight: 650;
+}
+.education-panel.education-polish .education-lesson-card button.education-card-start,
+.education-panel.education-polish .education-actions button.education-next:not(:disabled) {
+  min-height: 40px;
+  border-color: #5386a0;
+  background: #203747;
+  color: #e6f6ff;
+}
+.education-panel.education-polish .education-lesson-card button.education-card-start:hover,
+.education-panel.education-polish .education-actions button.education-next:not(:disabled):hover {
+  border-color: var(--edu-accent);
+  background: #29495d;
+}
+.education-panel.education-polish :is(button,a,summary,input):focus-visible {
+  outline: 2px solid var(--edu-accent);
+  outline-offset: 3px;
+}
+.education-panel.education-polish button.education-back-link {
+  min-height: 34px;
+  margin: 3px 0 0;
+  padding: 4px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--edu-accent);
+  font-weight: 650;
+  text-align: left;
+}
+.education-panel.education-polish button.education-back-link:hover {
+  background: var(--edu-card);
+  border-color: var(--edu-line);
+}
+.education-panel.education-polish .education-progress-at-top {
+  min-height: 30px;
+  gap: 10px;
+  margin-block: 0 4px;
+  color: var(--edu-muted);
+}
+.education-panel.education-polish .education-progress-at-top progress {
+  flex: 1 1 60px;
+  max-width: 138px;
+  min-width: 36px;
+  height: 6px;
+  accent-color: var(--edu-accent);
+}
+.education-panel.education-polish .education-stage-map button[aria-current='step'] {
+  box-shadow: inset 2px 0 0 var(--edu-accent);
+}
+.education-panel.education-polish .education-teacher-guide {
+  margin: 0 0 16px;
+  border-radius: 12px;
+  text-align: left;
+}
+.education-panel.education-polish .education-teacher-guide summary {
+  padding: 11px 13px;
+  color: var(--edu-text);
+  cursor: pointer;
+  line-height: 1.45;
+}
+.education-panel.education-polish .education-teacher-guide summary::marker {
+  color: var(--edu-accent);
+}
+.education-panel.education-polish .education-teacher-guide summary > span {
+  display: block;
+  margin: 2px 0 0 14px;
+  color: var(--edu-muted);
+  font-size: 12px;
+}
+.education-panel.education-polish .education-classroom-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,170px),1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0 13px 2px;
+  list-style: none;
+}
+.education-panel.education-polish .education-classroom-steps li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--edu-line);
+  border-radius: 8px;
+  background: var(--edu-surface);
+  color: var(--edu-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.education-panel.education-polish .education-classroom-steps strong {
+  color: var(--edu-text);
+}
+.education-panel.education-polish .education-teacher-guide .education-resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 6px 0 0;
+  padding: 0 13px 10px;
+}
+.education-panel.education-polish .education-teacher-guide .education-resource-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .education-panel.education-polish[data-view='library'] .education-reading {
+    padding-inline: 13px;
+  }
+  .education-panel.education-polish .education-lesson-card {
+    padding-inline: 13px;
+  }
+  .education-panel.education-polish .education-workspace-nav {
+    padding-inline: 12px;
+  }
+}
+
+
+/* A lesson has one uninterrupted reading surface. The resize separator stays
+   outside the scroll owner, and only the compact title/actions stay above it. */
+.education-panel.education-polish[data-view='lesson'] {
+  overflow: hidden;
+}
+.education-panel.education-polish[data-view='lesson'] > .education-header {
+  flex: none;
+  gap: .55rem;
+  padding: .5rem clamp(1rem, 2.2vw, 1.4rem);
+}
+.education-panel.education-polish[data-view='lesson'] > .education-header > div:first-child {
+  min-width: 0;
+}
+.education-panel.education-polish[data-view='lesson'] > .education-header h2 {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.15vw, 1.35rem);
+  overflow-wrap: anywhere;
+}
+.education-panel.education-polish[data-view='lesson'] .education-header-actions {
+  max-width: none;
+  gap: .3rem;
+}
+.education-panel.education-polish[data-view='lesson'] .education-header-actions button {
+  min-height: 44px;
+  padding: .35rem .55rem;
+}
+.education-panel.education-polish[data-view='lesson'] > .education-reading {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .8rem clamp(1rem, 2.2vw, 1.55rem) max(4rem, calc(3rem + env(safe-area-inset-bottom)));
+  scroll-padding-block: .8rem;
+}
+.education-panel.education-polish[data-view='lesson'] > .education-reading:focus-visible {
+  outline: 2px solid var(--edu-ice, #8dd9ff);
+  outline-offset: -3px;
+}
+.education-panel.education-polish[data-view='lesson'] .education-workspace-nav {
+  position: static;
+  padding: 0;
+  margin-block-end: 1.15rem;
+  background: transparent;
+}
+.education-panel.education-polish[data-view='lesson'] .education-stage-map {
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+  scrollbar-gutter: auto;
+}
+.education-panel.education-polish[data-view='lesson']
+  :is(.education-explore-section,.education-read-section,.education-check-section) {
+  scroll-margin-top: .25rem;
+}
+.education-panel.education-polish[data-view='lesson'] .education-question {
+  min-inline-size: 0;
+}
+.education-panel.education-polish[data-view='lesson'] .education-footer {
+  padding: .85rem 0 0;
+}
+.education-panel.education-polish[data-view='lesson']
+  :is(.education-flow button,.education-actions button,.education-next-hint,.education-teacher-tools > summary) {
+  min-height: 44px;
+}
+.education-panel.education-polish[data-view='lesson'] .education-secondary-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 540px) {
+  .education-panel.education-polish[data-view='lesson'] > .education-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+  }
+  .education-panel.education-polish[data-view='lesson'] > .education-header > div:first-child > span {
+    display: none;
+  }
+  .education-panel.education-polish[data-view='lesson'] .education-header-actions {
+    justify-content: flex-start;
+  }
+  .education-panel.education-polish[data-view='lesson'] .education-flow button {
+    gap: .25rem;
+    padding-inline: .25rem;
+  }
+}
+/* On a short mobile/zoomed viewport, even the title scrolls away. The existing
+   resize handle is already hidden at these widths; only the panel can scroll. */
+@media (max-width: 900px) and (max-height: 520px) {
+  .education-panel.education-polish[data-view='lesson'] {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: .8rem;
+  }
+  .education-panel.education-polish[data-view='lesson'] > .education-reading {
+    flex: none;
+    overflow: visible;
+  }
+}

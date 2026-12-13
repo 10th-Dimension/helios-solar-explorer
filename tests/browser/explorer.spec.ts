@@ -1,3 +1,4 @@
+import { revealHomeTools } from './universe-science';
 import { expect, test, type Page } from '@playwright/test';
 import { lessons } from '../../app/education';
 
@@ -18,10 +19,14 @@ async function openExplorer(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
+  await revealHomeTools(page);
   await expect(
     page.getByRole('button', { name: 'EDUCATION', exact: true }),
   ).toBeVisible();
-  if (page.viewportSize()!.width >= 760) {
+  if (
+    page.viewportSize()!.width >= 760 &&
+    !(await page.locator('.webgl-fallback').isVisible())
+  ) {
     await page
       .getByRole('combobox', { name: 'Graphics quality' })
       .selectOption('BALANCED');
@@ -387,13 +392,21 @@ test('@webgl travels from the catalog to an exoplanet and returns Home', async (
   await expect(
     catalog.getByRole('region', { name: 'Proxima Centauri b catalog detail' }),
   ).toBeVisible();
-  await catalog.getByRole('button', { name: /TAKE ME THERE/ }).click();
+  await catalog
+    .getByRole('button', {
+      name: 'TAKE ME THERE: Proxima Centauri b',
+      exact: true,
+    })
+    .click();
   const planet = page.getByRole('region', {
     name: 'Proxima Centauri b exoplanet selection',
   });
   await expect(planet).toBeVisible();
   await expect(planet).toContainText('CONFIRMED');
-  await planet.getByRole('button', { name: 'APPROACH', exact: true }).click();
+  await expect(page.locator('.solar-scene')).toHaveAttribute(
+    'data-destination-focus',
+    'proxima-centauri-b',
+  );
   await expect(
     planet.getByRole('button', { name: 'APPROACH', exact: true }),
   ).toHaveCount(0);
@@ -490,11 +503,16 @@ test('no-3D Education and Catalog never start frozen interstellar travel', async
     }),
   ).toBeVisible();
   await expect(
-    catalog.getByRole('button', { name: /3D TRAVEL UNAVAILABLE/ }),
+    catalog.getByRole('button', {
+      name: '3D TRAVEL UNAVAILABLE: Sirius A',
+      exact: true,
+    }),
   ).toBeDisabled();
   await expect(page.locator('.travel-telemetry')).toHaveCount(0);
   await catalog.getByRole('textbox', { name: 'SEARCH OBJECTS' }).fill('Home');
-  await catalog.getByRole('button', { name: /RETURN HOME/ }).click();
+  await catalog
+    .getByRole('button', { name: 'RETURN HOME: Home [Our Sun]', exact: true })
+    .click();
   await expect(page.locator('.explore-location strong')).toHaveText(
     'Home [Our Sun]',
   );
@@ -515,7 +533,28 @@ test('short Catalog scrolls all nine hosts without moving the scene', async ({
   await catalog
     .getByRole('button', { name: 'PLANETARY SYSTEM', exact: true })
     .click();
-  await expect(catalog.locator('.catalog-results button')).toHaveCount(9);
+
+  const rowCards = catalog.locator('.catalog-result');
+  await expect(rowCards).toHaveCount(9);
+  for (const index of [0, 4, 8]) {
+    const card = rowCards.nth(index);
+    await card.scrollIntoViewIfNeeded();
+    const select = card.locator('.catalog-select');
+    const travel = card.locator('.catalog-travel');
+    const selectBox = await select.boundingBox();
+    const travelBox = await travel.boundingBox();
+    expect(selectBox).not.toBeNull();
+    expect(travelBox).not.toBeNull();
+    expect(travelBox!.height).toBeGreaterThanOrEqual(44);
+    expect(travelBox!.x).toBeGreaterThanOrEqual(
+      selectBox!.x + selectBox!.width,
+    );
+    expect(travelBox!.x + travelBox!.width).toBeLessThanOrEqual(390);
+    await expect(travel).toBeDisabled();
+    await select.click();
+    await expect(select).toHaveAttribute('aria-pressed', 'true');
+    await expect(catalog).toHaveAttribute('aria-hidden', 'false');
+  }
   await expect(catalog.locator('.catalog-page-summary')).toContainText(
     'All 9 objects',
   );

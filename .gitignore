@@ -51,3 +51,12 @@ next-env.d.ts
 # browser verification
 /playwright-report/
 /test-results/
+
+# Local capture, hosting and development state
+.dev.vars*
+.vertical-key-local-state/
+.sites-runtime/
+.candidate-vite-cache/
+*.sqlite*
+*.db-wal
+*.db-shm

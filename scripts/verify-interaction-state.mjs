@@ -6,11 +6,15 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import * as THREE from 'three';
 import { worlds } from '../app/worlds.ts';
-import { localStellarObjects, distanceLightYears, getStellarObject, getStellarSystem, separationLightYears } from '../app/stellar.ts';
+import { localStellarObjects, distanceLightYears, getStellarObject, getStellarSystem, separationLightYears, toStellarRenderPosition } from '../app/stellar.ts';
+import { UniverseOrbitControls } from '../app/UniverseOrbitControls.ts';
 import { getExoplanet } from '../app/exoplanets.ts';
 import { catalogObjects } from '../app/catalog.ts';
+import { resolvedArrivalOffset } from '../app/resolvedArrival.ts';
 import { getDestinationSystemByAnchor } from '../app/destinationSystems.ts';
 import { shouldRebaseRenderOrigin } from '../app/cosmicCoordinates.ts';
+import { isLocalCameraKey, LocalZoomHold, zoomKeyDirection } from '../app/localCameraKeyboard.ts';
+import { galaxyHome } from '../app/galaxies.ts';
 
 // Exercise the real controller callbacks and drift block without a WebGL/DOM
 // dependency. These controlled event/effect tests do not replace browser checks.
@@ -42,26 +46,28 @@ const effect = findAll(page, node => ts.isCallExpression(node) && node.expressio
 assert.ok(effect, 'Find the pending Education arrival effect');
 function pageController() {
   const microtasks = [];
-  const context = vm.createContext({ worlds, getStellarObject, getStellarSystem, separationLightYears, getExoplanet, queueMicrotask: callback => microtasks.push(callback) });
+  const context = vm.createContext({ HTMLElement: class {}, HTMLCanvasElement: class {}, isLocalCameraKey, requestAnimationFrame: fn => fn(), hiddenUiFocusRef: {current: null}, document: {querySelector:()=>null}, galaxyHome, worlds, getStellarObject, getStellarSystem, separationLightYears, getExoplanet, queueMicrotask: callback => microtasks.push(callback) });
   for (const setter of findAll(page, node => ts.isIdentifier(node) && /^set[A-Z]/.test(node.text))) {
     const key = setter.text[3].toLowerCase() + setter.text.slice(4);
     context[setter.text] = value => { context[key] = typeof value === 'function' ? value(context[key]) : value; };
   }
   Object.assign(context, {
-    focusedId: null, arrivedStellarId: null, selectedExoplanetId: null, selectedStellarId: null,
+    galaxyState: { ...galaxyHome }, focusedId: null, arrivedStellarId: null, selectedExoplanetId: null, selectedStellarId: null,
     selectedSystemObjectId: null, focusedSystemObjectId: null, destinationInfoOpen: true,
-    destinationInfoToggleRef: {current:null},
+    destinationInfoToggleRef: {current:null}, interiorInspectorRef: {current:null},
+    worldInfoButtonRef: {current:null}, quickTravelButtonRef: {current:null},
     educationOpen: true, educationTarget: null, interiorMode: false,
+    educationNavigationRef: { current: null }, educationNavigationRevision: { current: 0 },
     activeLayer: 0, compareOpen: false, minimalUi: false, quickTravelOpen: false,
     sceneUnavailable: false, travelTo: null, stellarTravel: null, stellarEpoch: 2026.81, detailOpen: false, spatialScale: 'SYSTEM',
-    experienceMode: 'EXPLORE', arrivalSelectionRef: { current: null },
+    experienceMode: 'EXPLORE', arrivalSelectionRef: { current: null }, authoredStellarIntent: { current: null },
     stellarTravelRequest: { sequence: 0 }, exoplanetFocusRequest: { sequence: 0 },
     systemObjectFocusRequest: { sequence: 0 }, focusRequest: { sequence: 0 },
   });
   Object.defineProperty(context, 'selectedStellarObject', { get: () => getStellarObject(context.selectedStellarId) ?? null });
   Object.defineProperty(context, 'selectedExoplanet', { get: () => getExoplanet(context.selectedExoplanetId) ?? null });
   Object.defineProperty(context, 'selectedSystemObject', { get: () => getStellarObject(context.selectedSystemObjectId) ?? null });
-  for (const name of ['closeDestinationInformation', 'closeEducation', 'travelToWorld', 'handleArrival', 'navigateEducation', 'toggleMinimalUi', 'handleSceneUnavailable', 'returnToSystem', 'applyArrivalSelection', 'travelToStellarObject', 'beginStellarTravel', 'handleCatalogTravel', 'handleStellarTravelProgress', 'handleStellarArrival', 'approachExoplanet', 'approachSystemObject', 'handleExoplanetArrival', 'handleSystemObjectArrival', 'returnToDestinationSystem']) {
+  for (const name of ['closeWorldInformation', 'closeQuickTravel', 'closeDestinationInformation', 'cancelEducationNavigation', 'closeEducation', 'travelToWorld', 'handleArrival', 'navigateEducation', 'toggleMinimalUi', 'handleSceneUnavailable', 'returnToSystem', 'applyArrivalSelection', 'travelToStellarObject', 'beginStellarTravel', 'activateSceneStar', 'handleCatalogTravel', 'handleStellarTravelProgress', 'handleStellarArrival', 'approachExoplanet', 'approachSystemObject', 'handleExoplanetArrival', 'handleSystemObjectArrival', 'returnToDestinationSystem']) {
     const declaration = variable(page, name);
     if (declaration) context[name] = expression(declaration.initializer.arguments[0], page, context);
   }
@@ -138,10 +144,53 @@ await test('Closed Education ignores stale targets and cancels queued arrival ef
   assert.equal(context.compareOpen, false);
 });
 
+await test('Changing a lesson topic synchronously revokes already queued arrival effects', () => {
+  for (const target of [{ kind: 'world', id: 'earth', layerIndex: 2 }, { kind: 'world', id: 'neptune', compare: true }]) {
+    const { context, renderEffect, flush } = pageController();
+    context.navigateEducation(target);
+    context.handleArrival(target.id);
+    renderEffect(); // Capture the matching arrival before React has rerendered.
+    const revision = context.educationNavigationRevision.current;
+    const panel = findAll(page, node => ts.isJsxSelfClosingElement(node) && node.tagName.getText(page) === 'EducationPanel')[0];
+    expression(attribute(panel, 'onCancelNavigation'), page, context)();
+    assert.ok(context.educationNavigationRevision.current > revision);
+    flush(); // Deliberately no effect cleanup/render between cancellation and flush.
+    assert.equal(context.interiorMode, false, 'The synchronous revision guard rejects the old interior');
+    assert.equal(context.compareOpen, false, 'The synchronous revision guard rejects the old comparison');
+    assert.equal(context.educationTarget, null);
+    assert.equal(context.educationNavigationRef.current, null);
+    assert.equal(context.educationOpen, true, 'Topic browsing leaves the lesson open');
+  }
+});
+await test('Education cancellation releases only its own pending planet selection and approach', () => {
+  const target = { kind: 'exoplanet', id: 'proxima-centauri-b' };
+  const { context, renderEffect, flush } = pageController();
+  context.navigateEducation(target);
+  assert.equal(context.arrivalSelectionRef.current.id, target.id);
+  const travel = context.stellarTravel;
+  context.cancelEducationNavigation();
+  assert.equal(context.arrivalSelectionRef.current, null);
+  assert.equal(context.stellarTravel, travel, 'Ordinary camera travel is not canceled by lesson browsing');
+  context.handleStellarArrival('proxima-centauri', true, context.stellarTravelRequest.ticket); renderEffect(); flush();
+  assert.equal(context.selectedExoplanetId, null, 'A late host arrival does not reselect the old planet');
+  context.navigateEducation(target); renderEffect(); flush();
+  assert.equal(context.exoplanetFocusRequest.targetId, target.id, 'Matching arrival still starts its legitimate approach');
+  const sequence = context.exoplanetFocusRequest.sequence;
+  context.cancelEducationNavigation();
+  assert.equal(context.exoplanetFocusRequest.targetId, null);
+  assert.ok(context.exoplanetFocusRequest.sequence > sequence, 'Cancel a dispatched approach even after the pending target was consumed');
+  context.educationNavigationRef.current = target;
+  context.arrivalSelectionRef.current = { kind: 'EXOPLANET', id: 'another-planet' };
+  context.exoplanetFocusRequest = { targetId: 'another-planet', sequence: 88 };
+  context.cancelEducationNavigation();
+  assert.equal(context.arrivalSelectionRef.current.id, 'another-planet');
+  assert.equal(context.exoplanetFocusRequest.targetId, 'another-planet', 'Do not cancel unrelated exploration ownership');
+});
+
 const scene = source('app/SolarSystemScene.tsx');
 const render = variable(scene, 'render').initializer;
 const movementStatements = render.body.statements.filter(statement => ts.isIfStatement(statement)
-  && (statement.expression.getText(scene).includes('pressed.size') || statement.getText(scene).includes('pressed.clear()')));
+  && (statement.expression.getText(scene).includes('pressed.size') || (statement.expression.getText(scene).includes("document.querySelector('dialog[open]')") && statement.getText(scene).includes('pressed.clear()'))));
 assert.ok(movementStatements.length, 'Find the actual frame movement path');
 class Element {
   constructor(tag, parent = null) { this.tag = tag; this.parent = parent; }
@@ -151,10 +200,14 @@ class Element {
 function sceneController() {
   const camera = new THREE.PerspectiveCamera(); camera.position.set(0, 0, 100);
   const context = vm.createContext({
-    THREE, camera, HTMLElement: Element, modal: null, pressed: new Set(), delta: 1 / 60,
-    controls: { target: new THREE.Vector3() }, followingRef: { current: true },
+    THREE, camera, HTMLElement: Element, renderer: {domElement:new Element('canvas')}, cameraKeys: [], isLocalCameraKey, heldZoom: new LocalZoomHold(), zoomKeyDirection, modal: null, galaxy: null, galaxyLoading: false, pressed: new Set(), delta: 1 / 60,
+    controls: { target: new THREE.Vector3() }, followingRef: { current: true }, arrivedStellarRef: { current: null },
     runtime: { transition: null, stellarTravel: null, focusedId: null, cosmicScale: 'STELLAR_SYSTEM' },
+    stellarTravelRunning: false,
   });
+  // The added refocus-only Escape owner reads the same runtime as movement.
+  context.runtimeRef = { current: context.runtime };
+  context.invalidateOverviewResize = () => { context.runtime.canonicalOverviewResizeEligible = false; };
   context.document = { querySelector: selector => selector === 'dialog[open]' ? context.modal : null };
   const events = new EventTarget();
   context.window = events;
@@ -173,7 +226,10 @@ function sceneController() {
   };
   const down = expression(variable(scene, 'onKeyDown').initializer, scene, context);
   const up = expression(variable(scene, 'onKeyUp').initializer, scene, context);
-  const frame = () => vm.runInContext(compile(movementStatements.map(node => node.getText(scene)).join('\n')), context);
+  const explicitlyOrbiting = variable(scene, 'explicitlyOrbiting');
+  assert.ok(explicitlyOrbiting?.initializer, 'Find live explicit Orbit state in the actual renderer');
+  const frame = () => { const live = 'const explicitlyOrbiting = (' + explicitlyOrbiting.initializer.getText(scene) + ');\n';
+    return vm.runInContext(compile('{' + live + movementStatements.map(node => node.getText(scene)).join('\n') + '}'), context); };
   return { context, down, up, frame, events, cleanup };
 }
 await test('Modal summaries/links, editable descendants and prevented keys do not drift', () => {
@@ -212,6 +268,84 @@ await test('An open dialog stops held movement; fresh scene input works after cl
   assert.equal(context.pressed.size, 0);
 });
 
+await test('Tracked Ross 128 approach and zoom preserve its orbit anchor through WASD', () => {
+  const ross = getStellarObject('ross-128');
+  assert.ok(ross, 'Use the actual Ross 128 destination from the live repro');
+  const position = toStellarRenderPosition(ross, 2026.81);
+  const anchor = new THREE.Vector3(position.x, position.y, position.z);
+  const near = (a, b, message) => assert.ok(a.distanceTo(b) < 1e-7, message);
+  const arrange = ({ freeLook = false, arriving = false, child = false, close = false } = {}) => {
+    const input = sceneController();
+    const { context: ctx, down, up, frame } = input;
+    ctx.runtime.cosmicScale = arriving ? 'LOCAL_STELLAR' : 'STELLAR_SYSTEM';
+    ctx.stellarTravelRunning = arriving; // Travel completed this frame; React has not committed arrival yet.
+    ctx.arrivedStellarRef.current = arriving ? null : ross.id;
+    ctx.runtime.focusedSystemObjectId = child ? ross.id : null;
+    ctx.runtime.focusedExoplanetId = null;
+    ctx.camera.position.copy(anchor).add(new THREE.Vector3(0, 0, close ? 0.65 : 110));
+    const orbit = new UniverseOrbitControls(ctx.camera, null);
+    orbit.freeDolly = true;
+    orbit.enableDamping = false;
+    orbit.target.copy(anchor);
+    orbit.minDistance = close ? 0.45 : 34;
+    orbit.update();
+    if (!close) {
+      orbit.dollyIn(0.62);
+      orbit.update();
+      assert.ok(orbit.getDistance() < 110, 'Use the installed adapter to zoom after approaching');
+    }
+    orbit.freeLook = freeLook;
+    ctx.controls = orbit;
+    const move = key => {
+      down({ key, target: ctx.renderer.domElement, defaultPrevented: false });
+      frame();
+      up({ key });
+      orbit.update();
+    };
+    return { ...input, orbit, move };
+  };
+  for (const key of ['w', 'a', 's', 'd']) {
+    const { orbit, move, cleanup } = arrange();
+    const before = orbit.object.position.clone();
+    move(key);
+    assert.ok(orbit.object.position.distanceTo(before) > 0, key + ' still moves the camera');
+    near(orbit.target, anchor, key + ' does not translate the real star pivot');
+    const radius = orbit.getDistance(), afterMove = orbit.object.position.clone();
+    orbit.rotateLeft(Math.PI / 6);
+    orbit.update();
+    assert.ok(orbit.object.position.distanceTo(afterMove) > 0, 'Rotation still orbits the star');
+    near(orbit.target, anchor, 'Real OrbitControls rotates around the star after movement');
+    assert.ok(Math.abs(orbit.getDistance() - radius) < 1e-7);
+    cleanup();
+  }
+  for (const mode of [{ arriving: true }, { child: true }]) {
+    const { orbit, move, cleanup } = arrange(mode);
+    move('d');
+    near(orbit.target, anchor, 'Tracking holds during arrival commit and explicit body inspection');
+    cleanup();
+  }
+  {
+    const { context: ctx, orbit, move, cleanup } = arrange({ close: true, child: true });
+    ctx.delta = 0.05;
+    move('w');
+    near(orbit.target, anchor, 'Large inward step keeps a close inspected anchor');
+    assert.ok(orbit.object.position.z > anchor.z, 'W cannot cross the locked pivot and flip the view');
+    assert.ok(Math.abs(orbit.getDistance() - orbit.minDistance) < 1e-7);
+    cleanup();
+  }
+  {
+    const { orbit, move, cleanup } = arrange({ freeLook: true });
+    const before = orbit.object.position.clone();
+    move('d');
+    near(orbit.target.clone().sub(anchor), orbit.object.position.clone().sub(before), 'Free drift still shifts both endpoints');
+    const afterMove = orbit.object.position.clone();
+    orbit.rotateLeft(Math.PI / 6);
+    orbit.update();
+    near(orbit.object.position, afterMove, 'Free look turns in place, not around the old star');
+    cleanup();
+  }
+});
+
 const sceneEffects = findAll(scene, node => ts.isCallExpression(node) && node.expression.getText(scene) === 'useEffect');
 const initialization = sceneEffects.find(node => node.arguments[0].getText(scene).includes('new THREE.WebGLRenderer'));
 function failRenderer(context) {
@@ -232,7 +366,7 @@ function failRenderer(context) {
 // Formatter-inserted parentheses must not change which production JSX is tested.
 function unparenthesized(node) { while (ts.isParenthesizedExpression(node)) node=node.expression; return node; }
 const dock = findAll(page, node => ts.isBinaryExpression(node) && ts.isJsxElement(unparenthesized(node.right))
-  && unparenthesized(node.right).openingElement.attributes.properties.some(prop => prop.name?.getText(page) === 'className' && prop.initializer?.getText(page) === '"object-dock"'))[0];
+  && unparenthesized(node.right).openingElement.attributes.properties.some(prop => prop.name?.getText(page) === 'className' && prop.initializer && ts.isStringLiteral(prop.initializer) && prop.initializer.text.split(/\s+/).includes('object-dock')))[0];
 assert.ok(dock,'Find the actual world control visibility expression, independent of formatting');
 const dockVisible = context => Boolean(expression(dock.left, page, context));
 await test('Failed renderer recovers world information without fabricating a scene arrival', async t => {
@@ -275,7 +409,11 @@ await test('Failed renderer recovers world information without fabricating a sce
     context.HTMLElement = Element;
     const keyboard = expression(variable(page, 'handleKey').initializer, page, context);
     context.experienceMode = 'EXPLORE';
-    keyboard({ key: 'Escape', target: focusTarget }); assert.equal(context.detailOpen, false, 'Escape dismisses information from its autofocus target');
+    const escape = { key: 'Escape', target: focusTarget, defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; } };
+    keyboard(escape);
+    assert.equal(escape.defaultPrevented, true, 'The foreground Escape handler consumes the browser key');
+    assert.equal(context.detailOpen, false, 'Escape dismisses information from its autofocus target');
     keyboard({ key: 'i', target: focusTarget }); assert.equal(context.detailOpen, true, 'I works from the same focused element');
     context.detailOpen = false;
     keyboard({ key: 'i', target: null }); assert.equal(context.detailOpen, true, 'I reopens fallback information');
@@ -324,7 +462,7 @@ await test('No renderer: Education, Catalog and stellar actions cannot queue an 
     assert.equal(context.exoplanetFocusRequest.targetId,null);
     assert.equal(context.systemObjectFocusRequest.targetId,null);
     context.handleStellarTravelProgress('sirius-a',1,0);
-    context.handleStellarArrival('sirius-a');context.handleExoplanetArrival('proxima-centauri-b');
+    context.handleStellarArrival('sirius-a', true);context.handleExoplanetArrival('proxima-centauri-b');
     context.handleSystemObjectArrival('sirius-b');context.handleArrival('earth');
     assert.equal(context.arrivedStellarId,null);assert.equal(context.focusedExoplanetId,null);
     assert.equal(context.focusedSystemObjectId,null);assert.equal(context.focusedId,null);
@@ -337,15 +475,106 @@ await test('No renderer: Education, Catalog and stellar actions cannot queue an 
   });
 });
 
+await test('Authored stellar retarget and cancellation ignore obsolete arrivals', () => {
+  const { context } = pageController();
+  context.spatialScale = 'LOCAL_STELLAR';
+  context.travelToStellarObject('alpha-centauri-a');
+  context.activateSceneStar('alpha-centauri-a');
+  assert.equal(context.stellarTravelRequest.sequence, 1, 'Same target is not restarted');
+  context.activateSceneStar('barnards-star');
+  assert.equal(context.stellarTravelRequest.sequence, 2);
+  assert.equal(context.stellarTravel.targetId, 'barnards-star');
+  assert.equal(context.handleStellarArrival('alpha-centauri-a', true), false);
+  assert.equal(context.arrivedStellarId, null, 'Old arrival must not own the new route');
+  assert.equal(context.arrivalSelectionRef.current.id, 'barnards-star');
+  context.returnToSystem();
+  assert.equal(context.handleStellarArrival('barnards-star', true), false);
+  assert.equal(context.arrivedStellarId, null, 'Canceled journey must not publish arrival');
+});
+
+await test('One catalog action requests the exact body, only after its host arrives', () => {
+  const { context: c } = pageController();
+  const row = (kind, id, travelAnchorId) => ({ id, travelAnchorId, arrivalSelection: {kind, id} });
+  const b = row('SYSTEM_OBJECT', '70-ophiuchi-b', '70-ophiuchi-a');
+  c.arrivedStellarId = b.travelAnchorId;
+  c.handleCatalogTravel(b);
+  assert.equal(c.systemObjectFocusRequest.targetId, b.id, 'Same-host B must move the camera, not only select its card');
+  const sirius = row('SYSTEM_OBJECT', 'sirius-b', 'sirius-a');
+  c.handleCatalogTravel(sirius);
+  const first = c.stellarTravelRequest;
+  assert.equal(first.ownsFlight(),true);
+  assert.notEqual(c.systemObjectFocusRequest.targetId,sirius.id,'No member flight against the previous host');
+  c.handleCatalogTravel(sirius);
+  assert.equal(c.stellarTravelRequest,first,'Repeated CTA must not restart an in-flight host journey');
+  const planet = row('EXOPLANET','proxima-centauri-b','proxima-centauri');
+  c.handleCatalogTravel(planet);
+  c.handleCatalogTravel(sirius);
+  assert.equal(first.ownsFlight(),false,'Old frame is invalid immediately, before React delivers the new effect');
+  assert.equal(c.handleStellarArrival(sirius.travelAnchorId,true,first.ticket),false,'Obsolete A→other→A arrival cannot consume the newest body request');
+  assert.equal(c.handleStellarArrival(sirius.travelAnchorId,true,c.stellarTravelRequest.ticket),true);
+  assert.equal(c.systemObjectFocusRequest.targetId,sirius.id,'Cross-host B owns the local approach');
+  c.handleCatalogTravel(planet);
+  assert.equal(c.handleStellarArrival(planet.travelAnchorId,true,c.stellarTravelRequest.ticket),true);
+  assert.equal(c.exoplanetFocusRequest.targetId,planet.id,'Catalog exoplanet resolves its own body');
+  c.handleCatalogTravel(row('STELLAR',planet.travelAnchorId,planet.travelAnchorId));
+  assert.equal(c.systemObjectFocusRequest.targetId,null,'An explicit primary from a child returns the host overview');
+  c.handleCatalogTravel(sirius);
+  const canceled = c.stellarTravelRequest;
+  c.returnToSystem();
+  assert.equal(c.handleStellarArrival(sirius.travelAnchorId,true,canceled.ticket),false,'Home cancels a queued member flight');
+});
+
+await test('Repeat approach to an in-flight or settled child keeps its camera, in both domains', () => {
+  for (const [req, id, domain, focus, arrive] of [
+    ['systemObjectFocusRequest','sirius-b','system-object','focusedSystemObjectId','onSystemObjectArriveRef'],
+    ['exoplanetFocusRequest','proxima-centauri-b','exoplanet','focusedExoplanetId','onExoplanetArriveRef'],
+  ]) {
+    const effect = sceneEffects.find(n => n.arguments[1]?.getText(scene) === '['+req+']');
+    const original = { startAt: 17, targetId: id, targetDomain: domain };
+    let confirmations = 0;
+    const runtime = { controls: {}, transition: original, [focus]: null };
+    const ctx = vm.createContext({ runtimeRef: {current: runtime}, [req]: {targetId: id, sequence: 9},
+      [arrive]: {current: value => {assert.equal(value,id); confirmations++;}} });
+    expression(effect.arguments[0],scene,ctx)();
+    assert.equal(runtime.transition,original,'The original start time, direction and endpoint stay owned by the first request');
+    assert.equal(confirmations,0,'Not arrived early');
+    runtime.transition=null; runtime[focus]=id;
+    expression(effect.arguments[0],scene,ctx)();
+    assert.equal(runtime.transition,null,'Clicking the already settled body does not animate again');
+    assert.equal(confirmations,1,'Restore the settled dock if its card was reselected');
+  }
+});
+
+await test('A superseded flight cannot write the pose between an input event and the next scene effect', () => {
+  const frameParts = render.body.statements.filter(n => ts.isIfStatement(n) &&
+    (n.expression.getText(scene) === 'runtime?.stellarTravel' || n.expression.getText(scene).includes('stellarTravel?.ownsFlight')));
+  const request = {ownsFlight:()=>false,targetId:'sirius-a',startAt:0,duration:10,
+    fromPosition:new THREE.Vector3(),toPosition:new THREE.Vector3(10,0,0)};
+  const runtime = { stellarTravel:request, controls:{enabled:false} };
+  const camera = { position:{lerpVectors(){assert.fail('Obsolete flight tried to move the camera')}} };
+  const ctx = vm.createContext({ runtime,controls:runtime.controls,camera,now:10,easeInOutCubic:t=>t,
+    clearedHoverTravelStart:0,hoveredStellarRef:{current:null},setHovered(){},THREE });
+  for(const framePart of frameParts) vm.runInContext(compile(framePart.getText(scene)),ctx);
+  assert.equal(runtime.stellarTravel,null);
+  assert.equal(runtime.controls.enabled,true);
+  const effect = sceneEffects.find(n=>n.arguments[1]?.getText(scene)==='[stellarTravelRequest]');
+  const stale = vm.createContext({runtimeRef:{current:{stellarGroups:{get(){assert.fail('Superseded effect tried to acquire the camera')}}}},stellarTravelRequest:request});
+  expression(effect.arguments[0],scene,stale)();
+});
+
 await test('Stellar departure clears local focus through travel and arrival', () => {
   const target = localStellarObjects.find(object => object.id === 'barnards-star');
   const startTravel = sceneEffects.find(node => node.arguments[1]?.getText(scene) === '[stellarTravelRequest]');
   const travelFrame = render.body.statements.find(node => ts.isIfStatement(node) && node.expression.getText(scene) === 'runtime?.stellarTravel');
-  const scale = variable(scene, 'scale');
+  const scale = render.body.statements.filter(ts.isVariableStatement)
+    .flatMap(node => [...node.declarationList.declarations])
+    .find(node => node.name.getText(scene) === 'scale');
   assert.ok(startTravel); assert.ok(travelFrame); assert.ok(scale);
   for (const prior of ['exoplanet', 'system-object']) {
     const camera = new THREE.PerspectiveCamera(); camera.position.set(0, 0, 100);
-    const controls = { target: new THREE.Vector3(), enabled: true };
+    let motionClears = 0;
+    const controls = { target: new THREE.Vector3(), enabled: true,
+      clearMotion() { motionClears++; } };
     const group = new THREE.Group(); group.position.set(500, 0, 0);
     const runtime = { camera, controls, stellarGroups: new Map([[target.id, group]]),
       focusedId: null, focusedExoplanetId: prior === 'exoplanet' ? 'proxima-centauri-b' : null,
@@ -354,18 +583,30 @@ await test('Stellar departure clears local focus through travel and arrival', ()
       renderOriginOffset: new THREE.Vector3(), cosmicRoot: new THREE.Group() };
     const context = vm.createContext({ THREE, camera, controls, runtime, runtimeRef: { current: runtime },
       stellarTravelRequest: { targetId: target.id, distanceLightYears: 4 }, localStellarObjects, distanceLightYears,
-      getDestinationSystemByAnchor, shouldRebaseRenderOrigin, easeInOutCubic: value => value,
+      resolvedArrivalOffset, epochRef: {current:2026.81}, getDestinationSystemByAnchor, shouldRebaseRenderOrigin, easeInOutCubic: value => value,
       arrivedStellarRef: { current: null }, pauseAnimationsRef: { current: false }, activeFocus: null, distance: 100,
       window: { matchMedia: () => ({ matches: false }) }, performance: { now: () => 0 },
+      clearedHoverTravelStart: expression(variable(scene, 'clearedHoverTravelStart').initializer, scene, vm.createContext({})),
+      hoveredStellarRef: { current: 'sirius-a' }, hoverClears: 0,
+      setHovered(value) { assert.equal(value, null); context.hoverClears++; },
       onStellarTravelProgressRef: { current() {} },
-      onStellarArriveRef: { current: id => { context.arrivedStellarRef.current = id; } },
+      onStellarArriveRef: { current: (id, authored) => {
+        assert.equal(id, target.id);
+        assert.equal(authored, true, 'Scripted arrival is distinguished from local drift');
+        return true;
+      } },
     });
     expression(startTravel.arguments[0], scene, context)();
+    assert.equal(motionClears, 1, 'Departure clears stale camera motion');
     assert.equal(runtime.transition, null, 'Departure cancels an old approach');
     assert.equal(expression(scale.initializer, scene, context), 'LOCAL_STELLAR');
     context.now = runtime.stellarTravel.duration / 2;
     vm.runInContext(compile(travelFrame.getText(scene)), context);
     assert.notEqual(runtime.stellarTravel, null);
+    assert.equal(context.hoveredStellarRef.current, null);
+    assert.equal(context.hoverClears, 1, 'First frame clears departure hover even at timestamp zero');
+    vm.runInContext(compile(travelFrame.getText(scene)), context);
+    assert.equal(context.hoverClears, 1, 'Repeated frames do not repeatedly clear hover');
     context.now = runtime.stellarTravel.duration;
     vm.runInContext(compile(travelFrame.getText(scene)), context);
     assert.equal(runtime.stellarTravel, null);
@@ -395,4 +636,53 @@ await test('Window blur releases every movement key and Shift even when keyup is
     cleanup(); dispatch('keydown', key);
     assert.equal(context.pressed.size, 0, 'Unmount removes input listeners');
   }
+});
+
+await test('Galactic ownership suppresses keys in the preserved stellar renderer', () => {
+ for (const loading of [false,true]) { const {context,down,cleanup}=sceneController();context.galaxy={};context.galaxyLoading=loading;down({key:'w',target:new Element('canvas'),defaultPrevented:false});assert.equal(context.pressed.size,0);assert.equal(context.camera.position.z,100);cleanup(); }
+});
+await test('Galaxy preparation keeps the still-visible local camera controllable', () => {
+ const {context,down,frame,cleanup}=sceneController();
+ context.galaxy=null;context.galaxyLoading=true;
+ down({key:'w',target:new Element('canvas'),defaultPrevented:false});frame();
+ assert.equal(context.pressed.size,1);
+ assert.ok(context.camera.position.z<100,'Local movement continues until the prepared domain takes ownership');
+ cleanup();
+});
+
+await test('Released solar close-pivot drift continues without enabling approached exoplanet drift', () => {
+  for (const destination of [null, 'proxima-centauri']) {
+    const {context, down, frame, cleanup} = sceneController();
+    context.runtime.cosmicScale = 'PLANETARY';
+    context.runtime.focusedExoplanetId = destination ? 'proxima-b' : null;
+    context.runtime.focusedSystemObjectId = null;
+    context.arrivedStellarRef.current = destination;
+    down({key:'s',target:new Element('canvas'),defaultPrevented:false});
+    frame();
+    assert.equal(context.camera.position.z > 100, destination === null);
+    cleanup();
+  }
+});
+
+await test('Pointer motion cannot repopulate hover during stellar travel', () => {
+  let hits = 0;
+  const context = vm.createContext({
+    galaxy: null, galaxyLoading: false,
+    runtimeRef: { current: { stellarTravel: { startAt: 1 } } },
+    hoveredStellarRef: { current: 'old-star' }, hovered: { kind: 'stellar' },
+    renderer: { domElement: { style: {} } }, controls: { enabled: true },
+    worlds, localStellarObjects, getExoplanet, getStellarObject,
+    hitAt() { hits++; return null; },
+    setHovered(value) { context.hovered = typeof value === 'function' ? value(context.hovered) : value; },
+  });
+  const pointerMove = expression(variable(scene, 'onPointerMove').initializer, scene, context);
+  pointerMove({}); pointerMove({});
+  assert.equal(hits, 0, 'Travel suppresses raycasts against changing/departed frames');
+  assert.equal(context.hovered, null);
+  assert.equal(context.hoveredStellarRef.current, null);
+  assert.equal(context.renderer.domElement.style.cursor, 'wait');
+  context.runtimeRef.current.stellarTravel = null;
+  pointerMove({});
+  assert.equal(hits, 1, 'Hover picking resumes after travel');
+  assert.equal(context.renderer.domElement.style.cursor, 'grab');
 });

@@ -7,6 +7,7 @@ export class GpuTiming {
   private pending: WebGLQuery | null = null;
   private active = false;
   milliseconds: number | null = null;
+  sampleSequence = 0;
   private gl: WebGL2RenderingContext;
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -40,9 +41,14 @@ export class GpuTiming {
         Number.isFinite(nanoseconds) && nanoseconds >= 0
           ? nanoseconds / 1e6
           : null;
+      if (this.milliseconds !== null) this.sampleSequence++;
       this.gl.deleteQuery(this.pending);
       this.pending = null;
     }
+  }
+  reset() {
+    this.dispose();
+    this.milliseconds = null;
   }
   begin() {
     this.poll();

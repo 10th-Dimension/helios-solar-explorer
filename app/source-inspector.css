@@ -1,0 +1,49 @@
+/* Evidence hierarchy shared by all existing SourceInspector instances. */
+.source-inspector > .source-inspector-summary,
+.source-inspector .claim-source-list > summary {
+  min-height: 40px;
+  padding-block: 9px;
+  cursor: pointer;
+  color: #c4e2f4;
+  overflow-wrap: anywhere;
+}
+.source-inspector > .source-inspector-summary > strong {
+  font-weight: 650;
+}
+.source-inspector > .source-inspector-summary > span {
+  color: #a9bece;
+  font-size: 0.92em;
+}
+.source-inspector > .source-inspector-summary:focus-visible,
+.source-inspector .claim-source-list > summary:focus-visible {
+  outline: 2px solid #c4e2f4;
+  outline-offset: 2px;
+}
+.source-inspector .scientific-claim h4 {
+  margin-block: 0 6px;
+}
+.source-inspector .scientific-claim .scientific-claim-value {
+  margin-block: 0 3px;
+  color: #edf5f9;
+  font-weight: 600;
+}
+.source-inspector .scientific-claim .claim-status {
+  margin-block: 0 4px;
+}
+.source-inspector .claim-source-list {
+  border-top: 1px solid #a4c4dd35;
+}
+.source-inspector .claim-reference-items {
+  list-style: none;
+  padding: 0;
+}
+.source-inspector .claim-reference-items > li {
+  padding: 10px 0;
+  border-bottom: 1px solid #a4c4dd2b;
+  overflow-wrap: anywhere;
+}
+.source-inspector .source-dates,
+.source-inspector .source-dates > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

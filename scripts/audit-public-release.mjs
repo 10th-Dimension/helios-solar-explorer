@@ -13,7 +13,7 @@ const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).spli
 if (!files.length) throw new Error('No tracked files: stage the intended public snapshot before auditing.');
 const findings = [];
 const binary = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.woff', '.woff2']);
-const forbidden = /(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.git-credentials|hosting\.json|id_rsa|id_ed25519|node_modules|dist|\.next|\.vinext|\.wrangler|\.openai|coverage)(?:\/|$)|\.(?:pem|key|p12|pfx|keystore|log)$/i;
+const forbidden = /(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.git-credentials|\.dev\.vars[^/]*|\.vertical-key-local-state|\.sites-runtime|\.candidate-vite-cache|hosting\.json|id_rsa|id_ed25519|node_modules|dist|\.next|\.vinext|\.wrangler|\.openai|coverage)(?:\/|$)|\.(?:pem|key|p12|pfx|keystore|log|sqlite[^/]*|db-wal|db-shm)$/i;
 const rules = [
   ['private-key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/],
   ['github-token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/],

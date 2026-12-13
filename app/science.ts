@@ -16,6 +16,9 @@ export type ScientificClaim = {
   verifiedOn: string | null; limitations: string[]; context?: EvidenceContext; field?: string;
 };
 export const SCIENCE_REVIEW_DATE = '2026-10-24';
+const MARS_CORE_REVIEW_DATE = '2026-11-21';
+// Advance the validation cutoff without restamping earlier science claims.
+const LATEST_SCIENCE_REVIEW_DATE = MARS_CORE_REVIEW_DATE;
 export const confidenceExplanations: Record<Confidence, string> = {
   measured: 'Obtained from observations or directly constrained by measurements. Measurement does not mean perfect or uncertainty-free.',
   inferred: 'Estimated from observations using a physical or statistical model; the inaccessible object or region was not directly sampled.',
@@ -51,8 +54,12 @@ source('archive.columns', 'PS/PSCompPars column definitions', 'NASA Exoplanet Ar
 source('nasa.detection', 'Exoplanet detection methods', 'NASA Science', 'https://science.nasa.gov/exoplanets/how-we-find-and-characterize/', { ...reviewed, scope: 'Indirect detection does not imply resolved surface imaging.' });
 source('nasa.mercury-core', 'MESSENGER constraints on Mercury core', 'NASA', 'https://www.nasa.gov/solar-system/messenger-provides-new-look-at-mercurys-surprising-core-and-landscape-curiosities/', { ...reviewed, scope: 'Historical inferred core extent of about 85% of radius and partly liquid core.' });
 source('nasa.mars-insight', 'InSight reveals the deep interior of Mars', 'NASA/JPL-Caltech', 'https://www.nasa.gov/centers-and-facilities/jpl/nasas-insight-reveals-the-deep-interior-of-mars/', { ...reviewed, publishedOn: '2021-07-22', scope: 'Seismic constraints on crust, mantle and molten core; later model refinements remain possible.' });
+source('nature.mars-core-radio', 'Spin state and deep interior structure of Mars from InSight radio tracking', 'Le Maistre et al. / Nature', 'https://doi.org/10.1038/s41586-023-06150-0', { publishedOn: '2023-06-14', retrievedOn: MARS_CORE_REVIEW_DATE, checkedOn: MARS_CORE_REVIEW_DATE, scope: 'Radio tracking measures changes in Mars’s rotation. The analysis supports a liquid region and argues against a solid inner core under its modeling assumptions.' });
+source('nature.mars-inner-core-seismic', 'Seismic detection of a 600-km solid inner core in Mars', 'Bi et al. / Nature', 'https://doi.org/10.1038/s41586-025-09361-9', { publishedOn: '2025-09-03', retrievedOn: MARS_CORE_REVIEW_DATE, checkedOn: MARS_CORE_REVIEW_DATE, scope: 'InSight seismic waves that pass through the deep core or reflect from a boundary provide evidence for a solid inner core inside a liquid outer core.' });
 source('nasa.cassini-rings', 'Cassini frequently asked questions', 'NASA Science', 'https://science.nasa.gov/mission/cassini/faq/', { ...reviewed, scope: 'Ring particles primarily water ice mixed with dust and rock.' });
 source('jpl.physical-parameters', 'Planetary physical parameters and definitions', 'NASA/JPL Solar System Dynamics', 'https://ssd.jpl.nasa.gov/planets/phys_par.html', { ...reviewed, scope: 'Mean versus equatorial radii, masses, sidereal periods and derived equatorial gravity, with parameter bibliography. Rounded legacy matches are identified per claim.' });
+const JUPITER_RADIUS_REVIEW_DATE = '2026-11-21';
+source('nature.jupiter-juno-1bar', 'The size and shape of Jupiter', 'Galanti et al. / Nature Astronomy', 'https://doi.org/10.1038/s41550-026-02777-x', { publishedOn: '2026-02-02', retrievedOn: JUPITER_RADIUS_REVIEW_DATE, checkedOn: JUPITER_RADIUS_REVIEW_DATE, scope: 'Table 1 reports the 1-bar mean, equatorial and polar radii inferred from Juno radio occultations, with separate wind-inclusive and wind-free models. It does not measure a solid surface or an interior boundary.' });
 source('nasa.fact-sheet-2025', 'Planetary Fact Sheet — Metric', 'NASA Goddard / NSSDCA', 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/', { ...reviewed, scope: 'Table says last updated 2025-03-18. Its moon totals are historical; it defines different gravity/radius conventions from some JPL columns.' });
 source('helios.transforms', 'Helios science and rendering contract', 'Helios project', 'https://github.com/10th-Dimension/helios-solar-explorer/blob/main/docs/SCIENCE.md', { scope: 'Application-specific transforms, confidence and limitations, not external scientific evidence.' });
 source('snapshot.simbad', 'Preserved SIMBAD query response', 'CDS/SIMBAD; snapshot preserved by Helios', 'https://github.com/10th-Dimension/helios-solar-explorer/blob/main/data/simbad-snapshot.json', { retrievedOn: '2026-10-23', scope: 'ICRS/J2000 astrometry and original bibliography; not a live census.' });
@@ -83,9 +90,11 @@ const physicalReview: Record<string, readonly string[]> = {
 for (const world of worlds) {
   for (const field of numericalFields) {
     const checked = physicalReview[world.id]?.includes(field) ?? false;
+    const jupiterRadius = world.id === 'jupiter' && field === 'radius';
     add({ id: 'world.' + world.id + '.' + field, title: world.name + ': ' + field, value: world[field],
       confidence: field === 'moons' && world.id === 'sun' ? 'illustrative' : field === 'mass' || field === 'gravity' || world.id === 'sun' && field === 'year' ? 'inferred' : 'measured',
-      sourceIds: [checked ? 'jpl.physical-parameters' : 'nasa.' + world.id], verification: checked ? 'source-reviewed' : 'review-needed', verifiedOn: checked ? SCIENCE_REVIEW_DATE : null,
+      sourceIds: jupiterRadius ? ['jpl.physical-parameters', 'nature.jupiter-juno-1bar'] : [checked ? 'jpl.physical-parameters' : 'nasa.' + world.id],
+      verification: checked ? 'source-reviewed' : 'review-needed', verifiedOn: jupiterRadius ? JUPITER_RADIUS_REVIEW_DATE : checked ? SCIENCE_REVIEW_DATE : null,
       context: { kind: 'world', id: world.id }, field,
       limitations: [checked ? field === 'radius' ? 'Rounded mean (volume-equivalent) radius, not equatorial radius. The rendered sphere is not a measured shape model.'
         : field === 'mass' ? 'Rounded ratio derived using Earth as the reference mass; reported precision is intentionally limited.'
@@ -93,7 +102,9 @@ for (const world of worlds) {
         : field === 'moons' ? 'Legacy count is not a live count. Giant-planet moon totals require a dated current census; no source response for these totals was preserved.'
         : field === 'temperature' ? 'Legacy approximation: pressure level, averaging interval and reference epoch matter. It is not a live temperature measurement.'
         : field === 'radius' ? 'Mean, equatorial and polar radius differ. This rounded legacy value is retained; a future correction must identify the definition and source.'
-        : 'Rounded legacy summary retained. This exact value was not independently remeasured or completely reconciled in the education review.'] });
+        : 'Rounded legacy summary retained. This exact value was not independently remeasured or completely reconciled in the education review.',
+        ...(jupiterRadius ? ['Galanti et al. (2026, Table 1) estimate a mean (volume-equivalent) radius of 69,886 ± 0.4 km at the 1-bar pressure level, including winds. Helios retains JPL SSD\'s 69,911 km catalog value.',
+          'One bar is an atmospheric pressure reference, not a solid surface. Neither radius defines the metallic-hydrogen boundary or the size drawn on screen.'] : [])] });
   }
   for (const field of explanations) {
     const isSurface = field === 'surface';
@@ -116,9 +127,11 @@ for (const world of worlds) {
       limitations: uncertain ? ['This uncertainty is retained; a citation does not turn an unknown or disputed property into a measured one.'] : ['Legacy source wording and rounding are preserved. Confidence describes this fact, not the entire object.'] });
   });
   world.layers.forEach((layer, index) => {
+    const marsCore = world.id === 'mars' && index === 0;
     add({ id: 'layer.' + world.id + '.' + index, title: world.name + ': ' + layer.name, value: layer.note,
-      confidence: layer.confidence, sourceIds: [world.id === 'jupiter' ? 'nasa.juno' : world.id === 'mars' ? 'nasa.mars-insight' : 'nasa.' + world.id],
-      verification: 'source-reviewed', verifiedOn: SCIENCE_REVIEW_DATE,
+      confidence: layer.confidence, sourceIds: marsCore ? ['nature.mars-core-radio', 'nature.mars-inner-core-seismic']
+        : [world.id === 'jupiter' ? 'nasa.juno' : world.id === 'mars' ? 'nasa.mars-insight' : 'nasa.' + world.id],
+      verification: 'source-reviewed', verifiedOn: marsCore ? MARS_CORE_REVIEW_DATE : SCIENCE_REVIEW_DATE,
       context: { kind: 'layer', id: world.id, index },
       limitations: ['The layer description is a simplified interpretation. Its displayed shape, radius, thickness and boundary are illustrative, even when composition or existence is measurement-constrained.',
         ['uranus', 'neptune', 'venus'].includes(world.id) ? 'Deep interior composition, phase and exact boundaries remain especially model-dependent.' : 'Inaccessible interiors are constrained indirectly, not directly photographed.'] });
@@ -187,7 +200,7 @@ export function validateScienceGraph(items: readonly ScientificClaim[] = claimRe
   const confidence = new Set(Object.keys(confidenceExplanations));
   const status = new Set(Object.keys(verificationExplanations));
   const validDate = (date: string) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > SCIENCE_REVIEW_DATE) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > LATEST_SCIENCE_REVIEW_DATE) return false;
     const parsed = new Date(date + 'T00:00:00Z');
     return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
   };
