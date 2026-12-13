@@ -1,6 +1,10 @@
 # HELIOS — Explore the Solar System and beyond
 
-Look inside Earth, visit a nearby exoplanet, then fly to the Sombrero Galaxy. **HELIOS** is an interactive 3D atlas that pairs each journey with the science behind the view. Explore freely or follow one of four guided lessons.
+**Explore our home system. Learn how we know. Keep going.**
+
+HELIOS started as an interactive Solar System explorer: leave Home at the Sun, orbit the planets, open their interiors and continue into a catalog of nearby stars and confirmed exoplanets. The same scene now takes you out to a searchable **Universe atlas**, where you can fly between galaxies, visit black holes and compare modeled nebulae with telescope observations.
+
+The Solar System, local catalog, science tools and four guided lessons are still part of that journey. The controls and scale change as you travel; you don't have to switch apps or start over.
 
 **[Launch Helios](https://helios-solar-explorer.eager-ape-4538.chatgpt.site)** | [Run locally](#run-locally) · [Teacher guide](docs/education/TEACHER_GUIDE.md) · [Changelog](CHANGELOG.md) · **[MIT license](LICENSE)**
 
@@ -8,26 +12,27 @@ Look inside Earth, visit a nearby exoplanet, then fly to the Sombrero Galaxy. **
 
 *The Sombrero Galaxy is a procedural reconstruction in HELIOS, not a telescope photograph. [Compare it with Webb’s view](https://science.nasa.gov/asset/webb/sombrero-galaxy-nircammiri/).*
 
-## HELIOS 2.0 — Universe atlas
+## From our Sun to the Universe atlas
 
-Open **Universe → Destinations** to search **61 destinations** across 42 galaxies and galaxy systems, 13 black holes and six nebula regions. On smaller screens, open **Travel** first.
+| Part of the journey | What carries forward | What the Atlas update adds |
+| --- | --- | --- |
+| Solar System | The Sun, eight planets, Earth comparisons and interactive interiors. | Earth, Sun and Solar System sit in the same travel controls as the galactic views, so you can come home from the Atlas. |
+| Nearby stars and exoplanets | 83 stellar/substellar records, including the Sun, represented by 65 local navigation anchors; 24 curated confirmed exoplanets across nine hosts. | The Local Neighborhood is the stepping stone to the Milky Way. The local catalog remains distinct from the Universe atlas. |
+| Distant objects | The original journey went as far as the nearby-star and exoplanet catalog. | Search **61 curated destinations**: 42 galaxy or galaxy-system entries, 13 black holes and six nebula regions. Fly between targets, follow the distance remaining on that leg, or return to the local view you left. |
+| Sources and learning | Four lessons let you test ideas against the scene, inspect evidence and use written alternatives. | Galaxy and nebula reference panels extend the same approach. The Pillars view lets you compare the simulation with a real Webb image and see what the model does not establish. |
 
-- **Follow a flight.** Search for **M104** to visit Sombrero, then head to Andromeda. **Model light-years remaining** measures the current leg of the trip. The catalog gives the distance from Earth.
-- **Watch light bend.** At a black hole, choose **Simple disk (no lensing)** and then **Restore lensing** to see how the model changes the disk’s appearance.
-- **Find a nebula.** Use **Explore nebulae** in a host galaxy that offers it, or select a labeled destination in **Orbit** or **Free Roam**. If the target is off screen, use **Destinations**.
-- **Compare a model with an observation.** Visit the Pillars of Creation and open **Science & sources**. Compare the cloud outlines with Webb’s image. Which parts of the 3D view would be impossible to reconstruct from that image alone?
+## What you can do
 
-![The modeled Pillars of Creation beside the Webb reference in Science and sources](docs/images/helios-pillars-reference.webp)
+- **Explore our home system.** Orbit the Sun and all eight planets, read their stories, inspect their environments, and compare their properties with Earth.
+- **Look inside.** Select regions in interactive 3D cutaways and discover the evidence behind interior models.
+- **Learn in the same scene.** Four guided journeys connect exploration with explanations, questions and written alternatives. Pause and resume your lesson in the same browser.
+- **See how we know.** Inspect sources and distinguish measured properties, inferred models, uncertain claims, unknowns and illustrative visuals.
+- **Choose your view.** Adjust graphics quality, hide the HUD, or see Earth's illustrative aurora alongside historical day/night imagery.
+- **Use the Science workbench.** Change the catalog epoch, compare sourced moon records, inspect the fitted Sirius relative orbit, play archived SDO observations or record local resource samples.
 
-[Webb composite](https://esawebb.org/images/pillarsofcreation_composite/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Credits and modeling notes](docs/PILLARS.md) · [Controls](#essential-controls) · [Guided lessons](#guided-learning)
+The original design rule still applies: **the universe is the interface**. Drag to orbit, approach a visible target, select a star by its persistent name or release into six-axis drift without replacing the canvas. Open information when you need it.
 
-## Explore closer to home
-
-- **Solar System** — Orbit the Sun and eight planets. Compare worlds with Earth, read their stories and select a layer in a cutaway to see the evidence for it.
-- **Earth and Sun** — Earth’s simulated aurora runs automatically as you move the camera. Look for it over historical Earth imagery, then visit the Sun for an accelerated, false-color view of solar activity.
-- **Local Neighborhood** — Browse 83 stellar and substellar records and 24 confirmed exoplanets. In **Catalog**, choose **Open source record** to read an archived stellar record within HELIOS or follow a planet to the NASA Exoplanet Archive.
-- **Science** — Change the catalog epoch, compare moons, inspect the Sirius orbit or play archived solar observations in the [Science workbench](#science-workbench).
-- **Education** — Follow a lesson on the same scene. Use the lesson map to find your place, minimize the reader to explore and return to your questions when ready.
+Look for NASA's historical day, cloud and night-light Earth imagery, the procedural aurora, Saturn's and Uranus's rings, and the Sun's labeled false-color plasma view. These are sourced or illustrative visualizations, not live views. Interior callouts connect the selected region to its explanation; bodies don't just open a separate fact sheet.
 
 | Solar System | Local Neighborhood and control hub |
 | --- | --- |
@@ -35,7 +40,12 @@ Open **Universe → Destinations** to search **61 destinations** across 42 galax
 
 *Actual application captures. Distances and body sizes are transformed for navigation; the Sun uses an illustrative false-color view.*
 
-Click the **HELIOS** logo to return to the Solar System. Choose **Earth → Interior** to explore the layers, or open **Education** for a guided tour.
+## Try this first
+
+1. Open **Earth** from the scale controls. **WORLDS** is an alternate route where available.
+2. Choose **INTERIOR**. Select a layer to inspect its explanation and scientific evidence.
+3. Open **EDUCATION** for a guided journey, or **CATALOG** to find a nearby star or included exoplanet.
+4. Choose **Universe → Destinations**, search for **M104**, and orbit Sombrero. Try **Andromeda** next, or choose **Sun** to head home.
 
 The 3D scene needs a modern WebGL-capable browser. Desktop offers the most room for the scene and information panels. On phones, graphics start on **AUTO**, which selects a lower tier for narrow viewports. Written lesson alternatives also support learning without using the canvas.
 
@@ -127,7 +137,7 @@ For source contributions, run `npm test`, `npm run typecheck`, `npm run lint`, a
 | Free drift | Release focus, then **W/A/S/D**, **Q/E**; **Shift** accelerates |
 | Hide/restore the HUD | HUD control or **M** |
 | Pause animated activity | PAUSE MOTION; the system reduced-motion preference is also honored |
-| Restore a hidden HUD, then cancel travel or back out | **Escape** once per action |
+| Back out | **Escape** |
 | Return to the Solar System | Click the **HELIOS** logo |
 
 The control hub groups **Earth**, **Sun**, **Solar System**, **Local Neighborhood**, **Milky Way** and **Universe**. On narrower layouts, open **Travel** for those scale buttons. Choose **Orbit** to circle a focus or **Free Roam** to turn in place and drift. `Q` moves down and `E` moves up. The **Quality** and **Hide HUD** options are in the same bar.
@@ -148,7 +158,17 @@ For supported flights, **Model light-years remaining** shows the remaining dista
 
 [Science and data](docs/SCIENCE.md) explains the snapshots, coordinate model and source providers. [The scientific audit](docs/SCIENCE_AUDIT.md) identifies reviewed concepts and unresolved legacy values. [Third-party notices](THIRD_PARTY_NOTICES.md) cover imagery, data, fonts and upstream libraries.
 
-## Science workbench
+## Practical limitations and next steps
+
+HELIOS is educational software. Interiors are simplified, some multiple-star layouts are schematic, and lighting is approximate. The scene preloads resources; large bundles, dense labels and higher graphics tiers can affect slower devices. Keyboard and accessibility coverage still has gaps; written alternatives are available for the guided lessons.
+
+**My next priority is Education.** I plan to expand the four current guided journeys into a broader learning experience across Helios, from planets and stars to galaxies and nebulae. That means more lessons, interactive activities, and questions that connect what you see in the scene to the evidence behind it.
+
+**After Education, I plan to expand Universe.** As I continue to maintain Helios, I'll add more known galaxies, stars, and other objects in the observable universe, with sources and a clear distinction between observations and models.
+
+Other planned engineering work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
+
+## Sourced exploration update
 
 Open **SCIENCE** to use the seven-tab workbench:
 
@@ -165,16 +185,6 @@ Open **SCIENCE** to use the seven-tab workbench:
 Planet illumination follows its host; Saturn's displayed ring geometry casts calculated shadows onto its globe. Albedo, ring opacity and display scale remain illustrative.
 
 Catalog scrolling and host-spectrum filters now work in the expanded interface. **Close x** dismisses destination information without moving away from the object; **Info** reopens it. **Back to System** restores the parent view, while **Home** returns to the Sun. The [changelog](CHANGELOG.md) tracks those fixes separately from the Atlas additions.
-
-## Practical limitations and next steps
-
-HELIOS is educational software. Interiors are simplified, some multiple-star layouts are schematic, and lighting is approximate. The scene preloads resources; large bundles, dense labels and higher graphics tiers can affect slower devices. Keyboard and accessibility coverage still has gaps; written alternatives are available for the guided lessons.
-
-**My next priority is Education.** I plan to expand the four current guided journeys into a broader learning experience across Helios, from planets and stars to galaxies and nebulae. That means more lessons, interactive activities, and questions that connect what you see in the scene to the evidence behind it.
-
-**After Education, I plan to expand Universe.** As I continue to maintain Helios, I'll add more known galaxies, stars, and other objects in the observable universe, with sources and a clear distinction between observations and models.
-
-Other planned engineering work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
 
 ## Build with us
 
