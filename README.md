@@ -99,7 +99,7 @@ Open the **local URL printed by the terminal**. Keep that terminal running while
 
 1. Wait for the **Home [Our Sun]** scene to draw, then drag to orbit. If the home information is folded, open **Show info & controls**.
 2. Open **WORLDS → Earth**, then **INTERIOR**. You should see the cutaway and a panel with selectable layers. Choose **Mantle** and confirm its label and explanation update.
-3. Return **Home**, then open **EDUCATION**. The library should show four journeys. If 3D is unavailable, use the written route rather than treating it as a successful 3D check.
+3. Click the **HELIOS** logo to return to the Solar System, then open **EDUCATION**. The library should show four journeys. If 3D is unavailable, use the written route rather than treating it as a successful 3D check.
 
 ### Troubleshooting
 
