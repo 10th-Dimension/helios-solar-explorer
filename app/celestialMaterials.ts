@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SATURN_DISPLAY_BANDS } from './lightingGeometry';
+import { SATURN_DISPLAY_BANDS } from './lightingGeometry.ts';
 
 /**
  * Lighting and appearance approximations for the atlas, not a radiative-transfer
@@ -323,8 +323,9 @@ function createResolvedSolarMaterial() {
 }
 
 /** Shell at 1.24 solar render radii; dim scattering envelope, no solid halo disk. */
-export function createCoronaMaterial() {
+export function createCoronaMaterial(tint: THREE.ColorRepresentation = '#f6c99f') {
   return makeMaterial('Helios low solar corona', noiseShader + /* glsl */ `
+    uniform vec3 uCoronaTint;
     uniform float uShellScale;
     uniform vec3 uEventDirection;
     void main() {
@@ -339,12 +340,13 @@ export function createCoronaMaterial() {
       float region = smoothstep(0.92, 0.995,
         dot(normalize(vLocalPosition), normalize(uEventDirection)));
       float alpha = envelope * structure * (0.14 + sat(uActivity) * region * 0.22);
-      gl_FragColor = vec4(vec3(0.92, 0.72, 0.49), alpha * uOpacity);
+      gl_FragColor = vec4(uCoronaTint, alpha * uOpacity);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }
   `, {
     uShellScale: { value: 1.24 },
+    uCoronaTint: { value: new THREE.Color(tint) },
     uEventDirection: { value: new THREE.Vector3(0.28, 0.51, 0.81).normalize() },
   }, { transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending });
 }

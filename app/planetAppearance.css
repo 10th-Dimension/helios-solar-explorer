@@ -1,0 +1,54 @@
+/* Small comparison/fallback globes share the 3D map provenance. These are still
+   schematic CSS projections, not observed camera perspectives. */
+.planet-visual.planet-mercury .planet-orb,
+.planet-visual.planet-mars .planet-orb,
+.planet-visual.planet-jupiter .planet-orb {
+  background-color: #383536;
+  background-image: radial-gradient(circle at 34% 29%, transparent 24%, rgba(2,4,8,.35) 65%, #020305 100%), var(--observation-map);
+  background-size: 100% 100%, auto 110%;
+  background-position: center, 45% center;
+  background-repeat: no-repeat;
+}
+.planet-visual.planet-mercury { --observation-map: url('/planet-maps/mercury-messenger-2012.jpg'); }
+.planet-visual.planet-mars { --observation-map: url('/planet-maps/mars-viking-jpl.jpg'); }
+.planet-visual.planet-jupiter { --observation-map: url('/planet-maps/jupiter-cassini-2000.jpg'); }
+.planet-visual.planet-mercury .planet-detail,
+.planet-visual.planet-mars .planet-detail,
+.planet-visual.planet-jupiter .planet-detail { display: none; }
+.planet-visual.planet-venus .planet-orb {
+  background: radial-gradient(circle at 32% 25%, #eee8d7, #d2c7aa 45%, #746b56 74%, #060708 100%);
+}
+.planet-visual.planet-venus .planet-detail {
+  background: repeating-linear-gradient(165deg, transparent 0 12%, rgba(255,252,230,.10) 15%, rgba(111,95,65,.11) 20%, transparent 24%);
+  opacity: .45;
+  filter: blur(7px);
+}
+
+/* The comparison needs a small, centered stellar portrait, not the legacy
+   offset hero globe. Keep the full archival frame, including its credit line. */
+.compare-modal .compare-sun-portrait {
+  margin: 0;
+  filter: none;
+  animation: none;
+}
+.compare-modal .compare-sun-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+.compare-modal .compare-sun-credit {
+  max-width: 42rem;
+  margin: 0 auto 1.25rem;
+  text-align: center;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: #d5d8df;
+}
+.compare-modal .compare-sun-credit small {
+  display: block;
+  margin-top: .25rem;
+  font-size: .72rem;
+  color: #a4aab5;
+}

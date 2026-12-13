@@ -44,3 +44,9 @@ References inspected for the visual treatment: NASA SVS [Hinode granulation stil
 NASA distinguishes the visible photosphere and sunspots from the hotter structures seen in [false-color ultraviolet images](https://stereo-ssc.nascom.nasa.gov/classroom/EUVsun.shtml); its [Sun overview](https://science.nasa.gov/sun/facts/) describes prominences, spicules and the much fainter corona. The atlas's existing event/corona illustration remains an approximation, not a spectral simulation.
 
 See [source credits and usage terms](../THIRD_PARTY_NOTICES.md) and [architecture](ARCHITECTURE.md). Preserve raw values and uncertainty instead of reconciling disagreements from memory.
+
+## Atlas evidence and scale
+
+The [initial reference set](UNIVERSE_3D.md), [expanded galaxy and black-hole library](GALAXY_LIBRARY.md), and [nebula records](NEBULA_RESEARCH.md) document each layer. Inspect [the atlas data](../app/galaxies.ts) for adopted directions, distances, references and uncertainty. Atlas positions compress separation for navigation. A countdown describes a modelled leg, not a new distance from Earth.
+
+The [lensing notes](UNIVERSE_CONTINUITY.md) explain the model and its limits. Galaxy depths, dust, rotation and black-hole images are illustrations. Opening a reference image shows separate, credited data. See [asset terms](../THIRD_PARTY_NOTICES.md).

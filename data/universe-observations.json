@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "m31",
+      "path": "public/observations/universe/heic2501a.jpg",
+      "source": "https://cdn.esahubble.org/archives/images/screen/heic2501a.jpg",
+      "landingPage": "https://esahubble.org/images/heic2501a/",
+      "releaseDate": "2025-01-16",
+      "retrieved": "2026-11-09",
+      "credit": "NASA, ESA, B. Williams (University of Washington)",
+      "license": "CC-BY-4.0",
+      "terms": "https://esahubble.org/copyright/",
+      "sha256": "8b501c90c67f2441208cb56e65f341aaf1655b693d5b658e6cf682dcf5ee8135",
+      "bytes": 105632,
+      "dimensions": [1280, 299],
+      "modifications": "None; unchanged screensize JPEG. Display zoom does not add resolution.",
+      "highResolution": {
+        "path": "/observations/high-resolution/m31-4000x935.jpg",
+        "sourcePage": "https://esahubble.org/images/heic2501a/",
+        "assetUrl": "https://cdn.esahubble.org/archives/images/publicationjpg/heic2501a.jpg",
+        "width": 4000,
+        "height": 935,
+        "bytes": 1188951,
+        "sha256": "35199988fe9ccb791d20a6e8274c1ebbbed5e87130cba057c61872ae701e4db6",
+        "credit": "NASA, ESA, B. Williams (University of Washington)",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourcePolicy": "https://esahubble.org/copyright/",
+        "retrieved": "2026-11-13",
+        "modifications": "None. Unchanged publisher JPEG; no generated details, recoloring, sharpening, cropping, or upscaling.",
+        "pixelsInspected": true
+      }
+    },
+    {
+      "id": "m33",
+      "path": "public/observations/universe/heic1901a.jpg",
+      "source": "https://cdn.esahubble.org/archives/images/screen/heic1901a.jpg",
+      "landingPage": "https://esahubble.org/images/heic1901a/",
+      "releaseDate": "2019-01-07",
+      "retrieved": "2026-11-09",
+      "credit": "NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)",
+      "license": "CC-BY-4.0",
+      "terms": "https://esahubble.org/copyright/",
+      "sha256": "5fc415b38c9e0002505fb977e68aba74f6e185bbb5d20989d02a0ada8fd29123",
+      "bytes": 341728,
+      "dimensions": [1280, 720],
+      "modifications": "None; unchanged screensize JPEG. Display zoom does not add resolution.",
+      "highResolution": {
+        "path": "/observations/high-resolution/m33-4000x2251.jpg",
+        "sourcePage": "https://esahubble.org/images/heic1901a/",
+        "assetUrl": "https://cdn.esahubble.org/archives/images/publicationjpg/heic1901a.jpg",
+        "width": 4000,
+        "height": 2251,
+        "bytes": 8637009,
+        "sha256": "47a41bfbaef744043d745404b082ce23be9aeefaae2fb094e9de0db883fd89f1",
+        "credit": "NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "sourcePolicy": "https://esahubble.org/copyright/",
+        "retrieved": "2026-11-13",
+        "modifications": "None. Unchanged publisher JPEG; no generated details, recoloring, sharpening, cropping, or upscaling.",
+        "pixelsInspected": true
+      }
+    }
+  ]
+}

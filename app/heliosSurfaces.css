@@ -1,0 +1,179 @@
+/* Helios interface finish. Paint only: scene geometry and panel behavior live elsewhere. */
+:is(
+  .catalog-panel,
+  .knowledge-drawer,
+  .scene-context-content,
+  .galaxy-context-details,
+  .scene-popover-panel,
+  .galaxy-menu,
+  .object-dock,
+  .stellar-object-dock,
+  .interior-inspector,
+  .science-modal,
+  .compare-modal,
+  .system-modal,
+  .galaxy-science,
+  .universe-dialog
+) {
+  --helios-surface: #0e1118;
+  --helios-raised: #171c25;
+  --helios-seam: #2a3340;
+  --helios-control-line: #647a93;
+  --helios-ink: #e6edf7;
+  --helios-muted: #aebdce;
+  --helios-ice: #8dd9ff;
+  --helios-selected: #182a39;
+  --menu-surface: var(--helios-surface);
+  --menu-surface-raised: var(--helios-raised);
+  --menu-border: var(--helios-seam);
+  --menu-text: var(--helios-ink);
+  --menu-muted: var(--helios-muted);
+  --menu-accent: var(--helios-ice);
+  --menu-focus: var(--helios-ice);
+  color: var(--helios-ink);
+  border-color: var(--helios-seam);
+}
+
+:is(.catalog-panel, .knowledge-drawer, .science-modal, .compare-modal,
+    .system-modal, .galaxy-science, .universe-dialog) {
+  background: var(--helios-surface);
+}
+:is(.scene-popover-panel, .galaxy-menu, .object-dock.compact-object-dock,
+    .stellar-object-dock.destination-object-dock, .interior-inspector),
+.system-intro.scene-science-controls > .scene-context-content,
+.galaxy-context > .galaxy-context-details {
+  background: linear-gradient(150deg, var(--helios-raised), var(--helios-surface) 56%);
+  border-color: var(--helios-seam);
+  box-shadow: 0 10px 26px #0007;
+}
+
+:is(.scene-context-content, .galaxy-context-details) > .scene-disclosure-title,
+.catalog-panel .catalog-heading > h2,
+.galaxy-context-details .galaxy-panel-actions h3 {
+  color: var(--helios-ink);
+  letter-spacing: -.015em;
+}
+.galaxy-context-details .galaxy-panel-references h3 {
+  color: var(--helios-ice);
+}
+:is(.scene-context-content, .galaxy-context-details) .scene-common-controls,
+.galaxy-context-details .galaxy-panel-camera,
+.catalog-panel .catalog-notes {
+  border-color: var(--helios-seam);
+}
+.galaxy-context-details .galaxy-panel-camera {
+  border-block-end-color: transparent;
+}
+.galaxy-context-details :is(.galaxy-description, .galaxy-route-hint, .scene-tool-scope),
+.scene-context-content .scene-context-qualifier {
+  color: var(--helios-muted);
+}
+
+.catalog-panel :is(.catalog-detail, .catalog-search input) {
+  background: var(--helios-raised);
+}
+.catalog-panel .catalog-search input,
+.catalog-panel .catalog-refine select {
+  border-color: var(--helios-control-line);
+}
+.catalog-panel .catalog-detail {
+  border-color: var(--helios-seam);
+  border-radius: .7rem;
+  box-shadow: inset 2px 0 var(--helios-ice);
+}
+.catalog-panel .catalog-quick-facts dt {
+  color: var(--helios-muted);
+}
+.catalog-panel .catalog-quick-facts dd {
+  color: var(--helios-ink);
+}
+.catalog-panel .catalog-results > .catalog-result {
+  background: var(--helios-surface);
+  border-color: var(--helios-seam);
+  border-radius: .6rem;
+}
+.catalog-panel .catalog-results > .catalog-result.active {
+  background: var(--helios-raised);
+  border-color: #3e586a;
+  box-shadow: inset 2px 0 var(--helios-ice);
+}
+.catalog-panel .catalog-select {
+  color: var(--helios-ink);
+}
+.catalog-panel .catalog-select em {
+  color: var(--helios-muted);
+}
+.catalog-panel .catalog-select:is(:hover, [aria-pressed='true']) {
+  background: var(--helios-selected);
+}
+.catalog-panel .catalog-filters > button:not(.active):not(:hover),
+.catalog-panel .catalog-results > .catalog-result:not(.active) > .catalog-travel:not(:disabled) {
+  color: var(--helios-muted);
+  border-color: var(--helios-control-line);
+  background: transparent;
+}
+.catalog-panel .catalog-filters > button.active,
+.catalog-panel .catalog-results > .catalog-result.active > .catalog-travel:not(:disabled) {
+  color: var(--helios-ice);
+  border-color: var(--helios-ice);
+  background: var(--helios-selected);
+}
+.catalog-panel .catalog-results > .catalog-result > .catalog-travel:hover:not(:disabled) {
+  color: var(--helios-ink);
+  background: var(--helios-selected);
+  border-color: var(--helios-ice);
+}
+.catalog-panel .catalog-travel:disabled {
+  color: var(--helios-muted);
+  background: var(--helios-raised);
+  border-color: var(--helios-seam);
+}
+
+:is(.scene-context-content, .galaxy-context-details) .scene-common-controls button,
+.galaxy-interface .galaxy-context-details .galaxy-panel-actions :is(button, .galaxy-source-actions a) {
+  color: var(--helios-ink);
+  border-color: var(--helios-control-line);
+  background: var(--helios-raised);
+  box-shadow: none;
+}
+.galaxy-interface .galaxy-context-details .galaxy-panel-actions .galaxy-source-actions a {
+  color: var(--helios-ice);
+  text-decoration-color: #6292ab;
+}
+:is(.scene-context-content, .galaxy-context-details) .scene-common-controls
+  button:is([aria-pressed='true'], [aria-expanded='true']),
+.galaxy-interface .galaxy-context-details .galaxy-panel-actions button[aria-pressed='true'] {
+  color: var(--helios-ice);
+  border-color: var(--helios-ice);
+  background: var(--helios-selected);
+}
+@media (hover: hover) {
+  :is(.scene-context-content, .galaxy-context-details) .scene-common-controls
+    button:not(:disabled):hover,
+  .galaxy-interface .galaxy-context-details .galaxy-panel-actions
+    :is(button:not(:disabled), .galaxy-source-actions a):hover {
+    background: var(--helios-selected);
+    border-color: var(--helios-control-line);
+  }
+}
+
+:is(.science-modal, .compare-modal, .system-modal, .galaxy-science, .universe-dialog)
+  :is(a[href], .source-inspector-summary) {
+  color: var(--helios-ice);
+}
+:is(.catalog-panel, .scene-context-content, .galaxy-context-details)
+  :is(button, input, select, summary, a[href]):focus-visible {
+  outline: 2px solid var(--helios-ice);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .catalog-panel {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :is(.scene-popover-panel, .galaxy-menu, .interior-inspector),
+  .system-intro.scene-science-controls > .scene-context-content,
+  .galaxy-context > .galaxy-context-details {
+    box-shadow: 0 6px 14px #0006;
+  }
+}

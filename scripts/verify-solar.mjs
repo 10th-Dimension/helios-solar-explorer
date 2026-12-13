@@ -28,5 +28,5 @@ for (const radius of [1, 5.5]) {
     material.dispose();
   }
 }
-console.log('Verified two solar radii, 18 candidate strands with glow, finite bounds, UV-only defaults and transparent depth behavior. Only one three-strand event group is visible at a time; GPU appearance checked separately in browser.');
+console.log('Verified two solar radii, 18 candidate strands with glow, finite bounds, UV-only defaults and transparent depth behavior. Asynchronous arcades fade through a shared geometry/brightness lifecycle; GPU appearance checked separately in browser.');
 

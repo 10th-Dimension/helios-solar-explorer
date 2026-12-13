@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.0.0 - Helios Universe exploration
+
+These changes build on the sourced exploration and interaction updates already in the repository. The previous changelog entries are unchanged.
+
+### Added
+
+- Connect the Solar System and nearby stars to a searchable Universe atlas with 42 galaxies and galaxy systems, 13 black hole entries and six modeled nebula regions. Follow named flights and return to the local view you left when you opened Universe.
+- Add illustrative black hole lensing with an option to show a simple disk. Name the starting point in **Model light-years remaining** on supported flights, separately from the destination’s catalog distance.
+- Show credited telescope previews in **Science & sources**, including Webb’s Pillars of Creation composite. The 3D clouds use those observations as references; their depth and unseen surfaces are modeled.
+
+### Changed and fixed
+
+- Group Earth, Sun, Solar System, Local Neighborhood, Milky Way and Universe under scale travel. Make **Orbit** and **Free Roam** available in both local and Universe views. On narrower layouts, put the scale buttons under **Travel**.
+- Release the old orbit pivot when zooming out of a focused object. Keep the view in place during the handoff so the next drag looks around instead of circling the object you left. **Esc** restores a hidden HUD before it can cancel a trip or back out.
+- Add a lesson map, a minimize control and an explicit return to reading in Education. Keep the existing four journeys, written alternatives and progress saved in the browser.
+- Refresh the README with real application captures of Sombrero, the Solar System, the local star field and controls, and the Education library. Link the credited Webb comparison separately.
+
 ## Unreleased — Sourced exploration and interaction reliability
 
 Package version remains 1.1.2; existing release tags retain their original snapshots.

@@ -10,6 +10,8 @@ type Sample = {
   textures: string;
   draws: string;
   frames: string;
+  fps: string;
+  windowMs: string;
 };
 export function PerformancePanel() {
   const [sample, setSample] = useState<Sample | null>(null),
@@ -30,6 +32,8 @@ export function PerformancePanel() {
           textures: d.textures ?? 'Unavailable',
           draws: d.drawCalls ?? 'Unavailable',
           frames: d.sampleFrames ?? 'Unavailable',
+          fps: d.frameFps ?? 'Unavailable',
+          windowMs: d.frameSampleWindowMs ?? 'Unavailable',
         };
       setSample(row);
       if (recording) setSamples((old) => [...old, row].slice(-300));
@@ -45,6 +49,13 @@ export function PerformancePanel() {
         refresh rate and instrumentation can affect them.
       </p>
       <dl>
+        <div>
+          <dt>Measured frame rate (sample window)</dt>
+          <dd>
+            {sample?.fps ?? 'Waiting'} fps over {sample?.windowMs ?? 'Waiting'}{' '}
+            ms
+          </dd>
+        </div>
         <div>
           <dt>Frame CPU submission work</dt>
           <dd>{sample?.cpu ?? 'Waiting'} ms</dd>

@@ -1,0 +1,196 @@
+{
+  "title": "Helios v38 generic galaxies: exact primary-source morphology references for the private repair",
+  "coverage": 36,
+  "status": "Reference research only, not visual verification of a build. Each shape is a concise interpretation of explicitly named observational material, not a 3-D reconstruction or permission to redistribute imagery. Retain existing measured inclination and position angle; do not infer depth, physical rotation, field scale or intrinsic asymmetry from a rotated/cropped/false-colour plate. Render conceptually original textures; no images are included.",
+  "rows": [
+    {
+      "id": "ngc-628",
+      "shape": "Round central light distribution rather than a prominent bar. Delicate dusty arm ridges alternate with young stellar lanes and fine branching texture across the disk.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-628/"
+    },
+    {
+      "id": "ngc-1087",
+      "shape": "Short central stellar bar, described as around one fifth of the length of the galaxy. Loose, fragmented, mottled arms merge into one another.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1087/"
+    },
+    {
+      "id": "ngc-1300",
+      "shape": "Small round core in an emphatic long bar. Two sharp arm bases attach at the ends, leaving wide, comparatively dark gaps. A clear reverse-S in the published projection.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1300/"
+    },
+    {
+      "id": "ngc-1365",
+      "shape": "Broad stellar bar surrounds an angled oval nucleus. Curved dust lanes trace an S through the bar, with weaker, fraying filaments around it. The comparison is a CENTRAL CROP, not a measure of outer-arm length.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1365/"
+    },
+    {
+      "id": "ngc-1385",
+      "shape": "Strongly uneven, poorly delineated spiral. A small central patch/arc, fragmented features concentrated on one side in the optical image, irregular bright knots and dark hooked dust lanes. Not two tidy arms or a full ring.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1385/"
+    },
+    {
+      "id": "ngc-1433",
+      "shape": "Large, boxlike central bar around a round core. Fine filaments extend across to the spiral structure; emphasize the contrast between the clean bar area and outer dusty tracers.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1433/"
+    },
+    {
+      "id": "ngc-1512",
+      "shape": "Compact central ring nested inside the stellar bar; the bar ends connect to a much larger dense oval of arm material. Distinguish the inner ring and outer oval, not one generic circle.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1512/"
+    },
+    {
+      "id": "ngc-1566",
+      "shape": "Small bar inside an oval core; a pair of conspicuous spiny arms begin near the center, with relatively delicate optical tracers. Not the extended, empty bar cavity of NGC 1300.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1566/"
+    },
+    {
+      "id": "ngc-1672",
+      "shape": "Long bar crossed by filamentary dust, compact round nucleus with concentric rings, two spiny arms at bar ends. The close view is cropped; its off-center framing is not a physical shift.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-1672/"
+    },
+    {
+      "id": "ngc-2835",
+      "shape": "A small nucleus and short bar engulfed by intermingled narrow arms. Dusty filaments and clusters rather than clean separated ribbons.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-2835/"
+    },
+    {
+      "id": "ngc-3351",
+      "shape": "A sequence of nested central ovals and a broad bar crossed by dusty filaments. Arms form a near-circular structure farther out; separate ring-like ridges with low-density space.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-3351/"
+    },
+    {
+      "id": "ngc-3627",
+      "shape": "Elongated oval bar with two distinct, broad oppositely sweeping arc-like arms. Use the inclined appearance in the catalog rather than rendering two face-on coils.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-3627/"
+    },
+    {
+      "id": "ngc-4254",
+      "shape": "Unequal arms: one is much more distinct than those on the other side. Tiny point at center of diffuse central light; diffuse filaments interleave arm ridges.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-4254/"
+    },
+    {
+      "id": "ngc-4303",
+      "shape": "Compact, bright round nuclear ring inside a bar and more diffuse dusty arms. Published comparison is cropped; location at the right edge is NOT actual physical asymmetry.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-4303/"
+    },
+    {
+      "id": "ngc-4321",
+      "shape": "Central region is oval, with a bright thick nuclear ring crossed by dust. Outer features are filamentary arcs. Its clipped nucleus is the image framing, not displaced geometry.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-4321/"
+    },
+    {
+      "id": "ngc-4535",
+      "shape": "Small nucleus, extended narrow bar and two prominent winding arms forming a long S. Separate the narrow organizing pattern from the surrounding diffuse disk.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-4535/"
+    },
+    {
+      "id": "ngc-5068",
+      "shape": "Bright elongated or arc-like stellar bar embedded in a very patchy, clumpy disk, with spiral organization hard to trace. This published view covers only part of the galaxy.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-5068/"
+    },
+    {
+      "id": "ngc-7496",
+      "shape": "Very compact bright nucleus; thin reverse-S ridge traces the bar and two arms, embedded in broader diffuse irregular arcs. Do not model the instrument diffraction spikes as physical structure.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ngc-7496/"
+    },
+    {
+      "id": "ic-5332",
+      "shape": "Broad hazy center and delicate, branching, spine-like arms. Patchy dust and diffuse stellar strands alternate. No strong rigid bar in this image; summary and long text disagree on clockwise sense, so do not infer rotation.",
+      "url": "https://science.nasa.gov/asset/webb/webb-and-hubbles-views-of-spiral-galaxy-ic-5332/"
+    },
+    {
+      "id": "m51",
+      "shape": "Two strong coherent winding arms, with accompanying satellite in projection; striking dusty ridges and young knots contrast with the old central bulge.",
+      "url": "https://science.nasa.gov/asset/hubble/out-of-this-whirl-the-whirlpool-galaxy-m51-and-companion-galaxy/",
+      "other_image": "https://esawebb.org/images/potm2308b/"
+    },
+    {
+      "id": "m81",
+      "shape": "Grand-design disk; the ordered arms wind close into the nucleus, cutting across a prominent stellar bulge; thin dust lanes and stellar clusters.",
+      "url": "https://esahubble.org/images/heic0710a/"
+    },
+    {
+      "id": "ngc-6822",
+      "shape": "Diffuse irregular dwarf without a grand-design spiral. Dense stellar field interspersed with clumps and billowing patchy gas, no assumption that infrared clouds trace all stars.",
+      "url": "https://esawebb.org/images/potm2307d/",
+      "other_image": "https://www.esa.int/Science_Exploration/Space_Science/Euclid/Euclid_s_view_of_irregular_galaxy_NGC_6822"
+    },
+    {
+      "id": "smc",
+      "shape": "Asymmetric irregular body: a bar of star formation and a distinct one-sided wing with extended dust. Not a scaled spiral.",
+      "url": "https://www.jpl.nasa.gov/images/pia15255-a-dwarf-galaxys-star-bar-and-dusty-wing/",
+      "other_image": "https://www.eso.org/public/news/eso1714/"
+    },
+    {
+      "id": "m101",
+      "shape": "Wide, nearly face-on pinwheel disk. The arms include unusually large star-forming complexes dotted along the ridges; leave thinner outer parts and a concentration of knots.",
+      "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-101/",
+      "other_image": "https://esahubble.org/images/heic0602a/"
+    },
+    {
+      "id": "m82",
+      "shape": "Edge-on starburst disk; shredded clouds and off-plane filamentary winds. Do not use a face-on arm pattern or a uniform smooth ellipsoid.",
+      "url": "https://science.nasa.gov/asset/webb/m82-hubble-and-webb/"
+    },
+    {
+      "id": "ngc-253",
+      "shape": "Strongly inclined spiral seen almost edge-on, with disk-wide detail. Distinguish the thin luminous dusty disk from M82 whose striking feature is an off-plane wind.",
+      "url": "https://www.hq.eso.org/public/images/eso9903a/",
+      "other_image": "https://www.eso.org/public/news/eso2510/"
+    },
+    {
+      "id": "ngc-5128",
+      "shape": "Smooth broad lentil/oval of old stars pierced by a thick patchy dark band across its center. Bright star-forming clumps mark parts of the band; not simply two dark symmetric arms.",
+      "url": "https://www.hq.eso.org/public/news/eso1221/",
+      "other_image": "https://www.eso.org/public/images/eso1221a/"
+    },
+    {
+      "id": "cartwheel",
+      "shape": "A bright small inner ring, much larger clumpy outer ring, and spoke-like strands crossing the intermediate region. Not concentric rings alone.",
+      "url": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/"
+    },
+    {
+      "id": "antennae",
+      "shape": "Two interacting concentrations; a connecting stellar stream, irregular dark dust, bright blue young clusters and intense gas emission through their overlap.",
+      "url": "https://esahubble.org/images/potw1345a/"
+    },
+    {
+      "id": "m106",
+      "shape": "Main stellar spiral arms plus a separate pair of gas-only anomalous arms. If representing optical starlight do not invent four equally bright stellar arms.",
+      "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-106/"
+    },
+    {
+      "id": "circinus",
+      "shape": "Bright compact center. Pale spiral arms are divided by conspicuous dust lanes. The bright infrared torus is a tiny nuclear inset, NOT an observable large galaxy ring.",
+      "url": "https://esawebb.org/images/circinus-galaxy/",
+      "other_image": "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/"
+    },
+    {
+      "id": "ngc-3115",
+      "shape": "Edge-on lenticular, diffuse disk plus central bulge; no detected coherent spiral pattern. X-ray points on composite are not blue optical knots.",
+      "url": "https://chandra.harvard.edu/photo/2011/n3115/index.html",
+      "other_image": "https://www.nasa.gov/image-article/galaxy-ngc-3115/"
+    },
+    {
+      "id": "ngc-1600",
+      "shape": "Giant elliptical; smooth, centrally concentrated oval and attenuated outskirts, not coherent spiral/ring morphology. No 3D axial ratio derived from this projection.",
+      "url": "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/"
+    },
+    {
+      "id": "m77",
+      "shape": "Compact active central region, dark winding dust lanes and pockets of star formation on curved arms; avoid making the whole disk resemble the enlarged nucleus in the Hubble central crop.",
+      "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/"
+    },
+    {
+      "id": "ngc-1277",
+      "shape": "Compact old-star-dominated relic; almost no young blue globulars. Use low blue-clump contrast rather than a star-forming spiral. Disk thickness is not established by this citation.",
+      "url": "https://science.nasa.gov/asset/hubble/galaxy-ngc-1277/"
+    },
+    {
+      "id": "ngc-4151",
+      "shape": "Bright central active nucleus within an oval bar; faint outer spiral features show uneven contrast in ultraviolet. Do not promote the arms to the brightness of the core.",
+      "url": "https://academic.oup.com/mnras/article/359/2/408/986723",
+      "other_image": "https://science.nasa.gov/asset/webb/ngc-4151-hubble-image/"
+    }
+  ]
+}

@@ -1,0 +1,928 @@
+/* Scene-first Solar / Local chrome. All secondary controls remain disclosures. */
+.explore-hud nav.scene-first-toolbar {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  width: auto;
+  background: rgba(5, 15, 25, 0.82);
+}
+.scene-popover {
+  position: relative;
+}
+.scene-popover.scene-popover-inline > button[hidden] {
+  display: none;
+}
+.scene-popover-inline > .scene-popover-panel {
+  position: static;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.explore-hud .scene-popover-inline .scale-route-controls {
+  display: flex;
+  gap: 4px;
+}
+.galaxy-view-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.galaxy-view-actions button {
+  white-space: nowrap;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-header,
+.galaxy-interface[data-compact-navigation='true'] .galaxy-toolbar {
+  flex-wrap: wrap;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-toolbar {
+  flex: 1 1 340px;
+}
+
+.scene-popover > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scene-popover svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform 0.15s;
+}
+.scene-popover svg.is-open {
+  transform: rotate(180deg);
+}
+.scene-popover-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(330px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--hud-clearance, 110px) - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid #67849c55;
+  border-radius: 14px;
+  background: #081522f5;
+  box-shadow: 0 10px 36px #0007;
+  z-index: 65;
+}
+.scene-popover-panel[hidden] {
+  display: none;
+}
+.scene-popover-panel .scale-route-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.scene-popover-panel .explorer-utility-controls {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.scene-popover-panel button,
+.scene-popover-panel select {
+  min-height: 44px !important;
+  font-size: 11px !important;
+  padding: 9px !important;
+  white-space: normal;
+}
+.scene-popover-panel .quality-select {
+  width: 100%;
+}
+.scene-popover-panel .quality-select select {
+  width: 100%;
+}
+.scene-quality-badge {
+  color: #a9c2d4;
+  font: 10px/1.2 var(--font-geist-mono);
+  padding: 0 7px;
+}
+.scene-movement-help {
+  font: 12px/1.6 var(--font-geist-sans);
+  color: #c1d3df;
+  margin: 12px 0 2px;
+  padding-top: 10px;
+  border-top: 1px solid #67849c33;
+}
+.scene-movement-help kbd {
+  font: inherit;
+  color: #fff;
+}
+.object-dock.compact-object-dock {
+  left: 20px;
+  right: auto;
+  bottom: 20px;
+  width: min(340px, calc(100vw - 40px));
+  transform: none;
+  padding: 0;
+  max-height: calc(100dvh - var(--hud-clearance, 110px) - 50px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.compact-object-dock details > summary {
+  display: flex;
+  list-style: none;
+  cursor: pointer;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 58px;
+  padding: 12px 14px;
+}
+.compact-object-dock summary::-webkit-details-marker {
+  display: none;
+}
+.compact-object-dock summary strong {
+  font: 500 18px/1.25 var(--font-geist-sans);
+  display: block;
+}
+.compact-object-dock summary small {
+  display: block;
+  font: 11px/1.4 var(--font-geist-sans);
+  color: #b2c9d8;
+}
+.compact-object-dock .scene-science-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 9px;
+  border: 1px solid #67849c55;
+  border-radius: 9px;
+  font: 12px/1 var(--font-geist-sans);
+}
+.compact-object-dock .scene-science-toggle svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.compact-object-dock details[open] .scene-science-toggle svg {
+  transform: rotate(180deg);
+}
+.compact-object-dock .scene-object-details {
+  padding: 0 14px 14px;
+}
+.compact-object-dock .scene-object-kind {
+  display: block;
+  color: #b2c9d8;
+  font: 11px/1.5 var(--font-geist-mono);
+  margin-bottom: 10px;
+}
+.compact-object-dock .object-actions {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.compact-object-dock .object-actions button {
+  min-height: 42px;
+}
+.compact-object-dock p {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.compact-object-dock summary:focus-visible {
+  outline: 2px solid #dfb86c;
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+.stellar-object-dock.destination-object-dock {
+  width: min(340px, calc(100vw - 40px));
+  left: 20px;
+  right: auto;
+  transform: none;
+  padding: 14px;
+}
+.destination-object-dock > div > strong {
+  font-size: 20px;
+}
+.destination-object-dock .stellar-object-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .explore-hud nav.scene-first-toolbar {
+    position: relative;
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 500px) {
+  .explore-hud nav.scene-first-toolbar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .scene-first-toolbar .scene-quality-badge {
+    padding: 0 3px;
+    font-size: 9px;
+  }
+  .scene-popover-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+  .scene-popover {
+    position: static;
+  }
+  .object-dock.compact-object-dock,
+  .stellar-object-dock.destination-object-dock {
+    left: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-popover svg {
+    transition: none;
+  }
+}
+
+/* Overview copy stays readable without a poster-sized title across the scene. */
+.system-intro,
+.local-stellar-intro {
+  width: min(300px, calc(100vw - 40px));
+  padding: 14px 16px;
+  left: 20px;
+  bottom: 20px;
+}
+.system-intro h1,
+.local-stellar-intro > strong {
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.system-intro > span,
+.local-stellar-intro > p {
+  font-size: 12px;
+  color: #b9cbd9;
+  margin-top: 10px;
+}
+.system-intro > div {
+  margin-top: 10px;
+  padding-top: 9px;
+}
+.stellar-object-dock.destination-object-dock {
+  display: block;
+  max-height: calc(100dvh - var(--hud-clearance, 110px) - 42px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.destination-object-dock .stellar-object-actions {
+  margin-top: 10px;
+  justify-content: flex-start;
+}
+.destination-object-dock .exoplanet-metrics {
+  grid-template-columns: 1fr 1fr;
+}
+.destination-object-dock .destination-information {
+  max-height: 45dvh;
+  overflow: auto;
+}
+@media (max-width: 500px) {
+  .system-intro,
+  .local-stellar-intro {
+    left: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+.destination-info-toggle,
+.anchor-science > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.destination-info-toggle svg,
+.anchor-science > summary svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.destination-info-toggle svg.is-open,
+.anchor-science[open] > summary svg {
+  transform: rotate(180deg);
+}
+.anchor-science > summary {
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font: 12px/1.5 var(--font-geist-sans);
+}
+.anchor-science > summary::-webkit-details-marker {
+  display: none;
+}
+.anchor-science > summary:focus-visible {
+  outline: 2px solid #dfb86c;
+  outline-offset: 2px;
+}
+.anchor-object-dock .destination-system-intro--inline {
+  padding: 12px 0 0;
+}
+.anchor-object-dock .destination-system-intro strong {
+  font-size: 18px;
+}
+.anchor-object-dock > div > em {
+  display: block;
+  margin-top: 4px;
+}
+.destination-object-dock .stellar-object-actions button {
+  font-size: 11px;
+  min-height: 44px;
+}
+
+.destination-object-dock > div:first-child {
+  display: block;
+}
+.destination-object-dock > div:first-child > span,
+.destination-object-dock > div:first-child > strong,
+.destination-object-dock > div:first-child > em {
+  display: block;
+  float: none;
+  max-width: none;
+  text-align: left;
+}
+.destination-object-dock > div:first-child > span {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.destination-object-dock > div:first-child > strong {
+  margin-top: 5px;
+  font-size: 20px;
+}
+.destination-object-dock > div:first-child > em {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* One compact Solar overview disclosure replaces competing bottom captions. */
+.system-intro.solar-overview-science {
+  width: min(340px, calc(100vw - 40px));
+  padding: 0;
+  pointer-events: auto;
+  transition: none;
+  border-radius: 14px;
+  background: rgba(5, 15, 25, 0.94);
+}
+.solar-overview-science[hidden] {
+  display: none;
+}
+.solar-overview-science > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.solar-overview-science > summary::-webkit-details-marker {
+  display: none;
+}
+.solar-overview-science > summary:focus-visible {
+  outline: 2px solid #dfb86c;
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+.solar-overview-location {
+  min-width: 0;
+}
+.solar-overview-location strong,
+.solar-overview-location small {
+  display: block;
+}
+.solar-overview-location strong {
+  font: 500 17px/1.3 var(--font-geist-sans);
+}
+.solar-overview-location small {
+  margin-top: 3px;
+  font: 11px/1.4 var(--font-geist-sans);
+  color: #d8bf8c;
+}
+.solar-overview-toggle {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 44px;
+  font: 12px/1.4 var(--font-geist-sans);
+  color: #c4d9e8;
+}
+.solar-overview-toggle svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.solar-overview-science[open] .solar-overview-toggle svg {
+  transform: rotate(90deg);
+}
+.system-intro > .solar-overview-details {
+  display: block;
+  margin: 0;
+  padding: 12px 14px 14px;
+  max-height: min(50dvh, calc(100dvh - var(--hud-clearance, 110px) - 110px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.solar-overview-details p {
+  font: 13px/1.55 var(--font-geist-sans);
+  color: #b9cbd9;
+  margin: 12px 0 0;
+}
+.solar-overview-details .solar-overview-kicker {
+  margin: 0 0 10px;
+  font: 10px/1.5 var(--font-geist-mono);
+  color: #a7cde6;
+}
+.solar-overview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.solar-overview-stats dt {
+  font: 10px/1.4 var(--font-geist-sans);
+  color: #b9cbd9;
+}
+.solar-overview-stats dd {
+  margin: 3px 0 0;
+  font: 500 16px/1.3 var(--font-geist-sans);
+  color: #e5edf4;
+}
+.solar-overview-details .solar-overview-scale {
+  padding-top: 12px;
+  border-top: 1px solid #67849c33;
+}
+.space-stage[data-solar-overview='true']
+  > .solar-scene
+  .scene-scale:not(.stellar) {
+  display: none;
+}
+@media (max-width: 500px) {
+  .system-intro.solar-overview-science {
+    left: 12px;
+    right: auto;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+/* One persistent context disclosure. Existing context cards are now inline;
+   their science, actions and provenance are unchanged, not competing overlays. */
+.system-intro.scene-science-controls {
+  z-index: 8;
+}
+.scene-science-controls .solar-overview-location {
+  overflow-wrap: anywhere;
+}
+.scene-science-controls .solar-overview-toggle {
+  max-width: 145px;
+}
+.scene-science-controls .solar-overview-toggle svg {
+  flex-shrink: 0;
+}
+.scene-context-content > .object-dock,
+.scene-context-content > .stellar-object-dock,
+.scene-context-content > .local-stellar-intro,
+.scene-context-content > .destination-system-intro {
+  position: static;
+  inset: auto;
+  transform: none;
+  display: block;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: auto;
+  opacity: 1;
+}
+.scene-context-content .scene-object-details {
+  display: block;
+  padding: 0;
+}
+.scene-context-content .destination-information {
+  max-height: none;
+  overflow: visible;
+}
+.scene-common-controls {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #67849c33;
+}
+.scene-common-controls h2,
+.scene-controls-heading {
+  margin: 0 0 10px;
+  font: 600 11px/1.5 var(--font-geist-sans);
+  color: #c7d9e7;
+  letter-spacing: 0.04em;
+}
+.scene-common-controls .explorer-utility-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.scene-common-controls button,
+.scene-common-controls select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #67849c55;
+  border-radius: 9px;
+  background: #0b1725;
+  color: #d4e4f0;
+  font: 11px/1.4 var(--font-geist-sans);
+  white-space: normal;
+  cursor: pointer;
+}
+.scene-common-controls button:focus-visible,
+.scene-common-controls select:focus-visible {
+  outline: 2px solid #dfb86c;
+  outline-offset: 2px;
+}
+.scene-common-controls .quality-picker {
+  display: block;
+  width: 100%;
+}
+.scene-common-controls .scene-movement-help {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.scene-common-controls [hidden] {
+  display: none;
+}
+/* A single scroll container contains Universe science and controls. */
+.galaxy-context-details .galaxy-controls-panel {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.galaxy-context-details > .scene-controls-heading:not(:first-child) {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #67849c33;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context-toggle {
+  max-width: 145px;
+  min-height: 44px;
+  white-space: normal;
+}
+.galaxy-context-summary .galaxy-disclosure-chevron {
+  flex-shrink: 0;
+}
+
+/* Hide HUD does not change the active reference frame. Only its chrome hides. */
+.galaxy-interface[hidden] {
+  display: none !important;
+}
+.galaxy-active.minimal-ui > .restore-ui {
+  display: block !important;
+}
+.scene-common-controls .scene-tool-scope {
+  margin: 0 0 12px;
+  color: #b9cbda;
+  font: 11px/1.6 var(--font-geist-sans);
+}
+
+/* A luminous destination name is the disclosure itself. Its stable top anchor
+   leaves room for a true dropdown, rather than lifting a bottom-docked card. */
+.system-intro.scene-science-controls {
+  top: var(--scene-context-clearance, 144px);
+  bottom: auto;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 40px));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.system-intro.scene-science-controls[open] {
+  width: min(340px, calc(100vw - 40px));
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context {
+  top: var(--galaxy-context-clearance, 198px);
+  bottom: auto;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 40px));
+  max-height: max(
+    96px,
+    calc(
+      100dvh - var(--galaxy-context-clearance, 198px) -
+        var(--galaxy-footer-clearance, 46px) -
+        var(--galaxy-navigation-height, 44px) - 24px
+    )
+  );
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+  display: flex;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context[data-expanded='true'] {
+  width: min(320px, calc(100vw - 40px));
+}
+.galaxy-context-summary,
+.galaxy-interface[data-view][aria-label] .galaxy-context-location {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.system-intro.scene-science-controls > .destination-name-trigger,
+.galaxy-interface[data-view][aria-label]
+  .galaxy-context-toggle.destination-name-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: #f3fcff;
+  font: 600 22px/1.25 var(--font-geist-sans);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: -0.025em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: none;
+}
+.destination-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 2px #020711,
+    0 0 8px #b6ecff,
+    0 0 20px #51baffb3,
+    0 0 34px #3496ff73;
+}
+.destination-disclosure-action {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  color: #dcf2fe;
+  font: 500 12px/1.35 var(--font-geist-sans), system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px #020711, 0 0 7px #65bdfb99;
+}
+.destination-name-trigger .destination-name-chevron {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: #d2f2ff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #79cfff);
+  transform: none;
+  transition: none;
+}
+.scene-science-controls[open]
+  > .destination-name-trigger
+  .destination-name-chevron,
+.galaxy-context-toggle.destination-name-trigger[aria-expanded='true']
+  .destination-name-chevron {
+  transform: rotate(180deg);
+}
+.system-intro.scene-science-controls > .destination-name-trigger:focus-visible,
+.galaxy-interface[data-view][aria-label]
+  .galaxy-context-toggle.destination-name-trigger:focus-visible {
+  outline: 2px solid #dbf5ff;
+  outline-offset: 4px;
+}
+.system-intro.scene-science-controls > .scene-context-content,
+.galaxy-context > .galaxy-context-details {
+  margin: 6px 0 0;
+  padding: 14px;
+  border: 1px solid #8dc5ec4d;
+  border-radius: 13px;
+  background: #081522f5;
+  box-shadow: 0 12px 38px #0008;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.system-intro.scene-science-controls > .scene-context-content {
+  max-height: max(
+    80px,
+    calc(100dvh - var(--scene-context-clearance, 144px) - 44px - 32px)
+  );
+}
+.galaxy-context > .galaxy-context-details {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.scene-disclosure-title {
+  margin: 0 0 6px;
+  color: #e2f3ff;
+  font: 600 14px/1.4 var(--font-geist-sans);
+  letter-spacing: 0;
+}
+.scene-context-content .scene-context-qualifier,
+.galaxy-interface[data-view][aria-label]
+  .galaxy-context-details
+  .galaxy-distance {
+  margin: 0 0 14px;
+  color: #b7d0e2;
+  font: 11px/1.5 var(--font-geist-sans);
+}
+@media (max-width: 500px) {
+  .system-intro.scene-science-controls,
+  .system-intro.scene-science-controls[open] {
+    left: 12px;
+    right: auto;
+    max-width: calc(100vw - 24px);
+  }
+  .system-intro.scene-science-controls[open] {
+    width: min(340px, calc(100vw - 24px));
+  }
+}
+@media (max-width: 700px) {
+  .galaxy-interface[data-view][aria-label] .galaxy-context,
+  .galaxy-interface[data-view][aria-label]
+    .galaxy-context[data-expanded='true'] {
+    left: 12px;
+    max-width: calc(100vw - 24px);
+  }
+  .galaxy-interface[data-view][aria-label]
+    .galaxy-context[data-expanded='true'] {
+    width: min(320px, calc(100vw - 24px));
+  }
+}
+
+/* Use some horizontal room rather than making the Home overview a long
+   sidebar. Its inherited auto overflow is still needed at high text zoom or
+   on a short screen; do not hide controls just to eliminate the scrollbar. */
+@media (min-width: 900px) {
+  .space-stage[data-solar-overview='true']
+    > .system-intro.scene-science-controls[open] {
+    width: min(472px, calc(100vw - 40px));
+    max-width: min(472px, calc(100vw - 40px));
+  }
+  .space-stage[data-solar-overview='true']
+    > .scene-science-controls
+    > .scene-context-content {
+    padding: 16px;
+  }
+  .space-stage[data-solar-overview='true'] .scene-context-qualifier {
+    margin-bottom: 10px;
+  }
+  .space-stage[data-solar-overview='true'] .solar-overview-kicker {
+    margin-bottom: 6px;
+  }
+  .space-stage[data-solar-overview='true'] .solar-overview-stats {
+    margin-block: 10px;
+  }
+  .space-stage[data-solar-overview='true'] .solar-overview-scale {
+    margin-top: 0;
+    padding-top: 10px;
+  }
+  .space-stage[data-solar-overview='true'] .scene-common-controls {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .space-stage[data-solar-overview='true'] .scene-common-controls h2 {
+    margin-bottom: 8px;
+  }
+  .space-stage[data-solar-overview='true']
+    .scene-common-controls
+    .explorer-utility-controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+  .space-stage[data-solar-overview='true']
+    .scene-common-controls
+    .quality-picker
+    select {
+    max-width: none;
+  }
+  .space-stage[data-solar-overview='true']
+    .scene-common-controls
+    .scene-movement-help {
+    margin-top: 10px;
+  }
+}
+
+/* At short heights the destination title and details must scroll together.
+   The camera buttons remain outside that scroll and retain their hit area. */
+@media (max-height: 580px) {
+  .galaxy-interface[data-view][aria-label] > .galaxy-context[data-expanded='true'] {
+    top: var(--galaxy-context-clearance, 198px);
+    bottom: var(--galaxy-footer-clearance, 46px);
+    box-sizing: border-box;
+    display: block;
+    min-height: 0;
+    max-height: none;
+    padding: 6px 10px;
+    border: 1px solid #2a3340;
+    border-radius: .75rem;
+    background: linear-gradient(150deg, #171c25, #0e1118 56%);
+    box-shadow: 0 6px 14px #0006;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-block: 8px;
+    pointer-events: auto;
+  }
+  .galaxy-interface[data-view][aria-label] > .galaxy-context[data-expanded='true']
+    > .galaxy-context-details:not([hidden]) {
+    margin-top: 4px;
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 580px) {
+  /* Under a wrapped mobile header, stacking the camera row below the card
+     gives most of the reading space back to chrome. Use a separate side rail. */
+  .galaxy-interface[data-view][aria-label]:has(> .galaxy-context[data-expanded='true']) {
+    --galaxy-short-controls-width: 96px;
+    --galaxy-short-viewport-inset: 12px;
+    --galaxy-short-rail-gap: 8px;
+  }
+  .galaxy-interface[data-view][aria-label] > .galaxy-context[data-expanded='true'] {
+    left: var(--galaxy-short-viewport-inset);
+    right: calc(
+      var(--galaxy-short-viewport-inset) + var(--galaxy-short-controls-width) +
+        var(--galaxy-short-rail-gap)
+    );
+    bottom: max(var(--galaxy-short-viewport-inset), env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+  }
+  .galaxy-interface[data-view][aria-label]:has(> .galaxy-context[data-expanded='true'])
+    > :is(.galaxy-navigation, .galaxy-disclosure) {
+    left: auto;
+    right: var(--galaxy-short-viewport-inset);
+    width: var(--galaxy-short-controls-width);
+    max-width: none;
+  }
+  .galaxy-interface[data-view][aria-label]:has(> .galaxy-context[data-expanded='true'])
+    > .galaxy-navigation {
+    bottom: var(--galaxy-footer-clearance, 46px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .galaxy-interface[data-view][aria-label]:has(> .galaxy-context[data-expanded='true'])
+    > .galaxy-navigation > button {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+  .galaxy-interface[data-view][aria-label]:has(> .galaxy-context[data-expanded='true'])
+    > .galaxy-navigation > button:last-child {
+    grid-column: 1 / -1;
+  }
+  .galaxy-interface[data-view][aria-label]:has(> .galaxy-context[data-expanded='true'])
+    > .galaxy-disclosure {
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    overflow-wrap: anywhere;
+  }
+}

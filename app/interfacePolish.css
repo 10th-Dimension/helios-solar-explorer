@@ -1,0 +1,1356 @@
+/* Shared explorer surfaces. Education keeps its own scoped workspace styles. */
+:root {
+  --control-ink: #d9e7f3;
+  --control-muted: #9fb3c7;
+  --control-line: #a3bed32e;
+  --control-surface: #0b1622e8;
+}
+
+.explore-hud {
+  gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.explore-hud .brand {
+  min-height: 42px;
+  background: #07101bd9;
+  border-color: var(--control-line);
+}
+.explore-location {
+  min-width: 0;
+  text-align: center;
+}
+.explore-location strong {
+  overflow: hidden;
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d4e1eb;
+}
+.explore-hud nav {
+  align-items: center;
+  gap: 3px;
+  background: #07101be8;
+  border-color: var(--control-line);
+}
+.explore-hud nav button {
+  min-height: 36px;
+  padding: 9px 10px;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.045em;
+  color: #b4c5d5;
+}
+.explore-hud nav button.active,
+.explore-hud nav button[aria-pressed='true'] {
+  color: #ecf7ff;
+  background: #20364a;
+  box-shadow: inset 0 0 0 1px #a2cee34d;
+}
+.quality-picker {
+  display: inline-flex;
+  align-items: center;
+}
+.quality-picker select {
+  min-height: 34px;
+  border-radius: 9px;
+  padding: 6px;
+  color: #cbddea;
+  border-color: var(--control-line);
+  font-size: 10px;
+}
+.scene-instructions {
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+  color: #9aafc2;
+}
+.scene-scale span,
+.scene-scale p {
+  color: #9bafc0;
+}
+.scene-scale span {
+  font-size: 9px;
+}
+.scene-scale p {
+  font-size: 10px;
+}
+
+.object-dock,
+.stellar-object-dock {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border-radius: 18px;
+  border-color: var(--control-line);
+  background: linear-gradient(125deg, #0c1826f2, #07101de6);
+  box-shadow:
+    0 16px 56px #0006,
+    inset 0 1px 0 #d4eaff0a;
+}
+.object-dock > div:first-child,
+.stellar-object-dock > div:first-child {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.object-dock > p,
+.stellar-object-dock > p {
+  grid-column: 1 / -1;
+}
+.object-dock em,
+.stellar-object-dock em {
+  white-space: nowrap;
+  color: var(--control-muted);
+}
+.object-dock span,
+.object-dock em,
+.stellar-object-dock span,
+.stellar-object-dock em {
+  font-size: 9px;
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+}
+.object-dock strong,
+.stellar-object-dock strong {
+  line-height: 1.12;
+}
+.object-actions,
+.stellar-object-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.object-actions button,
+.stellar-object-actions button,
+.exit-interior,
+.restore-ui,
+.modal-close {
+  border-radius: 10px;
+  border-color: #9fb8cf3d;
+  color: var(--control-ink);
+  background: #122437bf;
+  min-height: 40px;
+  padding: 10px 12px;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.055em;
+}
+.object-actions kbd {
+  color: #8ea9bf;
+}
+.destination-object-dock .stellar-object-actions {
+  border-radius: 11px;
+}
+.interior-inspector {
+  top: var(--hud-clearance, 82px);
+  max-height: calc(100dvh - var(--hud-clearance, 82px) - 24px);
+  border-radius: 18px;
+  border-color: var(--control-line);
+  background: #091520ed;
+  box-shadow: 0 12px 48px #0005;
+}
+.interior-inspector > div:first-child span,
+.active-layer-note > span {
+  font-size: 9px;
+  line-height: 1.5;
+}
+.interior-layer-buttons {
+  border-top: 0;
+  gap: 5px;
+}
+.interior-layer-buttons button {
+  padding: 11px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: 44px;
+  color: #b6c7d6;
+}
+.interior-layer-buttons button:hover,
+.interior-layer-buttons button.active {
+  background: #173046b3;
+  border-color: #95b9d137;
+}
+.active-layer-note,
+.source-inspector-body,
+.confidence-guide > div,
+.weight-card {
+  border-radius: 12px;
+}
+.knowledge-drawer {
+  top: var(--hud-clearance, 82px);
+  border-radius: 22px 0 0 22px;
+}
+.app-shell .travel-telemetry {
+  top: var(--hud-clearance, 82px);
+}
+.view-tabs button {
+  min-height: 40px;
+  font-size: 10px;
+  letter-spacing: 0.055em;
+}
+.catalog-panel {
+  border-radius: 22px 0 0 22px;
+  background: linear-gradient(115deg, #0c1827f5, #07101bf7);
+  border-color: var(--control-line);
+}
+.catalog-heading > button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  color: var(--control-ink);
+  background: #132639;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+}
+.catalog-heading > p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--control-muted);
+}
+.catalog-search span {
+  font-size: 9px;
+  color: var(--control-muted);
+}
+.catalog-filters button {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: #b5c6d8;
+  border-color: var(--control-line);
+}
+.catalog-refine {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--control-muted);
+}
+.catalog-refine select {
+  min-height: 34px;
+  font-size: 10px;
+  border-radius: 8px;
+  border-color: var(--control-line);
+}
+.catalog-detail {
+  border-radius: 16px;
+}
+.catalog-detail > span {
+  font-size: 9px;
+}
+.catalog-detail h3,
+.catalog-detail > p,
+.catalog-detail .catalog-object-science {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #b9cbdc;
+}
+.catalog-detail dt {
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #96aec3;
+}
+.catalog-detail dd {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #c6d6e4;
+  overflow-wrap: anywhere;
+}
+.catalog-source {
+  min-height: 32px;
+  padding: 8px 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.catalog-results {
+  border-top: 0;
+  display: grid;
+  gap: 5px;
+}
+.science-tool-tabs button,
+.science-tools button,
+.catalog-pagination button {
+  border-radius: 10px;
+  border-color: #8cabbe54;
+}
+
+.galaxy-interface button {
+  border-radius: 12px;
+  border-color: #91adc63b;
+  background: #0b1725e8;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+.galaxy-interface button:hover:not(:disabled),
+.galaxy-interface button[aria-current] {
+  background: #1b344a;
+  border-color: #9fcae8a8;
+}
+.galaxy-header {
+  gap: 8px;
+  background: linear-gradient(#030a13f5, #030a1385 70%, transparent);
+}
+.galaxy-menu {
+  width: min(370px, calc(100vw - 48px));
+  border-radius: 20px;
+  border-color: #9cbbd44f;
+  background: #091622fa;
+  box-shadow:
+    0 20px 70px #0008,
+    inset 0 1px 0 #bfe1ff0b;
+  scrollbar-width: thin;
+  scrollbar-color: #5d7588 transparent;
+  overscroll-behavior: contain;
+}
+.galaxy-menu input {
+  border-radius: 11px;
+  border-color: #9dbad04d;
+  background: #040c16;
+}
+.galaxy-destination-list {
+  gap: 8px;
+}
+.galaxy-destination-list button {
+  padding: 14px 15px;
+  background: #102236bd;
+}
+.galaxy-destination-list strong {
+  font-size: 16px;
+}
+.galaxy-destination-list small {
+  color: #b5c8d9;
+}
+.galaxy-labels button {
+  border-radius: 999px;
+  padding: 9px 13px;
+  background: #09131edb;
+  box-shadow: 0 4px 18px #0005;
+}
+/* Keep the two Milky Way routes on opposite sides of their sky anchors. */
+.galaxy-labels button[data-galaxy-route='sgr-a'] {
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.galaxy-context {
+  border: 1px solid #9ebbd12e;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #0a1725e8, #08111bcc);
+  box-shadow: 0 14px 44px #0004;
+}
+.galaxy-context h1 {
+  margin-top: 10px;
+}
+.galaxy-context-actions {
+  gap: 7px;
+}
+.galaxy-context-actions button {
+  border-radius: 10px;
+}
+.galaxy-interface .galaxy-context-toggle {
+  display: none;
+}
+.galaxy-science {
+  border-radius: 20px;
+  border-color: #9cbad052;
+  background: #0a1724;
+}
+.galaxy-disclosure {
+  border-color: #96afc327;
+  color: #b1c3d2;
+}
+/* Keep small HUD text readable over bright host galaxies. Paint only the
+   existing text boxes; shadows add breathing room without moving controls.
+   No visibility overrides: narrow-screen and hidden-HUD rules still apply. */
+.galaxy-breadcrumb,
+.galaxy-disclosure > strong,
+.galaxy-disclosure > span,
+.galaxy-navigation small {
+  background: rgba(4, 10, 18, 0.92);
+  box-shadow: 0 0 0 4px rgba(4, 10, 18, 0.92);
+  border-radius: 3px;
+}
+.galaxy-breadcrumb,
+.galaxy-disclosure > strong,
+.galaxy-disclosure > span {
+  width: fit-content;
+  max-width: 100%;
+}
+.galaxy-status {
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: #08121ccf;
+}
+
+@media (min-width: 901px) and (max-width: 1279px) {
+  .explore-hud .brand span {
+    display: none;
+  }
+  .explore-location {
+    display: none;
+  }
+  .explore-hud {
+    grid-template-columns: auto 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .explore-hud {
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .explore-hud nav {
+    gap: 2px;
+    border-radius: 18px;
+  }
+  .explore-hud nav button {
+    min-height: 32px;
+    padding: 7px;
+    font-size: 9px;
+    letter-spacing: 0.025em;
+  }
+  .quality-picker select {
+    min-height: 30px;
+    font-size: 9px;
+  }
+  .scene-instructions {
+    font-size: 8px;
+  }
+  .object-actions button,
+  .stellar-object-actions button {
+    min-height: 40px;
+  }
+  .interior-inspector {
+    max-height: min(45dvh, calc(100dvh - var(--hud-clearance, 112px) - 20px));
+  }
+  .destination-system-intro {
+    top: var(--hud-clearance, 112px);
+  }
+  .knowledge-drawer {
+    top: max(32dvh, var(--hud-clearance, 112px));
+    padding-top: 22px;
+    border-radius: 20px 20px 0 0;
+  }
+  .catalog-panel {
+    border-radius: 0;
+  }
+}
+@media (max-width: 700px), (max-height: 580px) {
+  .galaxy-interface .galaxy-context-toggle {
+    display: inline-flex;
+  }
+  .galaxy-context:not([data-expanded='true']) .galaxy-context-details {
+    display: none;
+  }
+  .galaxy-context[data-expanded='true'] .galaxy-description,
+  .galaxy-context[data-expanded='true'] .galaxy-distance,
+  .galaxy-context[data-expanded='true'] .galaxy-camera-scale,
+  .galaxy-context[data-expanded='true'] .galaxy-route-hint {
+    display: block;
+  }
+  .galaxy-context {
+    padding: 12px 14px;
+    max-height: calc(100dvh - 250px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .galaxy-context .galaxy-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+  .galaxy-context h1 {
+    margin: 5px 0 8px;
+    font-size: 23px;
+  }
+  .galaxy-context-actions {
+    margin-top: 4px;
+  }
+  .galaxy-context-actions button {
+    min-height: 38px;
+    font-size: 11px;
+  }
+  .galaxy-context[data-expanded='true'] .galaxy-context-actions {
+    margin-top: 10px;
+  }
+  .galaxy-menu {
+    width: auto;
+    border-radius: 16px;
+  }
+}
+@media (max-height: 580px) {
+  .galaxy-interface[data-view='atlas'] .galaxy-context {
+    top: 118px;
+  }
+  .galaxy-context {
+    max-height: calc(100dvh - 210px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-interface button {
+    transition: none;
+  }
+}
+
+/* Keep the existing bar: named travel routes, a quiet divider, then tools.
+   Groups can wrap independently instead of compressing their labels together. */
+.explore-hud {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 24px;
+}
+.explore-hud .brand {
+  grid-column: 1;
+  grid-row: 1;
+}
+.explore-hud .explore-location {
+  display: grid;
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  justify-items: start;
+  max-width: 230px;
+  text-align: left;
+}
+.explore-hud nav {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.15fr);
+  align-items: center;
+  justify-self: stretch;
+  min-width: 0;
+  gap: 18px;
+  padding: 10px 12px;
+  border-radius: 18px;
+}
+.scale-route-controls,
+.explorer-utility-controls,
+.galaxy-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.explore-hud .scale-route-controls,
+.explorer-utility-controls {
+  justify-content: flex-start;
+}
+.explorer-utility-controls {
+  padding: 0;
+  border: 0;
+}
+.toolbar-divider {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a3bed361;
+  font: 300 26px/1 var(--font-geist-mono);
+  user-select: none;
+  pointer-events: none;
+}
+.explore-hud nav button,
+.explorer-utility-controls .quality-picker select {
+  min-height: 40px;
+}
+.explore-hud nav .scale-route-controls button,
+.galaxy-header .scale-route-controls button {
+  flex: 0 1 auto;
+  min-height: 40px;
+  padding: 10px 12px;
+  color: #d8e9f6;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+.scale-route-controls button[aria-current] {
+  box-shadow: inset 0 0 0 1px #a2cee366;
+  background: #20364a;
+}
+.galaxy-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.05fr);
+  gap: 18px;
+  align-items: center;
+  padding: 14px 20px;
+}
+.galaxy-header .scale-route-controls {
+  justify-content: flex-start;
+}
+.galaxy-toolbar {
+  justify-content: flex-start;
+  gap: 8px 14px;
+}
+.galaxy-toolbar .galaxy-brand {
+  margin: 0 8px 0 0;
+  font-size: 16px;
+}
+.galaxy-toolbar button {
+  min-height: 40px;
+  padding: 9px 11px;
+  font-size: 11px;
+}
+/* Header height changes with viewport, labels and zoom. GalaxyNavigator measures
+   it, just as the Explore HUD already measures --hud-clearance. */
+.galaxy-interface {
+  --galaxy-hud-fallback: 118px;
+}
+.galaxy-menu,
+.galaxy-status {
+  top: calc(var(--galaxy-hud-clearance, var(--galaxy-hud-fallback)) + 18px);
+}
+.galaxy-menu {
+  max-height: calc(
+    100dvh - var(--galaxy-hud-clearance, var(--galaxy-hud-fallback)) - 32px
+  );
+}
+.galaxy-travel,
+.galaxy-error {
+  top: calc(var(--galaxy-hud-clearance, var(--galaxy-hud-fallback)) + 58px);
+}
+@media (max-width: 1279px) {
+  .explore-hud .brand span {
+    display: none;
+  }
+  .explore-hud .explore-location {
+    max-width: 130px;
+  }
+}
+@media (max-width: 900px) {
+  .explore-hud {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    gap: 8px 14px;
+  }
+  .explore-hud .brand {
+    min-height: 32px;
+    padding: 8px 10px;
+  }
+  .explore-hud .explore-location {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    justify-items: end;
+    max-width: min(240px, 55vw);
+    text-align: right;
+  }
+  .explore-hud nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .explore-hud .scale-route-controls,
+  .explorer-utility-controls {
+    justify-content: center;
+  }
+}
+@media (max-width: 680px) {
+  .explore-hud nav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .explore-hud .scale-route-controls,
+  .galaxy-header .scale-route-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .explore-hud nav .scale-route-controls button,
+  .galaxy-header .scale-route-controls button {
+    min-width: 0;
+    min-height: 44px;
+    height: 100%;
+    padding: 7px 5px;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+  .explore-hud .toolbar-divider,
+  .galaxy-header .toolbar-divider {
+    height: 1px;
+    width: 100%;
+    background: #a3bed32e;
+    font-size: 0;
+  }
+  .explorer-utility-controls,
+  .galaxy-toolbar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .explore-hud nav .explorer-utility-controls button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 3px;
+    border-radius: 8px;
+    font-size: 9px;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .explorer-utility-controls .quality-picker,
+  .explorer-utility-controls .quality-picker select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+  .explorer-utility-controls .quality-picker select {
+    padding: 6px 2px;
+  }
+  .galaxy-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px 12px;
+  }
+  .galaxy-toolbar {
+    padding: 0;
+    border: 0;
+  }
+  .galaxy-toolbar button {
+    min-width: 0;
+    min-height: 44px;
+    height: 100%;
+    padding: 6px 3px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .galaxy-toolbar .galaxy-brand {
+    min-width: 0;
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+  .galaxy-toolbar .galaxy-brand small {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+  .galaxy-interface {
+    --galaxy-hud-fallback: 240px;
+  }
+  .galaxy-context {
+    max-height: calc(
+      100dvh - var(--galaxy-hud-clearance, var(--galaxy-hud-fallback)) - 215px
+    );
+  }
+}
+@media (max-height: 580px) {
+  .galaxy-interface[data-view='atlas'] .galaxy-context {
+    top: calc(var(--galaxy-hud-clearance, var(--galaxy-hud-fallback)) + 52px);
+  }
+  .galaxy-context {
+    max-height: calc(
+      100dvh - var(--galaxy-hud-clearance, var(--galaxy-hud-fallback)) - 156px
+    );
+  }
+}
+
+/* The existing two-row route bar can be taller than the former one-row HUD.
+   Keep free-roam hints below its measured edge, never underneath navigation. */
+.scene-instructions {
+  top: var(--hud-clearance, 126px);
+  max-width: calc(100% - 56px);
+  flex-wrap: wrap;
+  line-height: 1.5;
+}
+.app-shell:has(.destination-system-intro) .scene-instructions,
+.interior-active .scene-instructions,
+.education-active .scene-instructions {
+  display: none;
+}
+
+/* Atlas labels retain the scientific sky anchor through a quiet leader. */
+.galaxy-label-leader {
+  position: absolute;
+  height: 1px;
+  background: #9bb7ca70;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.galaxy-labels button[data-identity-marker] {
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid #a8c7df88;
+  background: #06111b77;
+  font-size: 20px;
+}
+.galaxy-marker-name {
+  display: none;
+  position: absolute;
+  width: min(260px, calc(100vw - 16px));
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background: #07131ff5;
+  border: 1px solid #9db8cd66;
+  border-radius: 9px;
+  font-size: 11px;
+  white-space: normal;
+}
+.galaxy-labels button[data-identity-marker]:hover,
+.galaxy-labels button[data-identity-marker]:focus-visible {
+  z-index: 2;
+}
+.galaxy-labels button[data-identity-marker]:hover .galaxy-marker-name,
+.galaxy-labels button[data-identity-marker]:focus-visible .galaxy-marker-name {
+  display: block;
+}
+
+/* At ordinary desktop/tablet widths use balanced rows, not orphaned final
+   buttons. Large displays retain the uncluttered inline groups and pipe. */
+@media (min-width: 681px) and (max-width: 1799px) {
+  .explore-hud .scale-route-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .explorer-utility-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+  .explore-hud nav .scale-route-controls button,
+  .explore-hud nav .explorer-utility-controls button {
+    min-width: 0;
+    height: 100%;
+    white-space: normal;
+  }
+  .explorer-utility-controls .quality-picker,
+  .explorer-utility-controls .quality-picker select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 680px) {
+  .explore-hud nav .explorer-utility-controls button {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Preserve reading space on short tablets and laptops without shrinking type.
+   Touch-sized phone targets above stay at 44 px. */
+@media (min-width: 681px) and (max-width: 1799px) {
+  .explore-hud nav {
+    padding-block: 8px;
+  }
+  .explore-hud nav .scale-route-controls button,
+  .explore-hud nav .explorer-utility-controls button,
+  .explorer-utility-controls .quality-picker select {
+    min-height: 36px;
+    padding-block: 8px;
+  }
+}
+
+/* The local legend follows the measured toolbar height, including wrapped rows. */
+.app-shell .stellar-domain-key {
+  top: var(--hud-clearance, 126px);
+}
+
+/* Keep destination narrative in the anchor dock's normal flow, not over its
+   provenance or actions. The existing hidden-HUD and inert parent still own it. */
+.stellar-object-dock .destination-system-intro--inline {
+  position: static;
+  inset: auto;
+  width: auto;
+  max-width: 100%;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(145, 200, 255, 0.25);
+  background: none;
+  pointer-events: none;
+}
+.stellar-object-dock:has(.destination-system-intro--inline) {
+  max-height: calc(100dvh - var(--hud-clearance, 126px) - 45px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Black-hole context uses the existing reversible disclosure on desktop too.
+   The model qualifier and actions stay outside the collapsed detail section. */
+.galaxy-interface
+  .galaxy-context[data-kind='black-hole']
+  .galaxy-context-toggle {
+  display: inline-flex;
+  min-height: 44px;
+}
+.galaxy-context[data-kind='black-hole']:not([data-expanded='true'])
+  .galaxy-context-details {
+  display: none;
+}
+.galaxy-context[data-kind='black-hole'] .galaxy-model-qualifier {
+  display: block;
+  margin: 8px 0;
+  color: #b1c3d2;
+  font-size: 11px;
+  line-height: 1.45;
+}
+@media (min-width: 701px) and (min-height: 581px) {
+  .galaxy-context[data-kind='black-hole'] {
+    width: min(340px, 42vw);
+    padding: 12px 14px;
+    max-height: calc(100dvh - 250px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .galaxy-context[data-kind='black-hole'] h1 {
+    font-size: 26px;
+    margin: 5px 0 7px;
+  }
+}
+/* Local and Solar camera hints need the same bright-background protection. */
+.scene-instructions {
+  background: rgba(4, 10, 18, 0.92);
+  box-shadow: 0 0 0 4px rgba(4, 10, 18, 0.92);
+  border-radius: 3px;
+}
+/* Lower-right scale/provenance text needs protection from bright scene content. */
+.scene-scale {
+  background: rgba(4, 10, 18, 0.92);
+  box-shadow: 0 0 0 4px rgba(4, 10, 18, 0.92);
+  border-radius: 3px;
+}
+.scene-scale.stellar p {
+  color: #9bafc0;
+}
+/* Catalog legend remains readable over bright nearby stellar photospheres. */
+.stellar-domain-key {
+  background: rgba(4, 10, 18, 0.92);
+}
+.stellar-domain-key span {
+  color: #9bafc0;
+}
+
+/* Quiet bottom-left movement reference. Reserve its measured height so the
+   existing cards and buttons cannot cover wrapped text on narrow screens. */
+.galaxy-movement-guide {
+  display: grid;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 4px;
+  color: #b1c3d2;
+  font-size: 11px;
+  line-height: 1.45;
+  background: rgba(4, 10, 18, 0.92);
+  box-shadow: 0 0 0 4px rgba(4, 10, 18, 0.92);
+  border-radius: 3px;
+}
+.galaxy-movement-guide b {
+  color: #d3e1eb;
+  font-weight: 500;
+}
+.galaxy-movement-guide[hidden] {
+  display: none;
+}
+.galaxy-interface .galaxy-controls-toggle {
+  align-self: flex-start;
+  min-height: 28px;
+  min-width: 88px;
+  padding: 4px 7px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #b1c3d2;
+  background: rgba(4, 10, 18, 0.92);
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .galaxy-interface .galaxy-controls-toggle {
+    min-height: 36px;
+  }
+}
+.galaxy-interface[data-view][aria-label] .galaxy-disclosure {
+  max-height: none;
+  overflow: visible;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-navigation,
+.galaxy-interface[data-view][aria-label] .galaxy-context {
+  bottom: var(--galaxy-footer-clearance, 150px);
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context {
+  max-height: max(
+    48px,
+    calc(
+      100dvh - var(--galaxy-hud-clearance, 150px) -
+        var(--galaxy-footer-clearance, 150px) - 12px
+    )
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 700px) {
+  .galaxy-interface[data-view][aria-label] .galaxy-context {
+    top: auto;
+    bottom: calc(
+      var(--galaxy-footer-clearance, 150px) +
+        var(--galaxy-navigation-height, 96px) + 12px
+    );
+    max-height: max(
+      48px,
+      calc(
+        100dvh - var(--galaxy-hud-clearance, 150px) -
+          var(--galaxy-footer-clearance, 150px) -
+          var(--galaxy-navigation-height, 96px) - 24px
+      )
+    );
+  }
+}
+@media (min-width: 701px) and (max-height: 580px) {
+  .galaxy-interface[data-view][aria-label] .galaxy-context {
+    top: auto;
+  }
+}
+
+/* Keep space as the canvas. Every destination shares one compact location
+   strip, with its complete science/context and actions in a slim left column.
+   The measured footer/navigation clearances above still reserve their space. */
+.galaxy-interface[data-view][aria-label] .galaxy-context {
+  top: auto;
+  right: auto;
+  width: min(320px, calc(100vw - 56px));
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: auto;
+  scrollbar-gutter: auto;
+}
+.galaxy-context-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.galaxy-context-location {
+  min-width: 0;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context .galaxy-distance {
+  display: block;
+  margin: 5px 0 0;
+  color: #b3c9dc;
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context-toggle,
+.galaxy-interface .galaxy-controls-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-height: 36px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #d4e4f0;
+}
+.galaxy-disclosure-chevron {
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Direction is state feedback: update with the disclosure, never lag it. */
+  transition: none;
+}
+.galaxy-disclosure-toggle[aria-expanded='true'] .galaxy-disclosure-chevron {
+  transform: rotate(90deg);
+}
+.galaxy-context-details {
+  min-height: 0;
+  margin-top: 12px;
+  padding: 12px 4px 4px 0;
+  border-top: 1px solid var(--control-line);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #5d7588 transparent;
+}
+.galaxy-context-details[hidden] {
+  display: none;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context .galaxy-eyebrow {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context .galaxy-description,
+.galaxy-interface[data-view][aria-label] .galaxy-context .galaxy-route-hint,
+.galaxy-interface[data-view][aria-label]
+  .galaxy-context
+  .galaxy-model-qualifier {
+  display: block;
+  color: #b9cbda;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context .galaxy-camera-scale {
+  display: block;
+  padding-top: 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context-actions {
+  gap: 8px;
+  margin-top: 14px;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-context-actions button {
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+@media (max-width: 700px) {
+  .galaxy-interface[data-view][aria-label] .galaxy-context {
+    left: 12px;
+    width: min(320px, calc(100vw - 24px));
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle,
+  .galaxy-interface .galaxy-controls-toggle,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-actions button {
+    min-height: 44px;
+  }
+}
+/* A landscape phone can have less space than even the location strip when the
+   full Controls guide is open. Let the whole card scroll in that case rather
+   than clipping its title, disclosure, science text or final source action. */
+@media (max-height: 580px) {
+  .galaxy-interface[data-view][aria-label] .galaxy-context {
+    display: block;
+    min-height: 58px;
+    padding-block: 6px;
+  }
+  .galaxy-context-summary {
+    align-items: flex-start;
+  }
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle {
+    min-height: 44px;
+  }
+  .galaxy-context-details {
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-disclosure-chevron {
+    transition: none;
+  }
+}
+
+/* Scene-first navigation: routes are a popover only when space is constrained;
+   the ordinary desktop scale row retains the same six direct destinations. */
+.galaxy-travel-picker {
+  display: contents;
+}
+.galaxy-interface .galaxy-travel-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.galaxy-interface .galaxy-travel-toggle[hidden],
+.galaxy-interface[data-compact-navigation] .scale-route-controls[hidden],
+.galaxy-controls-panel[hidden],
+.galaxy-breadcrumb[hidden] {
+  display: none;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-header {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-travel-picker {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+}
+.galaxy-interface[data-compact-navigation='true'] .toolbar-divider {
+  display: none;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-toolbar button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-brand {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.galaxy-interface[data-compact-navigation='true'] .galaxy-brand small {
+  display: none;
+}
+.galaxy-interface[data-compact-navigation='true'] .scale-route-controls {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - 90px);
+  padding: 12px;
+  border: 1px solid #9cbbd44f;
+  border-radius: 14px;
+  background: #091622fa;
+  box-shadow: 0 12px 36px #0007;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.galaxy-interface[data-compact-navigation='true'] .scale-route-controls button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.galaxy-interface .scale-route-controls .galaxy-return-route {
+  grid-column: 1 / -1;
+}
+.galaxy-controls-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.galaxy-render-tag {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #9eb2c3;
+  background: #040a12eb;
+  padding: 3px 5px;
+  border-radius: 4px;
+}
+.galaxy-interface[data-view][aria-label] .galaxy-disclosure {
+  right: auto;
+  width: min(560px, calc(100vw - 56px));
+  padding-top: 0;
+  border-top: 0;
+  gap: 8px;
+}
+.galaxy-controls-panel {
+  max-height: min(
+    38dvh,
+    calc(100dvh - var(--galaxy-hud-clearance, 76px) - 180px)
+  );
+  padding: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 12px;
+  background: #091622f5;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.galaxy-controls-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.galaxy-controls-settings button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  font-size: 12px;
+}
+.galaxy-controls-panel .galaxy-movement-guide {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  box-shadow: none;
+  background: none;
+}
+.galaxy-model-notes {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  color: #b9cbda;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.galaxy-model-notes strong {
+  color: #c6af8e;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 700px) {
+  .galaxy-interface[data-view][aria-label] .galaxy-disclosure {
+    left: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+@media (max-width: 380px) {
+  .galaxy-interface[data-compact-navigation='true'] .galaxy-header,
+  .galaxy-interface[data-compact-navigation='true'] .galaxy-toolbar {
+    gap: 6px;
+  }
+  .galaxy-interface[data-compact-navigation='true'] .galaxy-toolbar button {
+    padding-inline: 8px;
+  }
+  .galaxy-interface[data-compact-navigation='true'] .galaxy-brand {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 420px) {
+  .galaxy-interface[data-compact-navigation='true'] .galaxy-brand {
+    display: none;
+  }
+}
+
+/* Selected-mode guidance only; no render settings or defaults change. */
+.quality-guidance-control {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+}
+.galaxy-controls-settings > .quality-guidance-control { flex: 1 1 auto; }
+.quality-guidance {
+  max-width: 20ch;
+  color: #b7cadb;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the local hint stacked despite the later scene-first label rule. */
+.scene-common-controls .quality-picker.quality-guidance-control {
+  display: flex;
+}

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import './heliosReferencePanels.css';
 import { WeatherPlayback } from './WeatherPlayback';
 import { PerformancePanel } from './PerformancePanel';
 import { NearbyArchive } from './NearbyArchive';

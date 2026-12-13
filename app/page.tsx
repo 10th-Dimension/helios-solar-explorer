@@ -1,16 +1,34 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CameraModeSwitch from './CameraModeSwitch';
+import type { CameraModeRequest, CameraModeStatus } from './cameraModeProtocol';
+
+import { isLocalCameraKey } from './localCameraKeyboard';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import dynamic from 'next/dynamic';
 import { catalogObjects, type CatalogObject } from './catalog';
 import { catalogPage } from './catalogWindow';
 import { ScienceTools } from './ScienceTools';
+import { ScenePopover } from './ScenePopover';
+import GalaxyNavigator from './GalaxyNavigator';
+import { galaxyHome, type GalaxyCommand, type UniverseView } from './galaxies';
+import type { GalaxyLabel } from './GalaxyDomain';
 import { checkedStellarEpoch } from './epochPolicy';
 import { getDestinationSystemByAnchor } from './destinationSystems';
+import {
+  destinationNarrative,
+  stellarInspectionLabel,
+} from './destinationPresentation';
 import { exoplanetsForHost, getExoplanet } from './exoplanets';
 import {
   localStellarObjects,
-  stellarObjects,
   distanceLightYears,
   getStellarObject,
   getStellarSystem,
@@ -20,10 +38,14 @@ import {
 import type {
   CosmicScale,
   ExoplanetFocusRequest,
+  FocusRequest,
   StellarTravelRequest,
   SystemObjectFocusRequest,
 } from './SolarSystemScene';
-import type { GraphicsQuality } from './graphicsQuality';
+import {
+  GRAPHICS_QUALITY_OPTIONS,
+  type GraphicsQualitySetting,
+} from './graphicsQuality';
 import { getBodyOrientation } from './bodyOrientation';
 import { confidenceCopy, worlds, type Confidence, type World } from './worlds';
 import { AccessibleDialog } from './AccessibleDialog';
@@ -34,7 +56,11 @@ import type { EducationTarget } from './education';
 
 type ViewMode = 'overview' | 'interior' | 'environment';
 type ExperienceMode = 'EXPLORE' | 'CATALOG';
-type ArrivalSelection = CatalogObject['arrivalSelection'];
+type ScaleDestination =
+  'earth' | 'sun' | 'solar-system' | 'neighborhood' | 'milky-way' | 'atlas';
+type ArrivalSelection = CatalogObject['arrivalSelection'] & {
+  fromCatalog?: true;
+};
 type StellarTravelState = {
   sourceId: string | null;
   targetId: string;
@@ -393,7 +419,20 @@ function ComparePanel({
       </div>
       <div className="compare-worlds">
         <div>
-          <PlanetVisual world={world} small />
+          {world.id === 'sun' ? (
+            <div className="planet-visual planet-small compare-sun-portrait">
+              {/* Serve the original, credited local frame without a second canvas. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/observations/aia-304-20240510/frame-0.png"
+                width={512}
+                height={512}
+                alt="The Sun in false-color extreme ultraviolet, with bright active regions across the disk"
+              />
+            </div>
+          ) : (
+            <PlanetVisual world={world} small />
+          )}
           <strong>{world.name}</strong>
           <span>{world.kind}</span>
         </div>
@@ -404,6 +443,16 @@ function ComparePanel({
           <span>Reference world</span>
         </div>
       </div>
+      {world.id === 'sun' && (
+        <p className="compare-sun-credit">
+          Portraits are not to scale. About {Math.round(world.radiusEarth)}{' '}
+          Earths span the Sun’s diameter.
+          <small>
+            Sun: archived 304 Å extreme ultraviolet, false color, 10 May 2024.
+            NASA/SDO and the AIA science team; visualization via Helioviewer.
+          </small>
+        </p>
+      )}
       <div className="bar-compare">
         {bars.map(([label, a, b]) => {
           const max = Math.max(a, b, 1);
@@ -520,16 +569,12 @@ function CatalogPanel({
       }}
     >
       <div className="catalog-heading">
-        <span>CATALOG MODE</span>
-        <button onClick={onClose}>RETURN TO EXPLORE ×</button>
-        <strong>
-          Real places.
-          <br />
-          One universe.
-        </strong>
+        <h2>Object catalog</h2>
+        <button onClick={onClose}>CLOSE CATALOG x</button>
         <p>
-          Scroll to browse the catalog. Select an object to inspect it, then
-          choose Take me there below to travel through the same 3D scene.
+          {sceneUnavailable
+            ? 'Browse objects and source records. 3D travel is unavailable.'
+            : 'Select an object to inspect it, or travel from its result row.'}
         </p>
       </div>
       <label className="catalog-search">
@@ -540,11 +585,102 @@ function CatalogPanel({
             setQuery(event.target.value);
             setCatalogPageIndex(0);
           }}
-          placeholder="Proxima, Sirius, planet…"
+          placeholder="Name, designation, or object type"
           autoComplete="off"
         />
       </label>
-      <div className="catalog-filters" aria-label="Catalog categories">
+      {selected && (
+        <section
+          className="catalog-detail"
+          aria-label={`${selected.name} catalog detail`}
+        >
+          <span>Selected object · {selected.category}</span>
+          <strong>{selected.name}</strong>
+          <h3>{selected.type}</h3>
+          <p>{selected.designation}</p>
+          <dl className="catalog-quick-facts">
+            <div>
+              <dt>
+                {selected.category === 'PLANET'
+                  ? 'Host distance'
+                  : 'Reference distance'}
+              </dt>
+              <dd>{selected.distanceLightYears.toFixed(2)} light-years</dd>
+            </div>
+          </dl>
+          <a
+            className="catalog-source"
+            href={
+              getStellarObject(selected.id)?.astrometry?.sourceUrl ??
+              getExoplanet(selected.id)?.provenance.sourceUrl ??
+              'https://science.nasa.gov/sun/'
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            OPEN SOURCE RECORD ↗
+          </a>
+          <details className="catalog-notes">
+            <summary>Catalog notes &amp; evidence</summary>
+            <dl>
+              <div>
+                <dt>POSITION POLICY</dt>
+                <dd>
+                  {selected.id === 'sol'
+                    ? 'Heliocentric origin'
+                    : `ICRS · Julian epoch ${epoch} linear motion`}
+                </dd>
+              </div>
+              <div>
+                <dt>PROVENANCE</dt>
+                <dd>{selected.provenance}</dd>
+              </div>
+            </dl>
+            {selected.category === 'STELLAR REMNANT' && (
+              <p className="catalog-object-science">
+                A white dwarf is an exposed stellar core: roughly planet-sized
+                in physical radius, supported by electron degeneracy, with
+                extreme density. Render size and brightness are exaggerated for
+                approach; spectral type is cataloged. No accretion disk is
+                invented.
+              </p>
+            )}
+            {selected.category === 'BROWN DWARF' && (
+              <p className="catalog-object-science">
+                A cool substellar object below sustained hydrogen fusion. Its
+                spectral class is cataloged; the dim warm rendering is
+                illustrative and does not imply a resolved visible-light
+                photograph.
+              </p>
+            )}
+            <SourceInspector
+              context={
+                selected.id === 'sol'
+                  ? { kind: 'world', id: 'sun' }
+                  : {
+                      kind:
+                        selected.category === 'PLANET'
+                          ? 'exoplanet'
+                          : 'stellar',
+                      id: selected.id,
+                    }
+              }
+              label="Catalog evidence and dates"
+            />
+          </details>
+          {sceneUnavailable && selected.id !== 'sol' && (
+            <p role="status">
+              3D travel is unavailable. You can still inspect this catalog
+              record and its evidence, or use EDUCATION’s written alternatives.
+            </p>
+          )}
+        </section>
+      )}
+      <div
+        className="catalog-filters"
+        role="group"
+        aria-label="Catalog categories"
+      >
         {(
           [
             'ALL',
@@ -559,6 +695,7 @@ function CatalogPanel({
           <button
             key={item}
             className={category === item ? 'active' : ''}
+            aria-pressed={category === item}
             onClick={() => {
               setCategory(item);
               setCatalogPageIndex(0);
@@ -605,23 +742,52 @@ function CatalogPanel({
         <span>{filtered.length} OBJECTS</span>
       </div>
       <div className="catalog-results" aria-label="Scientific objects">
-        {page.items.map((object) => (
-          <button
-            key={object.id}
-            aria-pressed={selected?.id === object.id}
-            className={selected?.id === object.id ? 'active' : ''}
-            onClick={() => onSelect(object.id)}
-          >
-            <i />
-            <span>
-              <strong>{object.name}</strong>
-              <em>
-                {object.category} · {object.distanceLightYears.toFixed(2)} LY
-              </em>
-            </span>
-            <b>↗</b>
-          </button>
-        ))}
+        {page.items.map((object) => {
+          const isSelected = selected?.id === object.id;
+          const isHome = object.id === 'sol';
+          const travelDisabled = sceneUnavailable && !isHome;
+          const travelLabel = isHome
+            ? 'RETURN HOME'
+            : travelDisabled
+              ? '3D TRAVEL UNAVAILABLE'
+              : 'TAKE ME THERE';
+
+          return (
+            <div
+              key={object.id}
+              className={`catalog-result${isSelected ? ' active' : ''}`}
+              data-catalog-target={object.id}
+            >
+              <button
+                type="button"
+                className="catalog-select"
+                aria-pressed={isSelected}
+                onClick={() => onSelect(object.id)}
+              >
+                <i aria-hidden="true" />
+                <span>
+                  <strong>{object.name}</strong>
+                  <em>
+                    {object.category} · {object.distanceLightYears.toFixed(2)}{' '}
+                    LY
+                  </em>
+                </span>
+                <b aria-hidden="true">↗</b>
+              </button>
+              <button
+                type="button"
+                className="catalog-travel"
+                aria-label={`${travelLabel}: ${object.name}`}
+                disabled={travelDisabled}
+                onClick={() => {
+                  if (!travelDisabled) onTravel(object);
+                }}
+              >
+                {travelLabel}
+              </button>
+            </div>
+          );
+        })}
         {!filtered.length && <p>No objects match this search.</p>}
       </div>
       {page.pages > 1 ? (
@@ -647,104 +813,16 @@ function CatalogPanel({
           All {page.total} objects are on this page.
         </p>
       )}
-      {selected && (
-        <section
-          className="catalog-detail"
-          aria-label={`${selected.name} catalog detail`}
-        >
-          <span>{selected.category}</span>
-          <strong>{selected.name}</strong>
-          <h3>{selected.type}</h3>
-          <p>{selected.designation}</p>
-          <dl>
-            <div>
-              <dt>REFERENCE DISTANCE (CATALOG PARALLAX)</dt>
-              <dd>{selected.distanceLightYears.toFixed(2)} light-years</dd>
-            </div>
-            <div>
-              <dt>POSITION POLICY</dt>
-              <dd>
-                {selected.id === 'sol'
-                  ? 'Heliocentric origin'
-                  : `ICRS · Julian epoch ${epoch} linear motion`}
-              </dd>
-            </div>
-            <div>
-              <dt>PROVENANCE</dt>
-              <dd>{selected.provenance}</dd>
-            </div>
-          </dl>
-          {selected.category === 'STELLAR REMNANT' && (
-            <p className="catalog-object-science">
-              A white dwarf is an exposed stellar core: roughly planet-sized in
-              physical radius, supported by electron degeneracy, with extreme
-              density. Render size and brightness are exaggerated for approach;
-              spectral type is cataloged. No accretion disk is invented.
-            </p>
-          )}
-          {selected.category === 'BROWN DWARF' && (
-            <p className="catalog-object-science">
-              A cool substellar object below sustained hydrogen fusion. Its
-              spectral class is cataloged; the dim warm rendering is
-              illustrative and does not imply a resolved visible-light
-              photograph.
-            </p>
-          )}
-          <a
-            className="catalog-source"
-            href={
-              getStellarObject(selected.id)?.astrometry?.sourceUrl ??
-              getExoplanet(selected.id)?.provenance.sourceUrl ??
-              'https://science.nasa.gov/sun/'
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            OPEN SOURCE RECORD ↗
-          </a>
-          <SourceInspector
-            context={
-              selected.id === 'sol'
-                ? { kind: 'world', id: 'sun' }
-                : {
-                    kind:
-                      selected.category === 'PLANET' ? 'exoplanet' : 'stellar',
-                    id: selected.id,
-                  }
-            }
-            label="Catalog evidence and dates"
-          />
-          {sceneUnavailable && selected.id !== 'sol' && (
-            <p role="status">
-              3D travel is unavailable. You can still inspect this catalog
-              record and its evidence, or use EDUCATION’s written alternatives.
-            </p>
-          )}
-          <button
-            className="catalog-travel"
-            disabled={sceneUnavailable && selected.id !== 'sol'}
-            onClick={() => {
-              if (!sceneUnavailable || selected.id === 'sol')
-                onTravel(selected);
-            }}
-          >
-            {selected.id === 'sol'
-              ? 'RETURN HOME'
-              : sceneUnavailable
-                ? '3D TRAVEL UNAVAILABLE'
-                : 'TAKE ME THERE'}{' '}
-            <span>→</span>
-          </button>
-        </section>
-      )}
     </aside>
   );
 }
 
 export default function Home() {
-  const [graphicsQuality, setGraphicsQuality] = useState<
-    GraphicsQuality | 'AUTO'
-  >('AUTO');
+  const [toolbarMenu, setToolbarMenu] = useState<
+    'travel' | 'local-controls' | 'universe-controls' | null
+  >(null);
+  const [graphicsQuality, setGraphicsQuality] =
+    useState<GraphicsQualitySetting>('AUTO');
   const [eventPreview, setEventPreview] = useState(0);
   const [stellarEpoch, setStellarEpoch] = useState<number>(2026.81);
   const [pauseAnimations, setPauseAnimations] = useState(false);
@@ -760,12 +838,128 @@ export default function Home() {
   const [mapOpen, setMapOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
+  const [galaxyState, setGalaxyState] = useState(galaxyHome);
+  const wasGalaxyActive = useRef(false);
+  const restoreUniverseFocus = useRef(true);
+  const universeEntryButtonRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const returning = wasGalaxyActive.current && !galaxyState.active;
+    wasGalaxyActive.current = galaxyState.active;
+    if (galaxyState.active) restoreUniverseFocus.current = true;
+    if (!returning || !restoreUniverseFocus.current) return;
+    const frame = requestAnimationFrame(() =>
+      (universeEntryButtonRef.current?.isConnected
+        ? universeEntryButtonRef.current
+        : document.getElementById('universe-entry')
+      )?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [galaxyState.active]);
+  const [galaxyLabels, setGalaxyLabels] = useState<GalaxyLabel[]>([]);
+  const [galaxyRequest, setGalaxyRequest] = useState<GalaxyCommand>();
+  const [galaxyDeparture, setGalaxyDeparture] = useState(false);
+  const sendGalaxyCommand = (
+    action: GalaxyCommand['action'],
+    id?: UniverseView,
+  ) => {
+    if (sceneUnavailable) {
+      setGalaxyState((state) =>
+        action === 'exit' || action === 'back' || action === 'cancel'
+          ? galaxyHome
+          : {
+              ...state,
+              active: true,
+              view: id ?? state.view,
+              error:
+                '3D rendering is unavailable. Explore the written destination evidence below.',
+            },
+      );
+      return;
+    }
+    if (action === 'visit') setGalaxyDeparture(true);
+    else if (action === 'exit' || action === 'back' || action === 'cancel')
+      setGalaxyDeparture(false);
+    setGalaxyRequest((previous) => ({
+      sequence: (previous?.sequence ?? 0) + 1,
+      action,
+      id,
+    }));
+  };
+  const hudRef = useRef<HTMLElement>(null);
+  const [compactScaleRoutes, setCompactScaleRoutes] = useState(true);
+  useLayoutEffect(() => {
+    // Match the Galaxy toolbar: keep the short-window / phone disclosure.
+    const compact = window.matchMedia(
+      '(max-width: 1100px), (max-height: 580px)',
+    );
+    const update = () => {
+      const activeRoute = hudRef.current?.querySelector(
+        '.scale-route-controls',
+      );
+      if (compact.matches && activeRoute?.contains(document.activeElement))
+        setToolbarMenu('travel');
+      setCompactScaleRoutes(compact.matches);
+    };
+    update();
+    compact.addEventListener('change', update);
+    return () => compact.removeEventListener('change', update);
+  }, []);
+  const [hudClearance, setHudClearance] = useState(86);
+  const [localContextClearance, setLocalContextClearance] = useState(144);
+  useLayoutEffect(() => {
+    const hud = hudRef.current;
+    if (!hud) return;
+    let hints: HTMLElement | null = null;
+    const measure = () => {
+      const hudBottom = hud.getBoundingClientRect().bottom;
+      setHudClearance(Math.ceil(hudBottom) + 10);
+      setLocalContextClearance(
+        Math.ceil(
+          Math.max(hudBottom, hints?.getBoundingClientRect().bottom ?? 0),
+        ) + 12,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(hud);
+    // The scene loads dynamically. Observe its existing guidance once it is
+    // mounted, then keep a real gap even when viewport/text wrapping changes.
+    const findHints = () => {
+      const next = document.querySelector<HTMLElement>('.scene-instructions');
+      if (next === hints) return;
+      if (hints) observer.unobserve(hints);
+      hints = next;
+      if (hints) observer.observe(hints);
+      measure();
+    };
+    const mounted = new MutationObserver(findHints);
+    const stage = document.querySelector('.space-stage');
+    if (stage) mounted.observe(stage, { childList: true, subtree: true });
+    findHints();
+    measure();
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      mounted.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [hudClearance]);
   const [educationOpen, setEducationOpen] = useState(false);
+  // A quiz preview does not count as a learner visiting the scene, including
+  // after closing and reopening the lesson at the same camera position.
+  const [educationQuizCamera, setEducationQuizCamera] = useState(false);
+  const [educationHomeReset, setEducationHomeReset] = useState(0);
   const [educationPanelWidth, setEducationPanelWidth] = useState<number | null>(
     null,
   );
   const [educationTarget, setEducationTarget] =
     useState<EducationTarget | null>(null);
+  // Ownership survives arrival so changing topics can also cancel an in-flight
+  // education planet approach, without changing ordinary exploration travel.
+  const educationNavigationRef = useRef<
+    | (EducationTarget & { presentation?: true; pendingSolarFocus?: boolean })
+    | null
+  >(null);
+  const educationNavigationRevision = useRef(0);
   const [detailOpen, setDetailOpen] = useState(false);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [selectedStellarId, setSelectedStellarId] = useState<string | null>(
@@ -784,10 +978,11 @@ export default function Home() {
   const [focusedSystemObjectId, setFocusedSystemObjectId] = useState<
     string | null
   >(null);
-  const [destinationInfoOpen, setDestinationInfoOpen] = useState(true);
-  const destinationInfoToggleRef = useRef<HTMLButtonElement>(null);
+  const [scienceControlsOpen, setScienceControlsOpen] = useState(false);
+  const destinationInfoOpen = scienceControlsOpen;
+  const destinationInfoToggleRef = useRef<HTMLElement>(null);
   const closeDestinationInformation = useCallback(() => {
-    setDestinationInfoOpen(false);
+    setScienceControlsOpen(false);
     destinationInfoToggleRef.current?.focus();
   }, []);
   const [stellarTravel, setStellarTravel] = useState<StellarTravelState | null>(
@@ -797,14 +992,38 @@ export default function Home() {
   const [activeLayer, setActiveLayer] = useState(0);
   const [minimalUi, setMinimalUi] = useState(false);
   const restoreUiRef = useRef<HTMLButtonElement>(null);
+  const hiddenUiFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (minimalUi) restoreUiRef.current?.focus();
+    if (minimalUi) {
+      restoreUiRef.current?.focus();
+    } else if (hiddenUiFocusRef.current?.isConnected) {
+      hiddenUiFocusRef.current.focus();
+      hiddenUiFocusRef.current = null;
+    }
   }, [minimalUi]);
   const [following, setFollowing] = useState(true);
+  const [localCameraMode, setLocalCameraMode] = useState<CameraModeStatus>();
+  const [cameraModeRequest, setCameraModeRequest] =
+    useState<CameraModeRequest>();
   const [quickTravelOpen, setQuickTravelOpen] = useState(false);
+  const quickTravelButtonRef = useRef<HTMLButtonElement>(null);
+  const closeQuickTravel = useCallback(() => {
+    setQuickTravelOpen(false);
+    const trigger = quickTravelButtonRef.current;
+    if (
+      trigger?.isConnected &&
+      !trigger.disabled &&
+      !trigger.closest('[hidden], [inert], [aria-hidden="true"]') &&
+      trigger.getClientRects().length > 0 &&
+      window.getComputedStyle(trigger).visibility === 'visible'
+    )
+      trigger.focus({ preventScroll: true });
+  }, []);
   const [spatialScale, setSpatialScale] = useState<CosmicScale>('SYSTEM');
-  const [focusRequest, setFocusRequest] = useState({
-    targetId: null as string | null,
+  const [neighborhoodRequest, setNeighborhoodRequest] = useState(0);
+  const [neighborhoodDeparture, setNeighborhoodDeparture] = useState(false);
+  const [focusRequest, setFocusRequest] = useState<FocusRequest>({
+    targetId: null,
     sequence: 0,
   });
   const [stellarTravelRequest, setStellarTravelRequest] =
@@ -819,11 +1038,64 @@ export default function Home() {
   const [systemObjectFocusRequest, setSystemObjectFocusRequest] =
     useState<SystemObjectFocusRequest>({ targetId: null, sequence: 0 });
   const arrivalSelectionRef = useRef<ArrivalSelection | null>(null);
+  const authoredStellarIntent = useRef<{
+    targetId: string;
+    sourceId: string;
+    ticket: symbol;
+    quizOwned?: boolean;
+  } | null>(null);
   const interiorNoteRef = useRef<HTMLElement>(null);
+  const interiorInspectorRef = useRef<HTMLElement>(null);
+  const previousInteriorModeRef = useRef(interiorMode);
+  const quizOwnsInteriorFocusRef = useRef(false);
+  useLayoutEffect(() => {
+    // Capture the active question focus before the real mode transition runs.
+    quizOwnsInteriorFocusRef.current = educationOpen && educationQuizCamera;
+  }, [educationOpen, educationQuizCamera]);
+  useEffect(() => {
+    if (previousInteriorModeRef.current === interiorMode) return;
+    previousInteriorModeRef.current = interiorMode;
+    if (interiorMode) {
+      // One entry transition synchronizes tool exclusivity across all entry routes.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setScienceControlsOpen(false);
+      if (!quizOwnsInteriorFocusRef.current)
+        interiorInspectorRef.current?.focus();
+    } else if (!quizOwnsInteriorFocusRef.current) {
+      const trigger = destinationInfoToggleRef.current;
+      if (trigger && !trigger.closest('[hidden], [inert]')) trigger.focus();
+    }
+  }, [interiorMode]);
+
+  const worldInfoButtonRef = useRef<HTMLButtonElement>(null);
+  const closeWorldInformation = useCallback(() => {
+    setDetailOpen(false);
+    // Only explicit drawer Close returns focus. Route/tool changes keep theirs.
+    const trigger = worldInfoButtonRef.current;
+    if (
+      trigger?.isConnected &&
+      !trigger.disabled &&
+      !trigger.closest('[hidden], [inert], [aria-hidden="true"]') &&
+      trigger.getClientRects().length > 0 &&
+      window.getComputedStyle(trigger).visibility === 'visible'
+    )
+      trigger.focus({ preventScroll: true });
+  }, []);
   const informationHeadingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (sceneUnavailable && detailOpen) informationHeadingRef.current?.focus();
-  }, [sceneUnavailable, detailOpen, selectedId]);
+    if (
+      sceneUnavailable &&
+      detailOpen &&
+      !(educationOpen && educationQuizCamera)
+    )
+      informationHeadingRef.current?.focus();
+  }, [
+    sceneUnavailable,
+    detailOpen,
+    educationOpen,
+    educationQuizCamera,
+    selectedId,
+  ]);
   const world = useMemo(
     () => worlds.find((item) => item.id === selectedId)!,
     [selectedId],
@@ -878,6 +1150,8 @@ export default function Home() {
 
   const travelToWorld = useCallback(
     (id: string) => {
+      setNeighborhoodDeparture(false);
+      setGalaxyDeparture(false);
       const next = worlds.find((item) => item.id === id)!;
       setSelectedId(id);
       setSelectedStellarId(null);
@@ -888,6 +1162,7 @@ export default function Home() {
       setFocusedSystemObjectId(null);
       setStellarTravel(null);
       arrivalSelectionRef.current = null;
+      authoredStellarIntent.current = null;
       setStellarTravelRequest((current) => ({
         targetId: null,
         sourceId: null,
@@ -921,7 +1196,8 @@ export default function Home() {
     [sceneUnavailable],
   );
 
-  const returnToSystem = useCallback(() => {
+  const returnToNeighborhood = useCallback(() => {
+    setNeighborhoodDeparture(false);
     setDetailOpen(false);
     setFocusedId(null);
     setInteriorMode(false);
@@ -936,6 +1212,33 @@ export default function Home() {
     setFocusedSystemObjectId(null);
     setStellarTravel(null);
     arrivalSelectionRef.current = null;
+    authoredStellarIntent.current = null;
+    setExperienceMode('EXPLORE');
+  }, []);
+  const returnToSystem = useCallback(() => {
+    setNeighborhoodDeparture(false);
+    setGalaxyDeparture(false);
+    // Home owns the entire route, including an active or still-loading Universe.
+    setGalaxyRequest((previous) => ({
+      sequence: (previous?.sequence ?? 0) + 1,
+      action: 'exit',
+    }));
+    setGalaxyState({ ...galaxyHome });
+    setDetailOpen(false);
+    setFocusedId(null);
+    setInteriorMode(false);
+    setFollowing(true);
+    setCompareOpen(false);
+    setTravelTo(null);
+    setSelectedStellarId(null);
+    setArrivedStellarId(null);
+    setSelectedExoplanetId(null);
+    setFocusedExoplanetId(null);
+    setSelectedSystemObjectId(null);
+    setFocusedSystemObjectId(null);
+    setStellarTravel(null);
+    arrivalSelectionRef.current = null;
+    authoredStellarIntent.current = null;
     setStellarTravelRequest((current) => ({
       targetId: null,
       sourceId: null,
@@ -960,17 +1263,33 @@ export default function Home() {
   const handleArrival = useCallback(
     (id: string | null) => {
       if (sceneUnavailable) return;
+      const owner = educationNavigationRef.current;
+      if (owner?.kind === 'world' && owner.id === id)
+        owner.pendingSolarFocus = false;
       setTravelTo(null);
       setFocusedId(id);
+      if (!id) {
+        // A scroll/pinch departure ends inspection without issuing a Home flight.
+        setInteriorMode(false);
+        setAuroraPreview(false);
+        setDetailOpen(false);
+        setCompareOpen(false);
+        setFollowing(true);
+      }
     },
     [sceneUnavailable],
   );
 
   const handleSceneUnavailable = useCallback(() => {
+    setNeighborhoodDeparture(false);
+    setGalaxyDeparture(false);
     setSceneUnavailable(true);
+    // With no 3D scale updates, keep the Solar information routes reachable.
+    setSpatialScale('SYSTEM');
     setTravelTo(null);
     setStellarTravel(null);
     arrivalSelectionRef.current = null;
+    authoredStellarIntent.current = null;
     setStellarTravelRequest((current) => ({
       targetId: null,
       sourceId: null,
@@ -1007,22 +1326,46 @@ export default function Home() {
   }, []);
 
   const applyArrivalSelection = useCallback((selection: ArrivalSelection) => {
-    setDestinationInfoOpen(true);
     setSelectedStellarId(selection.kind === 'STELLAR' ? selection.id : null);
     setSelectedExoplanetId(
       selection.kind === 'EXOPLANET' ? selection.id : null,
     );
-    setFocusedExoplanetId(null);
+    setFocusedExoplanetId((previous) =>
+      selection.fromCatalog &&
+      selection.kind === 'EXOPLANET' &&
+      previous === selection.id
+        ? previous
+        : null,
+    );
     setSelectedSystemObjectId(
       selection.kind === 'SYSTEM_OBJECT' ? selection.id : null,
     );
-    setFocusedSystemObjectId(null);
+    setFocusedSystemObjectId((previous) =>
+      selection.fromCatalog &&
+      selection.kind === 'SYSTEM_OBJECT' &&
+      previous === selection.id
+        ? previous
+        : null,
+    );
+    // Selection, incidental fly-by and education are not implicit flights.
+    // Catalog's explicit action owns the whole route, including its final leg.
+    if (selection.fromCatalog && selection.kind === 'SYSTEM_OBJECT')
+      setSystemObjectFocusRequest((current) => ({
+        targetId: selection.id,
+        sequence: current.sequence + 1,
+      }));
+    else if (selection.fromCatalog && selection.kind === 'EXOPLANET')
+      setExoplanetFocusRequest((current) => ({
+        targetId: selection.id,
+        sequence: current.sequence + 1,
+      }));
   }, []);
 
   const travelToStellarObject = useCallback(
     (
       targetId: string,
       selection: ArrivalSelection = { kind: 'STELLAR', id: targetId },
+      ownsQuizFlight?: () => boolean,
     ) => {
       const target = getStellarObject(targetId);
       if (!target || target.id === 'sol') {
@@ -1030,12 +1373,41 @@ export default function Home() {
         return;
       }
       if (sceneUnavailable) return;
+      // A stellar destination owns the dock; don't leave it hidden by a solar interior.
+      setInteriorMode(false);
+      const inFlight = authoredStellarIntent.current;
+      if (inFlight?.targetId === targetId && !ownsQuizFlight) {
+        // A new row in the same system updates the final leg, but does not
+        // rewind the host flight. The newest row is consumed on arrival.
+        arrivalSelectionRef.current = selection;
+        setExperienceMode('EXPLORE');
+        setQuickTravelOpen(false);
+        return;
+      }
       if (arrivedStellarId === targetId) {
+        if (
+          selection.fromCatalog &&
+          selection.kind === 'STELLAR' &&
+          (selectedExoplanetId || selectedSystemObjectId)
+        )
+          setSystemObjectFocusRequest((current) => ({
+            targetId: null,
+            sequence: current.sequence + 1,
+          }));
         applyArrivalSelection(selection);
         setExperienceMode('EXPLORE');
         return;
       }
-      const sourceId = arrivedStellarId ?? 'sol';
+      const sourceId =
+        arrivedStellarId ?? authoredStellarIntent.current?.sourceId ?? 'sol';
+      setNeighborhoodDeparture(false);
+      const ticket = Symbol(targetId);
+      authoredStellarIntent.current = {
+        targetId,
+        sourceId,
+        ticket,
+        quizOwned: Boolean(ownsQuizFlight),
+      };
       const catalogDistance = separationLightYears(
         sourceId,
         targetId,
@@ -1060,6 +1432,10 @@ export default function Home() {
       setStellarTravelRequest((current) => ({
         targetId,
         sourceId,
+        ticket,
+        ownsFlight: () =>
+          authoredStellarIntent.current?.ticket === ticket &&
+          ownsQuizFlight?.() !== false,
         distanceLightYears: catalogDistance,
         sequence: current.sequence + 1,
       }));
@@ -1069,6 +1445,8 @@ export default function Home() {
     [
       applyArrivalSelection,
       arrivedStellarId,
+      selectedExoplanetId,
+      selectedSystemObjectId,
       returnToSystem,
       stellarEpoch,
       sceneUnavailable,
@@ -1080,6 +1458,36 @@ export default function Home() {
     travelToStellarObject(selectedStellarObject.id);
   }, [selectedStellarObject, travelToStellarObject]);
 
+  // A marker in the neighborhood is a destination. The same selection inside
+  // an arrived system still opens its inspection controls without navigating.
+  const activateSceneStar = useCallback(
+    (id: string) => {
+      if (stellarTravel?.status === 'traveling') {
+        if (
+          id !== authoredStellarIntent.current?.targetId &&
+          getStellarObject(id)?.renderAtLocalScale
+        )
+          travelToStellarObject(id);
+        return;
+      }
+      selectStellarObject(id);
+      if (
+        spatialScale === 'LOCAL_STELLAR' &&
+        !sceneUnavailable &&
+        getStellarObject(id)?.renderAtLocalScale
+      ) {
+        travelToStellarObject(id);
+      }
+    },
+    [
+      stellarTravel,
+      selectStellarObject,
+      spatialScale,
+      sceneUnavailable,
+      travelToStellarObject,
+    ],
+  );
+
   const handleCatalogTravel = useCallback(
     (object: CatalogObject) => {
       setSelectedCatalogId(object.id);
@@ -1087,7 +1495,10 @@ export default function Home() {
         returnToSystem();
         return;
       }
-      travelToStellarObject(object.travelAnchorId, object.arrivalSelection);
+      travelToStellarObject(object.travelAnchorId, {
+        ...object.arrivalSelection,
+        fromCatalog: true,
+      });
     },
     [returnToSystem, travelToStellarObject],
   );
@@ -1105,8 +1516,18 @@ export default function Home() {
   );
 
   const handleStellarArrival = useCallback(
-    (targetId: string) => {
-      if (sceneUnavailable) return;
+    (targetId: string, authoredTravel = false, ticket?: symbol) => {
+      if (sceneUnavailable) return false;
+      // A tap may request a new route just before the old animation's final
+      // frame. It must not publish the old arrival or consume the new selection.
+      const intent = authoredStellarIntent.current;
+      if (
+        authoredTravel
+          ? !intent || intent.targetId !== targetId || intent.ticket !== ticket
+          : Boolean(intent)
+      )
+        return false;
+      authoredStellarIntent.current = null;
       setArrivedStellarId(targetId);
       setStellarTravel((current) =>
         current?.targetId === targetId
@@ -1124,20 +1545,29 @@ export default function Home() {
       };
       arrivalSelectionRef.current = null;
       applyArrivalSelection(intendedSelection);
+      return true;
     },
     [applyArrivalSelection, sceneUnavailable],
   );
 
-  const selectExoplanet = useCallback((id: string) => {
-    setDestinationInfoOpen(true);
-    setSelectedExoplanetId(id);
-    setFocusedExoplanetId(null);
-    setSelectedSystemObjectId(null);
-    setFocusedSystemObjectId(null);
-  }, []);
+  const selectExoplanet = useCallback(
+    (id: string, intent?: 'approach') => {
+      setSelectedExoplanetId(id);
+      setFocusedExoplanetId(null);
+      setSelectedSystemObjectId(null);
+      setFocusedSystemObjectId(null);
+      // A canvas tap targets the body under the pointer, not the previous
+      // selection. Passive inspection re-entry still does not start a trip.
+      if (intent === 'approach' && !sceneUnavailable)
+        setExoplanetFocusRequest((current) => ({
+          targetId: id,
+          sequence: current.sequence + 1,
+        }));
+    },
+    [sceneUnavailable],
+  );
 
   const selectSystemObject = useCallback((id: string) => {
-    setDestinationInfoOpen(true);
     setSelectedSystemObjectId(id);
     setFocusedSystemObjectId(null);
     setSelectedExoplanetId(null);
@@ -1152,21 +1582,56 @@ export default function Home() {
     }));
   }, [selectedExoplanet, sceneUnavailable]);
 
-  const returnToDestinationSystem = useCallback(() => {
-    setSelectedStellarId(arrivedStellarId);
-    setSelectedExoplanetId(null);
-    setFocusedExoplanetId(null);
-    setSelectedSystemObjectId(null);
-    setFocusedSystemObjectId(null);
-    setExoplanetFocusRequest((current) => ({
-      targetId: null,
-      sequence: current.sequence + 1,
-    }));
-    setSystemObjectFocusRequest((current) => ({
-      targetId: null,
-      sequence: current.sequence + 1,
-    }));
-  }, [arrivedStellarId]);
+  const returnToDestinationSystem = useCallback(
+    (preserveEducationRoute = false) => {
+      const owner = educationNavigationRef.current;
+      if (
+        !preserveEducationRoute &&
+        educationOpen &&
+        owner?.presentation &&
+        owner.kind === 'exoplanet' &&
+        exoplanetFocusRequest.targetId === owner.id &&
+        exoplanetFocusRequest.ownsFlight?.() === true
+      ) {
+        // Ordinary Back keeps the host but must retire a pending quiz approach.
+        educationNavigationRevision.current += 1;
+        educationNavigationRef.current = null;
+        setEducationTarget(null);
+        setEducationHomeReset((version) => version + 1);
+      }
+      setSelectedStellarId(arrivedStellarId);
+      setSelectedExoplanetId(null);
+      setFocusedExoplanetId(null);
+      setSelectedSystemObjectId(null);
+      setFocusedSystemObjectId(null);
+      setExoplanetFocusRequest((current) => ({
+        clearSelectionOnly: true,
+        targetId: null,
+        sequence: current.sequence + 1,
+      }));
+      setSystemObjectFocusRequest((current) => ({
+        targetId: null,
+        sequence: current.sequence + 1,
+      }));
+    },
+    [arrivedStellarId, educationOpen, exoplanetFocusRequest],
+  );
+
+  // Explicit dock returns remove the originating button. Keep keyboard focus
+  // on the persistent scene disclosure, without changing generic navigation.
+  const returnToDestinationSystemFromControl = useCallback(() => {
+    returnToDestinationSystem();
+    const trigger = destinationInfoToggleRef.current;
+    if (
+      trigger?.isConnected &&
+      !trigger.closest('[hidden], [inert], [aria-hidden="true"]') &&
+      trigger.getAttribute('aria-disabled') !== 'true' &&
+      trigger.getClientRects().length > 0 &&
+      window.getComputedStyle(trigger).visibility === 'visible'
+    ) {
+      trigger.focus({ preventScroll: true });
+    }
+  }, [returnToDestinationSystem]);
 
   const handleDestinationKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
@@ -1208,12 +1673,11 @@ export default function Home() {
   );
 
   const leaveDestinationSystem = useCallback(() => {
-    setArrivedStellarId(null);
-    setSelectedExoplanetId(null);
     setFocusedExoplanetId(null);
-    setSelectedSystemObjectId(null);
     setFocusedSystemObjectId(null);
     setStellarTravel(null);
+    setNeighborhoodDeparture(true);
+    setNeighborhoodRequest((sequence) => sequence + 1);
   }, []);
 
   const refocusWorld = useCallback(() => {
@@ -1225,6 +1689,12 @@ export default function Home() {
   }, [selectedId]);
 
   const toggleMinimalUi = useCallback(() => {
+    if (!minimalUi) {
+      hiddenUiFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : destinationInfoToggleRef.current;
+    }
     setMinimalUi((open) => {
       if (!open) {
         setDetailOpen(false);
@@ -1234,7 +1704,7 @@ export default function Home() {
       }
       return !open;
     });
-  }, []);
+  }, [minimalUi]);
 
   useEffect(() => {
     if (stellarTravel?.status !== 'arrived') return;
@@ -1242,14 +1712,165 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [stellarTravel?.status]);
 
+  const continuePendingQuizWorld = useCallback(
+    (target: EducationTarget) => {
+      const owner = educationNavigationRef.current;
+      if (
+        sceneUnavailable ||
+        !owner?.presentation ||
+        !owner.pendingSolarFocus ||
+        owner.kind !== 'world' ||
+        target.kind !== 'world' ||
+        owner.id !== target.id ||
+        focusRequest.targetId !== target.id ||
+        focusRequest.ownsFlight?.() !== true
+      )
+        return false;
+      const world = worlds.find((item) => item.id === target.id);
+      if (
+        !world ||
+        (target.layerIndex !== undefined && !world.layers[target.layerIndex])
+      )
+        return false;
+      if (owner.layerIndex === target.layerIndex) return true;
+      const quietTarget = target.compare
+        ? { ...target, compare: false }
+        : target;
+      // Same exterior flight, newest cutaway layer. Replacing the owner also
+      // invalidates any queued arrival for the previous question layer.
+      educationNavigationRef.current = {
+        ...quietTarget,
+        presentation: true,
+        pendingSolarFocus: true,
+      };
+      setEducationTarget(quietTarget);
+      return true;
+    },
+    [focusRequest, sceneUnavailable],
+  );
+  const cancelEducationNavigation = useCallback(
+    (nextQuestionTarget?: EducationTarget) => {
+      if (nextQuestionTarget && continuePendingQuizWorld(nextQuestionTarget))
+        return;
+      educationNavigationRevision.current += 1;
+      const target = educationNavigationRef.current;
+      educationNavigationRef.current = null;
+      setEducationTarget(null);
+      if (target?.presentation) {
+        if (target.kind === 'world')
+          setTravelTo((current) =>
+            current?.id === target.id ? null : current,
+          );
+        if (authoredStellarIntent.current?.quizOwned) {
+          authoredStellarIntent.current = null;
+          arrivalSelectionRef.current = null;
+          setStellarTravel((current) =>
+            current?.status === 'traveling' ? null : current,
+          );
+        }
+      }
+      if (target?.kind === 'exoplanet') {
+        if (
+          arrivalSelectionRef.current?.kind === 'EXOPLANET' &&
+          arrivalSelectionRef.current.id === target.id
+        )
+          arrivalSelectionRef.current = null;
+        setExoplanetFocusRequest((current) =>
+          current.targetId === target.id
+            ? {
+                targetId: null,
+                sequence: current.sequence + 1,
+                clearSelectionOnly: target.presentation || undefined,
+              }
+            : current,
+        );
+      }
+    },
+    [continuePendingQuizWorld],
+  );
   const closeEducation = useCallback(() => {
+    cancelEducationNavigation();
     setEducationOpen(false);
-    setEducationTarget(null);
-  }, []);
+  }, [cancelEducationNavigation]);
+
+  const returnToOrdinaryHome = useCallback(() => {
+    if (educationOpen) {
+      // An external Home cancels pending quiz views but keeps the lesson mounted.
+      cancelEducationNavigation();
+      setEducationHomeReset((version) => version + 1);
+    }
+    returnToSystem();
+  }, [cancelEducationNavigation, educationOpen, returnToSystem]);
+
+  const openLocalNeighborhood = useCallback(() => {
+    closeEducation();
+    restoreUniverseFocus.current = false;
+    setMapOpen(false);
+    setQuickTravelOpen(false);
+    setCompareOpen(false);
+    setDataOpen(false);
+    setDetailOpen(false);
+    setInteriorMode(false);
+    setFocusedId(null);
+    setFocusedExoplanetId(null);
+    setFocusedSystemObjectId(null);
+    setTravelTo(null);
+    setStellarTravel(null);
+    arrivalSelectionRef.current = null;
+    authoredStellarIntent.current = null;
+    setExperienceMode('EXPLORE');
+    setNeighborhoodDeparture(true);
+    setGalaxyDeparture(false);
+    setNeighborhoodRequest((sequence) => sequence + 1);
+  }, [closeEducation]);
+
+  // Optional named scale routes share the existing bar; free navigation stays independent.
+  const navigateScale = (destination: ScaleDestination) => {
+    closeEducation();
+    setMinimalUi(false);
+    setExperienceMode('EXPLORE');
+    setMapOpen(false);
+    setQuickTravelOpen(false);
+    setCompareOpen(false);
+    setDataOpen(false);
+    setDetailOpen(false);
+    if (destination === 'earth' || destination === 'sun') {
+      restoreUniverseFocus.current = false;
+      setGalaxyRequest((previous) => ({
+        sequence: (previous?.sequence ?? 0) + 1,
+        action: 'exit',
+      }));
+      setGalaxyState({ ...galaxyHome });
+      travelToWorld(destination);
+    } else if (destination === 'solar-system') {
+      restoreUniverseFocus.current = false;
+      returnToSystem();
+    } else if (destination === 'neighborhood') {
+      openLocalNeighborhood();
+    } else {
+      sendGalaxyCommand('visit', destination);
+    }
+  };
 
   const navigateEducation = useCallback(
-    (target: EducationTarget) => {
-      setMinimalUi(false);
+    (authoredTarget: EducationTarget, presentation = false) => {
+      const target =
+        presentation &&
+        authoredTarget.kind === 'world' &&
+        authoredTarget.compare
+          ? { ...authoredTarget, compare: false }
+          : authoredTarget;
+      if (presentation && continuePendingQuizWorld(target)) return;
+      cancelEducationNavigation();
+      const revision = educationNavigationRevision.current;
+      const ownsFlight = presentation
+        ? () => educationNavigationRevision.current === revision
+        : undefined;
+      educationNavigationRef.current = presentation
+        ? { ...target, presentation: true }
+        : target;
+      setEducationQuizCamera(presentation);
+      if (!presentation) setMinimalUi(false);
       setInteriorMode(false);
       setDetailOpen(false);
       setDataOpen(false);
@@ -1261,6 +1882,8 @@ export default function Home() {
       setEducationTarget(target);
       if (target.kind === 'home') {
         returnToSystem();
+        if (ownsFlight)
+          setFocusRequest((current) => ({ ...current, ownsFlight }));
         setEducationTarget(null);
       } else if (target.kind === 'world') {
         if (focusedId === target.id) {
@@ -1270,35 +1893,92 @@ export default function Home() {
           }
           if (target.compare) setCompareOpen(true);
           setEducationTarget(null);
-        } else travelToWorld(target.id);
+        } else {
+          travelToWorld(target.id);
+          if (ownsFlight) {
+            educationNavigationRef.current = {
+              ...target,
+              presentation: true,
+              pendingSolarFocus: true,
+            };
+            setFocusRequest((current) => ({ ...current, ownsFlight }));
+          }
+        }
       } else if (target.kind === 'stellar') {
-        if (arrivedStellarId === target.id) returnToDestinationSystem();
-        else travelToStellarObject(target.id);
+        if (arrivedStellarId === target.id) {
+          if (!presentation || selectedExoplanetId || selectedSystemObjectId) {
+            returnToDestinationSystem(true);
+            if (ownsFlight)
+              setSystemObjectFocusRequest((current) => ({
+                ...current,
+                ownsFlight,
+              }));
+          }
+        } else travelToStellarObject(target.id, undefined, ownsFlight);
         setEducationTarget(null);
       } else {
         const planet = getExoplanet(target.id);
-        if (planet)
-          travelToStellarObject(planet.hostStarId, {
-            kind: 'EXOPLANET',
-            id: planet.id,
-          });
+        if (presentation && focusedExoplanetId === target.id)
+          setEducationTarget(null);
+        else if (planet)
+          travelToStellarObject(
+            planet.hostStarId,
+            {
+              kind: 'EXOPLANET',
+              id: planet.id,
+            },
+            ownsFlight,
+          );
       }
     },
     [
+      cancelEducationNavigation,
+      continuePendingQuizWorld,
       returnToSystem,
       returnToDestinationSystem,
       travelToWorld,
       travelToStellarObject,
       focusedId,
       arrivedStellarId,
+      selectedExoplanetId,
+      selectedSystemObjectId,
+      focusedExoplanetId,
       sceneUnavailable,
     ],
+  );
+  const presentEducationQuestionTarget = useCallback(
+    (target: EducationTarget) => {
+      if (!educationOpen || sceneUnavailable) return;
+      if (target.kind === 'world') {
+        const world = worlds.find((item) => item.id === target.id);
+        if (
+          !world ||
+          (target.layerIndex !== undefined && !world.layers[target.layerIndex])
+        )
+          return;
+      } else if (target.kind === 'stellar') {
+        if (!getStellarObject(target.id)?.renderAtLocalScale) return;
+      } else if (target.kind === 'exoplanet') {
+        const planet = getExoplanet(target.id);
+        if (!planet || !getStellarObject(planet.hostStarId)?.renderAtLocalScale)
+          return;
+      }
+      navigateEducation(target, true);
+    },
+    [educationOpen, navigateEducation, sceneUnavailable],
   );
   useEffect(() => {
     if (sceneUnavailable || !educationOpen || !educationTarget) return;
     let cancelled = false;
+    const revision = educationNavigationRevision.current;
+    const owner = educationNavigationRef.current;
     queueMicrotask(() => {
-      if (cancelled) return;
+      if (
+        cancelled ||
+        revision !== educationNavigationRevision.current ||
+        owner !== educationNavigationRef.current
+      )
+        return;
       if (
         educationTarget.kind === 'world' &&
         focusedId === educationTarget.id
@@ -1316,9 +1996,13 @@ export default function Home() {
           arrivedStellarId === planet.hostStarId &&
           selectedExoplanetId === planet.id
         ) {
+          const ownsFlight = educationNavigationRef.current?.presentation
+            ? () => educationNavigationRevision.current === revision
+            : undefined;
           setExoplanetFocusRequest((current) => ({
             targetId: planet.id,
             sequence: current.sequence + 1,
+            ownsFlight,
           }));
           setEducationTarget(null);
         }
@@ -1336,14 +2020,86 @@ export default function Home() {
     selectedExoplanetId,
   ]);
 
+  // Hidden HUD owns its restore shortcuts before either camera domain receives
+  // Escape. The visible-domain keyboard handlers remain unchanged.
+  useEffect(() => {
+    if (!minimalUi) return;
+    const restoreHiddenHud = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        (event.key !== 'Escape' && event.key.toLowerCase() !== 'm') ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest(
+            'input,textarea,select,[contenteditable="true"],dialog',
+          ))
+      )
+        return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setMinimalUi(false);
+    };
+    window.addEventListener('keydown', restoreHiddenHud, { capture: true });
+    return () =>
+      window.removeEventListener('keydown', restoreHiddenHud, {
+        capture: true,
+      });
+  }, [minimalUi]);
+
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || document.querySelector('.galaxy-interface'))
+        return;
       const target = event.target;
       if (
         event.key === 'Escape' &&
+        (detailOpen || quickTravelOpen) &&
+        !event.isComposing &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        !document.querySelector('dialog[open]')
+      ) {
+        const element = target instanceof HTMLElement ? target : null;
+        if (
+          !element?.closest(
+            'input,textarea,select,[contenteditable="true"],.education-panel,dialog,.scene-popover-panel',
+          )
+        ) {
+          const control = element?.closest('button,summary,a[href]');
+          if (
+            detailOpen &&
+            (!control ||
+              control.closest(
+                '.knowledge-drawer, [aria-controls="world-knowledge-drawer"]',
+              ))
+          ) {
+            event.preventDefault();
+            closeWorldInformation();
+            return;
+          }
+          if (
+            quickTravelOpen &&
+            (!control ||
+              control.closest(
+                '#solar-world-rail, [aria-controls="solar-world-rail"]',
+              ))
+          ) {
+            event.preventDefault();
+            closeQuickTravel();
+            return;
+          }
+        }
+      }
+      if (
+        event.key === 'Escape' &&
         destinationInfoOpen &&
-        (selectedExoplanetId || selectedSystemObjectId) &&
+        (selectedExoplanetId ||
+          selectedSystemObjectId ||
+          (arrivedStellarId && selectedStellarId) ||
+          focusedId === 'sun') &&
         !(
           target instanceof HTMLElement &&
           target.closest('.education-panel,dialog')
@@ -1353,11 +2109,20 @@ export default function Home() {
         closeDestinationInformation();
         return;
       }
+      const cancelFromStarMarker =
+        event.key === 'Escape' &&
+        stellarTravel?.status === 'traveling' &&
+        target instanceof HTMLElement &&
+        Boolean(
+          target.closest('.stellar-label-layer button[data-stellar-id]'),
+        ) &&
+        !document.querySelector('dialog[open]');
       if (
         target instanceof HTMLElement &&
         target.closest(
           'input,textarea,select,button,[contenteditable="true"],.education-panel,dialog',
-        )
+        ) &&
+        !cancelFromStarMarker
       )
         return;
       if (event.key === 'Escape') {
@@ -1366,7 +2131,7 @@ export default function Home() {
           return;
         }
         if (stellarTravel) {
-          returnToSystem();
+          returnToOrdinaryHome();
           return;
         }
         if (
@@ -1386,16 +2151,13 @@ export default function Home() {
           setCompareOpen(false);
           return;
         }
-        if (detailOpen) {
-          setDetailOpen(false);
-          return;
-        }
+        if (detailOpen) return;
         if (interiorMode) {
           setInteriorMode(false);
           return;
         }
         if (canReadWorld) {
-          returnToSystem();
+          returnToOrdinaryHome();
           return;
         }
         if (selectedStellarId) {
@@ -1406,10 +2168,7 @@ export default function Home() {
           leaveDestinationSystem();
           return;
         }
-        if (quickTravelOpen) {
-          setQuickTravelOpen(false);
-          return;
-        }
+        if (quickTravelOpen) return;
         if (minimalUi) {
           setMinimalUi(false);
           return;
@@ -1431,6 +2190,10 @@ export default function Home() {
         toggleMinimalUi();
         return;
       }
+      // The focused scene owns camera keys; preserve legacy world shortcuts
+      // everywhere else, including their existing scale and UI exclusions.
+      if (target instanceof HTMLCanvasElement && isLocalCameraKey(event.key))
+        return;
       if (spatialScale === 'LOCAL_STELLAR' || spatialScale === 'STELLAR_SYSTEM')
         return;
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -1457,7 +2220,7 @@ export default function Home() {
     minimalUi,
     quickTravelOpen,
     returnToDestinationSystem,
-    returnToSystem,
+    returnToOrdinaryHome,
     selectedExoplanetId,
     selectedId,
     selectedStellarId,
@@ -1467,13 +2230,272 @@ export default function Home() {
     toggleMinimalUi,
     travelToWorld,
     world.layers.length,
+    closeWorldInformation,
+    closeQuickTravel,
   ]);
+
+  const showSolarOverview = !(
+    canReadWorld ||
+    travelTo ||
+    spatialScale === 'LOCAL_STELLAR' ||
+    spatialScale === 'STELLAR_SYSTEM' ||
+    arrivedStellarId ||
+    galaxyState.active ||
+    minimalUi ||
+    educationOpen ||
+    experienceMode === 'CATALOG'
+  );
+
+  const showAnchorDock =
+    (sceneUnavailable ||
+      spatialScale === 'LOCAL_STELLAR' ||
+      spatialScale === 'STELLAR_SYSTEM') &&
+    Boolean(selectedStellarObject) &&
+    !selectedExoplanet &&
+    !selectedSystemObject;
+  // Once a scene star is picked, put its actual controls ahead of generic
+  // tools in both reading and keyboard order. The transient pointer hint
+  // never owns the selection or the open state of this disclosure.
+  const starControlsFirst =
+    showAnchorDock || Boolean(selectedSystemObject) || focusedId === 'sun';
+  const destinationCopy = destinationSystem
+    ? destinationNarrative(destinationSystem)
+    : null;
+  const destinationNarrativeContent =
+    destinationSystem && destinationCopy ? (
+      <>
+        <span>
+          {destinationSystem.name.toUpperCase()} · {destinationCopy.label}
+        </span>
+        <strong>{destinationCopy.headline}</strong>
+        <p>{destinationCopy.guidance}</p>
+      </>
+    ) : null;
+
+  const contextName =
+    selectedSystemObject?.name ??
+    selectedExoplanet?.name ??
+    selectedStellarObject?.name ??
+    (canReadWorld
+      ? world.name
+      : (arrivedStellarObject?.name ??
+        (spatialScale === 'LOCAL_STELLAR'
+          ? 'Local neighborhood'
+          : 'Home [Our Sun]')));
+  const contextQualifier = canReadWorld
+    ? world.id === 'sun'
+      ? 'Red false-color activity · illustrative'
+      : `${world.distance} from our Sun`
+    : spatialScale === 'LOCAL_STELLAR'
+      ? 'Astrometry-derived positions'
+      : 'Scale compressed';
+
+  const inUniverse = galaxyState.active;
+  const controlsMenu = inUniverse ? 'universe-controls' : 'local-controls';
+  const cameraReady =
+    !sceneUnavailable &&
+    (!inUniverse || (!galaxyState.loading && !galaxyState.error));
+  const localCameraModeBlocked =
+    !cameraReady ||
+    !localCameraMode?.available ||
+    galaxyDeparture ||
+    Boolean(travelTo || stellarTravel?.status === 'traveling');
+  const localTurnHint =
+    localCameraMode?.mode === 'orbit'
+      ? 'orbit the current camera anchor'
+      : localCameraMode?.mode === 'free-roam'
+        ? 'look around in Free Roam'
+        : 'turn the view';
+  const turnHint = galaxyState.freeRoam
+    ? 'turn in place'
+    : 'circle the center of the view';
+  const qualityHints = inUniverse
+    ? {
+        AUTO: 'Adapts galaxy detail to the view and renderer.',
+        ULTRA: 'Highest galaxy detail.',
+        HIGH: 'Uses the standard desktop galaxy detail budget in any view.',
+        BALANCED: 'Lighter galaxy rendering.',
+      }
+    : {
+        AUTO: 'Adapts detail to screen size and CPU.',
+        ULTRA: 'Highest detail.',
+        HIGH: 'High detail.',
+        BALANCED: 'Lighter rendering.',
+      };
+  const qualityControl = cameraReady ? (
+    <label className="toolbar-quality" title={qualityHints[graphicsQuality]}>
+      <span>Quality</span>
+      <select
+        aria-label="Graphics quality"
+        aria-describedby="active-quality-hint"
+        value={graphicsQuality}
+        onChange={(event) => {
+          const selected = GRAPHICS_QUALITY_OPTIONS.find(
+            (option) => option.value === event.currentTarget.value,
+          );
+          if (selected) setGraphicsQuality(selected.value);
+        }}
+      >
+        {GRAPHICS_QUALITY_OPTIONS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <span id="active-quality-hint" className="sr-only">
+        {qualityHints[graphicsQuality]}
+      </span>
+    </label>
+  ) : null;
+  const cameraControls = cameraReady ? (
+    <ScenePopover
+      label="Controls"
+      cameraGuide
+      open={toolbarMenu === controlsMenu}
+      onOpenChange={(open) => {
+        setToolbarMenu(open ? controlsMenu : null);
+        if (open) setScienceControlsOpen(false);
+      }}
+    >
+      <h2>{inUniverse ? 'Universe' : 'Solar & local'} controls</h2>
+      {inUniverse ? (
+        <div
+          id="universe-movement-guide"
+          className="guide-movement"
+          aria-label="Movement controls"
+          role="note"
+        >
+          <p>
+            <b>Fly:</b> Click empty space in the 3D view or Tab to it. Hold{' '}
+            <kbd>W</kbd> to fly where you’re looking; <kbd>S</kbd> flies
+            backward. <kbd>A</kbd> moves left, <kbd>D</kbd> right, <kbd>Q</kbd>{' '}
+            down, <kbd>E</kbd> up. Move left and a fixed star slides right on
+            screen.
+          </p>
+          <p>
+            <b>Look:</b> Use the arrow keys, left-drag, or drag one finger to{' '}
+            {turnHint}. Right-drag or slide two fingers to pan.
+          </p>
+          <p>
+            <b>Zoom:</b> Press or hold <kbd>=</kbd> or <kbd>+</kbd> to zoom in;{' '}
+            <kbd>−</kbd> to zoom out. You can also scroll, pinch, or hold the
+            wheel and drag up or down.
+          </p>
+          <p>
+            <kbd>Esc</kbd> closes this guide. In the 3D view it cancels a trip
+            or goes back.
+          </p>
+        </div>
+      ) : (
+        <p className="scene-movement-help">
+          Drag / one finger to {localTurnHint}; right-drag or two-finger drag to
+          pan. Use the Camera mode control to switch between Orbit and Free
+          Roam. Wheel / middle-drag / pinch to approach or back away. Tab to the
+          3D view for arrow keys and + / - zoom. In Free Roam,{' '}
+          <kbd>W A S D</kbd> move, <kbd>Q E</kbd> move vertically and
+          <kbd>Shift</kbd> accelerates. <kbd>Esc</kbd> closes this panel when
+          focused here.
+        </p>
+      )}
+    </ScenePopover>
+  ) : null;
+
+  const hideHudControl = (
+    <button
+      type="button"
+      onClick={() => {
+        setToolbarMenu(null);
+        closeEducation();
+        toggleMinimalUi();
+      }}
+    >
+      HIDE HUD
+    </button>
+  );
+  // The Worlds drawer only contains our Solar System. Do not offer an
+  // unexpected trip home from the neighborhood, another system or the atlas.
+  // Named departures hide it before the renderer publishes the newer scale.
+  const showSolarWorlds =
+    (spatialScale === 'SYSTEM' || spatialScale === 'PLANETARY') &&
+    !arrivedStellarId &&
+    !galaxyState.active &&
+    !neighborhoodDeparture &&
+    !galaxyDeparture &&
+    stellarTravel?.status !== 'traveling';
+  useEffect(() => {
+    if (!showSolarWorlds && quickTravelOpen) {
+      // Discard the open state so a return home never opens a stale drawer.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQuickTravelOpen(false);
+    }
+  }, [showSolarWorlds, quickTravelOpen]);
+
+  const commonControls = (
+    <section className="scene-common-controls" aria-label="Explorer tools">
+      <h2>{galaxyState.active ? 'Explore & sources' : 'Explorer tools'}</h2>
+      <div
+        className="explorer-utility-controls"
+        role="group"
+        aria-label="Explorer tools"
+      >
+        <button
+          className={educationOpen ? 'active' : ''}
+          aria-expanded={educationOpen}
+          onClick={() => {
+            if (galaxyState.active) sendGalaxyCommand('exit');
+            if (educationOpen) closeEducation();
+            else setEducationOpen(true);
+            setMinimalUi(false);
+            setExperienceMode('EXPLORE');
+            setDataOpen(false);
+            setDetailOpen(false);
+            setQuickTravelOpen(false);
+            setCompareOpen(false);
+          }}
+        >
+          EDUCATION
+        </button>
+
+        {showSolarWorlds && (
+          <button
+            aria-expanded={quickTravelOpen}
+            aria-controls="solar-world-rail"
+            ref={quickTravelButtonRef}
+            onClick={() => {
+              closeEducation();
+              setQuickTravelOpen((open) => !open);
+            }}
+          >
+            WORLDS
+          </button>
+        )}
+        <button onClick={() => setDataOpen(true)}>
+          {galaxyState.active ? 'Science library' : 'SCIENCE'}
+        </button>
+        {!galaxyState.active && (
+          <button
+            aria-pressed={pauseAnimations}
+            onClick={() => setPauseAnimations((value) => !value)}
+          >
+            {pauseAnimations ? 'RESUME MOTION' : 'PAUSE MOTION'}
+          </button>
+        )}
+      </div>
+      {galaxyState.active && (
+        <p className="scene-tool-scope">
+          Education opens in your saved Solar or local view.
+        </p>
+      )}
+    </section>
+  );
 
   return (
     <main
-      className={`app-shell mode-${experienceMode.toLowerCase()} world-${world.id} ${minimalUi ? 'minimal-ui' : ''} ${educationOpen ? 'education-active' : ''} ${interiorMode ? 'interior-active' : ''} ${stellarTravel?.status === 'traveling' ? 'interstellar-active' : ''}`}
+      className={`app-shell mode-${experienceMode.toLowerCase()} world-${world.id} ${galaxyState.active ? 'galaxy-active' : ''} ${minimalUi ? 'minimal-ui' : ''} ${educationOpen ? 'education-active' : ''} ${interiorMode ? 'interior-active' : ''} ${stellarTravel?.status === 'traveling' ? 'interstellar-active' : ''}`}
       style={
         {
+          '--hud-clearance': `${hudClearance}px`,
+          '--scene-context-clearance': `${localContextClearance}px`,
           '--world': world.color,
           '--accent': world.accent,
           ...(educationPanelWidth === null
@@ -1484,10 +2506,11 @@ export default function Home() {
     >
       <header
         className="explore-hud"
-        aria-hidden={minimalUi || experienceMode === 'CATALOG'}
-        inert={minimalUi || experienceMode === 'CATALOG'}
+        ref={hudRef}
+        aria-hidden={minimalUi || inUniverse || experienceMode === 'CATALOG'}
+        inert={minimalUi || inUniverse || experienceMode === 'CATALOG'}
       >
-        <button className="brand" onClick={returnToSystem}>
+        <button className="brand" onClick={returnToOrdinaryHome}>
           <i />
           HELIOS <span>LIVE COSMIC ATLAS</span>
         </button>
@@ -1507,70 +2530,93 @@ export default function Home() {
               (canReadWorld ? world.name : 'Home [Our Sun]')}
           </strong>
         </div>
-        <nav>
-          <button
-            className={educationOpen ? 'active' : ''}
-            aria-expanded={educationOpen}
-            onClick={() => {
-              if (educationOpen) closeEducation();
-              else setEducationOpen(true);
-              setMinimalUi(false);
-              setExperienceMode('EXPLORE');
-              setDataOpen(false);
-              setDetailOpen(false);
-              setQuickTravelOpen(false);
-              setCompareOpen(false);
-            }}
+        <nav aria-label="Explorer controls" className="scene-first-toolbar">
+          <ScenePopover
+            label="Travel"
+            inline={!compactScaleRoutes}
+            open={toolbarMenu === 'travel'}
+            onOpenChange={(open) => setToolbarMenu(open ? 'travel' : null)}
           >
-            EDUCATION
-          </button>
-          <label className="quality-picker" title="Graphics quality">
-            <select
-              aria-label="Graphics quality"
-              value={graphicsQuality}
-              onChange={(event) =>
-                setGraphicsQuality(
-                  event.target.value as GraphicsQuality | 'AUTO',
-                )
-              }
+            <div
+              className="scale-route-controls"
+              role="group"
+              aria-label="Travel by scale"
             >
-              {['AUTO', 'ULTRA', 'HIGH', 'BALANCED'].map((tier) => (
-                <option key={tier}>{tier}</option>
+              {(
+                [
+                  ['earth', 'EARTH', 'Approach Earth'],
+                  ['sun', 'SUN', 'Approach our Sun'],
+                  ['solar-system', 'SOLAR SYSTEM', 'Frame our Sun and planets'],
+                  [
+                    'neighborhood',
+                    'LOCAL NEIGHBORHOOD',
+                    'Explore nearby stellar systems',
+                  ],
+                  ['milky-way', 'MILKY WAY', 'Frame our home galaxy'],
+                  ['atlas', 'UNIVERSE', 'View the all-galaxy atlas'],
+                ] as const
+              ).map(([id, label, title]) => (
+                <button
+                  key={id}
+                  id={id === 'atlas' ? 'universe-entry' : undefined}
+                  onClick={(event) => {
+                    if (id === 'milky-way' || id === 'atlas')
+                      universeEntryButtonRef.current =
+                        event.currentTarget
+                          .closest('.scene-popover')
+                          ?.querySelector<HTMLButtonElement>(
+                            ':scope > button:not([hidden])',
+                          ) ?? event.currentTarget;
+                    setToolbarMenu(null);
+                    navigateScale(id);
+                  }}
+                  disabled={
+                    sceneUnavailable && id !== 'milky-way' && id !== 'atlas'
+                  }
+                  title={title}
+                  className={
+                    (id === 'earth' && focusedId === 'earth') ||
+                    (id === 'sun' && focusedId === 'sun') ||
+                    (id === 'solar-system' &&
+                      spatialScale === 'SYSTEM' &&
+                      !focusedId &&
+                      !arrivedStellarId) ||
+                    (id === 'neighborhood' && spatialScale === 'LOCAL_STELLAR')
+                      ? 'active'
+                      : ''
+                  }
+                >
+                  {label}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </ScenePopover>
+          {!inUniverse && cameraControls}
+          {!inUniverse && !sceneUnavailable && (
+            <CameraModeSwitch
+              scope="solar-local"
+              mode={localCameraMode?.mode}
+              unavailable={localCameraModeBlocked}
+              onChange={(mode) => {
+                setCameraModeRequest((current) => ({
+                  sequence: (current?.sequence ?? 0) + 1,
+                  mode,
+                }));
+              }}
+            />
+          )}
+          {!inUniverse && qualityControl}
           <button
             className={experienceMode === 'CATALOG' ? 'active' : ''}
             onClick={() => {
+              setToolbarMenu(null);
               closeEducation();
               setExperienceMode('CATALOG');
             }}
           >
             CATALOG
           </button>
-          <button
-            onClick={() => {
-              closeEducation();
-              setQuickTravelOpen((open) => !open);
-            }}
-          >
-            WORLDS
-          </button>
-          <button onClick={() => setDataOpen(true)}>SCIENCE</button>
-          <button
-            aria-pressed={pauseAnimations}
-            onClick={() => setPauseAnimations((value) => !value)}
-          >
-            {pauseAnimations ? 'RESUME MOTION' : 'PAUSE MOTION'}
-          </button>
-          <button
-            onClick={() => {
-              closeEducation();
-              toggleMinimalUi();
-            }}
-          >
-            HIDE HUD
-          </button>
+          {!inUniverse && hideHudControl}
         </nav>
       </header>
 
@@ -1601,8 +2647,35 @@ export default function Home() {
         </>
       )}
 
-      <section className={`space-stage ${detailOpen ? 'detail-active' : ''}`}>
+      <section
+        className={`space-stage ${detailOpen ? 'detail-active' : ''}`}
+        data-solar-overview={showSolarOverview}
+      >
         <SolarSystemScene
+          galaxyCommand={galaxyRequest}
+          cameraModeRequest={cameraModeRequest}
+          onCameraModeChange={setLocalCameraMode}
+          neighborhoodRequest={neighborhoodRequest}
+          onDestinationFocusRelease={() => {
+            setFocusedExoplanetId(null);
+            setFocusedSystemObjectId(null);
+          }}
+          galaxyAutoEnabled={
+            !educationOpen &&
+            !travelTo &&
+            stellarTravel?.status !== 'traveling' &&
+            !educationTarget &&
+            experienceMode === 'EXPLORE'
+          }
+          onNeighborhoodReturn={() => {
+            restoreUniverseFocus.current = false;
+            returnToNeighborhood();
+          }}
+          onGalaxyState={(state, labels) => {
+            if (state.active) setGalaxyDeparture(false);
+            setGalaxyState(state);
+            setGalaxyLabels(labels);
+          }}
           stellarEpoch={stellarEpoch}
           pauseAnimations={pauseAnimations}
           graphicsQuality={graphicsQuality}
@@ -1611,6 +2684,7 @@ export default function Home() {
             auroraPreview && focusedId === 'earth' && !interiorMode
           }
           selectedId={selectedId}
+          solarInspectionId={focusedId}
           selectedStellarId={selectedStellarId}
           selectedExoplanetId={selectedExoplanetId}
           selectedSystemObjectId={selectedSystemObjectId}
@@ -1623,10 +2697,22 @@ export default function Home() {
           activeLayer={activeLayer}
           interiorNoteRef={interiorNoteRef}
           following={following}
-          onSelect={travelToWorld}
-          onSelectStellar={selectStellarObject}
+          onSelect={(id) => {
+            travelToWorld(id);
+            if (id === 'sun') setScienceControlsOpen(true);
+          }}
+          onSelectStellar={(id) => {
+            activateSceneStar(id);
+            // A neighborhood tap already starts a trip. Inside a system,
+            // selection instead needs to reveal the otherwise closed dock.
+            if (arrivedStellarId && stellarTravel?.status !== 'traveling')
+              setScienceControlsOpen(true);
+          }}
           onSelectExoplanet={selectExoplanet}
-          onSelectSystemObject={selectSystemObject}
+          onSelectSystemObject={(id, origin) => {
+            selectSystemObject(id);
+            if (origin !== 'reentry') setScienceControlsOpen(true);
+          }}
           onArrive={handleArrival}
           onUnavailable={handleSceneUnavailable}
           onStellarTravelProgress={handleStellarTravelProgress}
@@ -1636,436 +2722,521 @@ export default function Home() {
           onScaleChange={setSpatialScale}
         />
 
-        <div
-          className={`system-intro ${canReadWorld || travelTo || spatialScale === 'LOCAL_STELLAR' || spatialScale === 'STELLAR_SYSTEM' || arrivedStellarId ? 'hidden' : ''}`}
+        <details
+          className="system-intro solar-overview-science scene-science-controls"
+          hidden={
+            minimalUi ||
+            interiorMode ||
+            educationOpen ||
+            experienceMode === 'CATALOG' ||
+            galaxyState.active
+          }
+          inert={
+            minimalUi ||
+            interiorMode ||
+            educationOpen ||
+            experienceMode === 'CATALOG' ||
+            galaxyState.active
+          }
+          aria-hidden={
+            minimalUi ||
+            interiorMode ||
+            educationOpen ||
+            experienceMode === 'CATALOG' ||
+            galaxyState.active
+          }
+          open={scienceControlsOpen}
+          onToggle={(event) => setScienceControlsOpen(event.currentTarget.open)}
+          onPointerDown={(event) => event.stopPropagation()}
+          onWheel={(event) => event.stopPropagation()}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              if (!event.currentTarget.open) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setScienceControlsOpen(false);
+              event.currentTarget.querySelector('summary')?.focus();
+            } else event.stopPropagation();
+          }}
         >
-          <p>YOU ARE HERE · HOME [OUR SUN]</p>
-          <h1>
-            A navigable model
-            <br />
-            of our home system.
-          </h1>
-          <span>
-            Drag to look around. Scroll to move through space. Select a world
-            directly to travel.
-          </span>
-          <div>
-            <b>8</b>
-            <em>PLANETS</em>
-            <b>1</b>
-            <em>STAR</em>
-            <b>30.1 AU</b>
-            <em>TO NEPTUNE</em>
-          </div>
-        </div>
-
-        {spatialScale === 'LOCAL_STELLAR' && !selectedStellarObject && (
-          <section
-            className="local-stellar-intro"
-            aria-label="Local stellar navigation"
+          <summary
+            ref={destinationInfoToggleRef}
+            className="destination-name-trigger"
+            aria-label={`${contextName}: ${scienceControlsOpen ? 'Hide' : 'Show'} info & controls`}
+            aria-controls="solar-overview-information"
           >
-            <span>LOCAL STELLAR SPACE · ICRS</span>
-            <strong>A neighborhood of real worlds.</strong>
-            <p>
-              {localStellarObjects.length} local anchors ·{' '}
-              {stellarObjects.length} catalog objects. Every bright selectable
-              marker is a real cataloged object at an astrometry-derived 3D
-              direction. Drag to look; use W/A/S/D and Q/E to drift.
-            </p>
-          </section>
-        )}
+            <span className="destination-name">{contextName}</span>
+            <span className="destination-disclosure-action">
+              {scienceControlsOpen ? 'Hide' : 'Show'} info &amp; controls
+              <svg
+                className="destination-name-chevron"
+                viewBox="0 0 12 12"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m3 4.5 3 3 3-3" />
+              </svg>
+            </span>
+          </summary>
+          <div
+            className="solar-overview-details scene-context-content"
+            id="solar-overview-information"
+          >
+            <h2 className="scene-disclosure-title">Science and Controls</h2>
+            <p className="scene-context-qualifier">{contextQualifier}</p>
+            {!galaxyState.active && !starControlsFirst && commonControls}
+            {showSolarOverview && (
+              <>
+                <p className="solar-overview-kicker">
+                  YOU ARE HERE · HOME [OUR SUN]
+                </p>
+                <h1>A navigable model of our home system.</h1>
+                <p>
+                  Drag to look around. Scroll to move through space. Select a
+                  world directly to travel.
+                </p>
+                <dl className="solar-overview-stats">
+                  <div>
+                    <dt>Planets</dt>
+                    <dd>8</dd>
+                  </div>
+                  <div>
+                    <dt>Star</dt>
+                    <dd>1</dd>
+                  </div>
+                  <div>
+                    <dt>To Neptune</dt>
+                    <dd>30.1 AU</dd>
+                  </div>
+                </dl>
+                <p className="solar-overview-scale">
+                  <strong>Visual scale: compressed.</strong> Inner orbit ratios
+                  follow AU; outer spacing is compressed. Bodies are enlarged.
+                  Phases are illustrative, not live positions.
+                </p>
+              </>
+            )}
 
-        {(sceneUnavailable ||
-          spatialScale === 'LOCAL_STELLAR' ||
-          spatialScale === 'STELLAR_SYSTEM') &&
-          selectedStellarObject &&
-          !selectedExoplanet &&
-          !selectedSystemObject && (
-            <section
-              className="stellar-object-dock"
-              aria-label={`${selectedStellarObject.name} stellar selection`}
-              aria-hidden={minimalUi || experienceMode === 'CATALOG'}
-              inert={minimalUi || experienceMode === 'CATALOG'}
-            >
-              <div>
-                <span>
-                  {arrivedStellarId === selectedStellarObject.id
-                    ? 'ARRIVED · '
-                    : ''}
-                  {selectedStellarSystem?.architecture.toUpperCase()} SYSTEM ·{' '}
-                  {selectedStellarObject.spectralType}
-                </span>
-                <strong>{selectedStellarObject.name}</strong>
-                <em>
-                  {distanceLightYears(selectedStellarObject).toFixed(2)}{' '}
-                  REFERENCE LIGHT-YEARS FROM OUR SUN
-                </em>
-              </div>
-              <div className="stellar-object-actions">
-                {!sceneUnavailable &&
-                  selectedStellarObject.id !== 'sol' &&
-                  arrivedStellarId !== selectedStellarObject.id &&
-                  stellarTravel?.status !== 'traveling' && (
-                    <button
-                      className="travel-star"
-                      onClick={beginStellarTravel}
-                    >
-                      TAKE ME THERE
-                    </button>
-                  )}
-                {!sceneUnavailable &&
-                  arrivedStellarId === selectedStellarObject.id && (
-                    <>
+            {spatialScale === 'LOCAL_STELLAR' && !selectedStellarObject && (
+              <section
+                className="local-stellar-intro"
+                aria-label="Local stellar navigation"
+              >
+                <span>LOCAL STELLAR SPACE · ICRS</span>
+                <strong>A neighborhood of real worlds.</strong>
+                <p>
+                  {localStellarObjects.length} local anchors ·{' '}
+                  {catalogObjects.length} catalog objects. Every bright
+                  selectable marker is a real cataloged object at an
+                  astrometry-derived 3D direction. Click a star or its name to
+                  travel there. Drag to look; use W/A/S/D and Q/E to drift.
+                </p>
+              </section>
+            )}
+
+            {showAnchorDock && selectedStellarObject && (
+              <section
+                className="stellar-object-dock destination-object-dock anchor-object-dock"
+                aria-label={`${selectedStellarObject.name} stellar selection`}
+                aria-hidden={minimalUi || experienceMode === 'CATALOG'}
+                inert={minimalUi || experienceMode === 'CATALOG'}
+              >
+                <div>
+                  <span>
+                    {arrivedStellarId === selectedStellarObject.id
+                      ? 'ARRIVED · '
+                      : ''}
+                    {selectedStellarSystem?.architecture.toUpperCase()} SYSTEM ·{' '}
+                    {selectedStellarObject.spectralType}
+                  </span>
+                  <strong>{selectedStellarObject.name}</strong>
+                  <em>
+                    {distanceLightYears(selectedStellarObject).toFixed(2)}{' '}
+                    REFERENCE LIGHT-YEARS FROM OUR SUN
+                  </em>
+                </div>
+                <div className="stellar-object-actions">
+                  {!sceneUnavailable &&
+                    selectedStellarObject.id !== 'sol' &&
+                    arrivedStellarId !== selectedStellarObject.id &&
+                    stellarTravel?.status !== 'traveling' && (
                       <button
+                        className="travel-star"
+                        onClick={beginStellarTravel}
+                      >
+                        TAKE ME THERE
+                      </button>
+                    )}
+                  {!sceneUnavailable &&
+                    arrivedStellarId === selectedStellarObject.id && (
+                      <>
+                        <button
+                          onClick={() => {
+                            setSelectedSystemObjectId(selectedStellarObject.id);
+                            setSelectedStellarId(null);
+                            setSystemObjectFocusRequest((current) => ({
+                              targetId: selectedStellarObject.id,
+                              sequence: current.sequence + 1,
+                            }));
+                          }}
+                        >
+                          {stellarInspectionLabel(selectedStellarObject)}
+                        </button>
+                        <button onClick={leaveDestinationSystem}>
+                          LEAVE SYSTEM
+                        </button>
+                      </>
+                    )}
+                  <button onClick={() => setSelectedStellarId(null)}>
+                    RELEASE
+                  </button>
+                  <button onClick={returnToOrdinaryHome}>HOME</button>
+                </div>
+                <div className="anchor-science">
+                  <p>
+                    {selectedStellarObject.stellarType} ·{' '}
+                    {selectedStellarObject.designation} · POSITION MEASURED ·{' '}
+                    {STELLAR_EPOCH_POLICY.frame}{' '}
+                    {STELLAR_EPOCH_POLICY.referenceEpoch} → {stellarEpoch}{' '}
+                    LINEAR MOTION · APPEARANCE ILLUSTRATIVE
+                    {destinationPlanets.length
+                      ? ` · ${destinationPlanets.length} CONFIRMED PLANETS`
+                      : ''}
+                  </p>
+                  {destinationSystem && (
+                    <section
+                      className="destination-system-intro destination-system-intro--inline"
+                      aria-label={`${destinationSystem.name} destination system`}
+                    >
+                      {destinationNarrativeContent}
+                    </section>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {destinationSystem &&
+              !selectedExoplanet &&
+              !selectedSystemObject &&
+              !showAnchorDock && (
+                <section
+                  className="destination-system-intro"
+                  aria-label={`${destinationSystem.name} destination system`}
+                  aria-hidden={minimalUi || experienceMode === 'CATALOG'}
+                  inert={minimalUi || experienceMode === 'CATALOG'}
+                >
+                  {destinationNarrativeContent}
+                </section>
+              )}
+
+            {selectedExoplanet && (
+              <section
+                className="stellar-object-dock exoplanet-object-dock destination-object-dock"
+                aria-label={`${selectedExoplanet.name} exoplanet selection`}
+                aria-hidden={minimalUi || experienceMode === 'CATALOG'}
+                inert={minimalUi || experienceMode === 'CATALOG'}
+                onKeyDown={handleDestinationKeyDown}
+              >
+                <div className="exoplanet-heading">
+                  <span>
+                    {selectedExoplanet.status} ·{' '}
+                    {selectedExoplanet.discoveryMethod.toUpperCase()} ·{' '}
+                    {selectedExoplanet.discoveryYear}
+                  </span>
+                  <strong>{selectedExoplanet.name}</strong>
+                  <em>{selectedExoplanet.likelyClass}</em>
+                </div>
+                <div className="stellar-object-actions">
+                  {!sceneUnavailable &&
+                    focusedExoplanetId !== selectedExoplanet.id && (
+                      <button
+                        className="travel-star"
+                        onClick={approachExoplanet}
+                      >
+                        APPROACH
+                      </button>
+                    )}
+                  <button onClick={returnToDestinationSystemFromControl}>
+                    BACK TO SYSTEM
+                  </button>
+                  <button onClick={returnToOrdinaryHome}>HOME</button>
+                </div>
+                {scienceControlsOpen && (
+                  <div
+                    id="destination-object-information"
+                    className="destination-information"
+                    role="region"
+                    aria-label={`${selectedExoplanet.name} information`}
+                  >
+                    <dl className="exoplanet-metrics">
+                      <div>
+                        <dt>ORBIT</dt>
+                        <dd>
+                          {selectedExoplanet.semiMajorAxisAU} AU{' '}
+                          <ConfidenceMark level="measured" compact />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>PERIOD</dt>
+                        <dd>
+                          {selectedExoplanet.orbitalPeriodDays} DAYS{' '}
+                          <ConfidenceMark level="measured" compact />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>
+                          {selectedExoplanet.massProvenance === 'MASS'
+                            ? 'DYNAMICAL MASS'
+                            : 'MINIMUM MASS'}
+                        </dt>
+                        <dd>
+                          {selectedExoplanet.massEarth ??
+                            selectedExoplanet.minimumMassEarth}{' '}
+                          M⊕ <ConfidenceMark level="inferred" compact />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>MODELED RADIUS</dt>
+                        <dd>
+                          {selectedExoplanet.radiusEarth} R⊕{' '}
+                          <ConfidenceMark
+                            level={selectedExoplanet.radiusConfidence}
+                            compact
+                          />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>EQUILIBRIUM TEMP.</dt>
+                        <dd>
+                          {selectedExoplanet.equilibriumTemperatureK === null
+                            ? 'UNKNOWN'
+                            : `${selectedExoplanet.equilibriumTemperatureK} K`}{' '}
+                          <ConfidenceMark
+                            level={
+                              selectedExoplanet.equilibriumTemperatureK === null
+                                ? 'unknown'
+                                : selectedExoplanet.temperatureConfidence
+                            }
+                            compact
+                          />
+                        </dd>
+                      </div>
+                    </dl>
+                    <SourceInspector
+                      context={{ kind: 'exoplanet', id: selectedExoplanet.id }}
+                      label="Evidence for planet properties"
+                    />
+                    <p>
+                      {selectedExoplanet.visualNote} Rotation and weather motion
+                      are illustrative, not measured. · APPEARANCE{' '}
+                      <ConfidenceMark
+                        level={selectedExoplanet.appearanceConfidence}
+                        compact
+                      />{' '}
+                      · NASA EXOPLANET ARCHIVE PSCOMPPARS
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {selectedSystemObject && (
+              <section
+                className="stellar-object-dock system-member-dock destination-object-dock"
+                aria-label={`${selectedSystemObject.name} system-member selection`}
+                aria-hidden={minimalUi || experienceMode === 'CATALOG'}
+                inert={minimalUi || experienceMode === 'CATALOG'}
+                onKeyDown={handleDestinationKeyDown}
+              >
+                <div>
+                  <span>
+                    {selectedSystemObject.objectClass.replace('_', ' ')} ·{' '}
+                    {selectedSystemObject.spectralType}
+                  </span>
+                  <strong>{selectedSystemObject.name}</strong>
+                  <em>{selectedSystemObject.designation}</em>
+                </div>
+                <div className="stellar-object-actions">
+                  {!sceneUnavailable &&
+                    focusedSystemObjectId !== selectedSystemObject.id && (
+                      <button
+                        className="travel-star"
+                        onClick={approachSystemObject}
+                      >
+                        APPROACH
+                      </button>
+                    )}
+                  <button onClick={returnToDestinationSystemFromControl}>
+                    BACK TO SYSTEM
+                  </button>
+                  <button onClick={returnToOrdinaryHome}>HOME</button>
+                </div>
+                {scienceControlsOpen && (
+                  <div
+                    id="destination-object-information"
+                    className="destination-information"
+                    role="region"
+                    aria-label={`${selectedSystemObject.name} information`}
+                  >
+                    <dl className="system-member-metrics">
+                      <div>
+                        <dt>OBJECT CLASS</dt>
+                        <dd>{selectedSystemObject.stellarType}</dd>
+                      </div>
+                      <div>
+                        <dt>SYSTEM</dt>
+                        <dd>{destinationSystem?.name}</dd>
+                      </div>
+                      {selectedDestinationOrbit && (
+                        <div>
+                          <dt>RELATIVE ORBIT</dt>
+                          <dd>
+                            {selectedDestinationOrbit.scientific.semiMajorAxis.toLocaleString(
+                              'en-US',
+                              { maximumFractionDigits: 3 },
+                            )}{' '}
+                            {selectedDestinationOrbit.scientific.unit} · ~
+                            {selectedDestinationOrbit.scientific.period}{' '}
+                            {selectedDestinationOrbit.scientific.periodUnit.toUpperCase()}
+                            {selectedDestinationOrbit.scientific.period === 1
+                              ? ''
+                              : 'S'}{' '}
+                            <ConfidenceMark
+                              level={
+                                selectedDestinationOrbit.scientific.confidence
+                              }
+                              compact
+                            />
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    <SourceInspector
+                      context={{ kind: 'stellar', id: selectedSystemObject.id }}
+                      label="Stellar evidence and dates"
+                    />
+                    <p>
+                      SIMBAD CATALOG OBJECT · SYSTEM GEOMETRY ILLUSTRATIVE
+                      UNLESS AN ORBIT IS CITED · DISPLAY COLOR GUIDED BY CATALOG
+                      SPECTRAL FAMILY WHERE KNOWN · SURFACE PATTERNS AND
+                      ACCELERATED ROTATION / ACTIVITY ARE ILLUSTRATIVE, NOT
+                      MEASURED MAPS OR LIVE OBSERVATIONS
+                      {selectedSystemObject.objectClass === 'BROWN_DWARF'
+                        ? ' · ENHANCED-INFRARED WEATHER INTERPRETATION · NOT VISIBLE-LIGHT IMAGERY · NO SUSTAINED HYDROGEN FUSION'
+                        : ' · RADIANCE / CORONA EXAGGERATED FOR VISIBILITY'}
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {canReadWorld && !travelTo && (
+              <section
+                className="object-dock compact-object-dock"
+                aria-label={`${world.name} exploration controls`}
+                aria-hidden={minimalUi || experienceMode === 'CATALOG'}
+                inert={minimalUi || experienceMode === 'CATALOG'}
+              >
+                <div className="scene-object-details">
+                  <div className="scene-object-kind">
+                    <span>
+                      {world.index} · {world.kind}
+                    </span>
+                  </div>
+                  <div className="object-actions">
+                    <button
+                      ref={worldInfoButtonRef}
+                      aria-controls="world-knowledge-drawer"
+                      aria-expanded={detailOpen}
+                      onClick={() => {
+                        setInteriorMode(false);
+                        setDetailOpen(true);
+                      }}
+                    >
+                      INFO <kbd>I</kbd>
+                    </button>
+                    {!sceneUnavailable && (
+                      <>
+                        <button
+                          className={interiorMode ? 'active' : ''}
+                          aria-pressed={interiorMode}
+                          onClick={() => {
+                            setDetailOpen(false);
+                            setAuroraPreview(false);
+                            setInteriorMode((open) => {
+                              if (!open)
+                                setActiveLayer(world.layers.length - 1);
+                              return !open;
+                            });
+                          }}
+                        >
+                          INTERIOR <kbd>X</kbd>
+                        </button>
+                        <button
+                          className={!following ? 'active' : ''}
+                          aria-pressed={!following}
+                          onClick={() =>
+                            following ? setFollowing(false) : refocusWorld()
+                          }
+                        >
+                          {following ? 'RELEASE' : 'REFOCUS'}
+                        </button>
+                      </>
+                    )}
+                    {!sceneUnavailable && world.id === 'earth' && (
+                      <button
+                        aria-label="Strong aurora preview"
+                        aria-pressed={auroraPreview}
+                        className={auroraPreview ? 'active' : ''}
                         onClick={() => {
-                          setDestinationInfoOpen(true);
-                          setSelectedSystemObjectId(selectedStellarObject.id);
-                          setSelectedStellarId(null);
+                          setInteriorMode(false);
+                          setDetailOpen(false);
+                          setFollowing(true);
+                          setAuroraPreview((value) => !value);
                         }}
                       >
-                        INSPECT STAR
+                        {auroraPreview ? 'AURORA ON' : 'AURORA'}
                       </button>
-                      <button onClick={leaveDestinationSystem}>
-                        LEAVE SYSTEM
-                      </button>
-                    </>
-                  )}
-                <button onClick={() => setSelectedStellarId(null)}>
-                  RELEASE
-                </button>
-                <button onClick={returnToSystem}>HOME</button>
-              </div>
-              <p>
-                {selectedStellarObject.stellarType} ·{' '}
-                {selectedStellarObject.designation} · POSITION MEASURED ·{' '}
-                {STELLAR_EPOCH_POLICY.frame}{' '}
-                {STELLAR_EPOCH_POLICY.referenceEpoch} → {stellarEpoch} LINEAR
-                MOTION · APPEARANCE ILLUSTRATIVE
-                {destinationPlanets.length
-                  ? ` · ${destinationPlanets.length} CONFIRMED PLANETS`
-                  : ''}
-              </p>
-            </section>
-          )}
-
-        {destinationSystem && !selectedExoplanet && !selectedSystemObject && (
-          <section
-            className="destination-system-intro"
-            aria-label={`${destinationSystem.name} destination system`}
-          >
-            <span>
-              {destinationSystem.name.toUpperCase()} ·{' '}
-              {destinationSystem.kind.replaceAll('_', ' ')}
-            </span>
-            <strong>{destinationSystem.headline}</strong>
-            <p>{destinationSystem.guidance}</p>
-          </section>
-        )}
-
-        {selectedExoplanet && (
-          <section
-            className="stellar-object-dock exoplanet-object-dock destination-object-dock"
-            aria-label={`${selectedExoplanet.name} exoplanet selection`}
-            aria-hidden={minimalUi || experienceMode === 'CATALOG'}
-            inert={minimalUi || experienceMode === 'CATALOG'}
-            onKeyDown={handleDestinationKeyDown}
-          >
-            <div className="exoplanet-heading">
-              <span>
-                {selectedExoplanet.status} ·{' '}
-                {selectedExoplanet.discoveryMethod.toUpperCase()} ·{' '}
-                {selectedExoplanet.discoveryYear}
-              </span>
-              <strong>{selectedExoplanet.name}</strong>
-              <em>{selectedExoplanet.likelyClass}</em>
-            </div>
-            <div className="stellar-object-actions">
-              <button
-                ref={destinationInfoToggleRef}
-                className="destination-info-toggle"
-                aria-label={`${destinationInfoOpen ? 'Close' : 'Open'} ${selectedExoplanet.name} information`}
-                aria-expanded={destinationInfoOpen}
-                aria-controls="destination-object-information"
-                onClick={() =>
-                  destinationInfoOpen
-                    ? closeDestinationInformation()
-                    : setDestinationInfoOpen(true)
-                }
-              >
-                {destinationInfoOpen ? 'CLOSE ×' : 'INFO'}
-              </button>
-              {!sceneUnavailable &&
-                focusedExoplanetId !== selectedExoplanet.id && (
-                  <button className="travel-star" onClick={approachExoplanet}>
-                    APPROACH
-                  </button>
-                )}
-              <button onClick={returnToDestinationSystem}>
-                BACK TO SYSTEM
-              </button>
-              <button onClick={returnToSystem}>HOME</button>
-            </div>
-            {destinationInfoOpen && (
-              <div
-                id="destination-object-information"
-                className="destination-information"
-                role="region"
-                aria-label={`${selectedExoplanet.name} information`}
-              >
-                <dl className="exoplanet-metrics">
-                  <div>
-                    <dt>ORBIT</dt>
-                    <dd>
-                      {selectedExoplanet.semiMajorAxisAU} AU{' '}
-                      <ConfidenceMark level="measured" compact />
-                    </dd>
+                    )}
+                    <button onClick={returnToOrdinaryHome}>SYSTEM</button>
                   </div>
-                  <div>
-                    <dt>PERIOD</dt>
-                    <dd>
-                      {selectedExoplanet.orbitalPeriodDays} DAYS{' '}
-                      <ConfidenceMark level="measured" compact />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>
-                      {selectedExoplanet.massProvenance === 'MASS'
-                        ? 'DYNAMICAL MASS'
-                        : 'MINIMUM MASS'}
-                    </dt>
-                    <dd>
-                      {selectedExoplanet.massEarth ??
-                        selectedExoplanet.minimumMassEarth}{' '}
-                      M⊕ <ConfidenceMark level="inferred" compact />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>MODELED RADIUS</dt>
-                    <dd>
-                      {selectedExoplanet.radiusEarth} R⊕{' '}
-                      <ConfidenceMark
-                        level={selectedExoplanet.radiusConfidence}
-                        compact
-                      />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>EQUILIBRIUM TEMP.</dt>
-                    <dd>
-                      {selectedExoplanet.equilibriumTemperatureK === null
-                        ? 'UNKNOWN'
-                        : `${selectedExoplanet.equilibriumTemperatureK} K`}{' '}
-                      <ConfidenceMark
-                        level={
-                          selectedExoplanet.equilibriumTemperatureK === null
-                            ? 'unknown'
-                            : selectedExoplanet.temperatureConfidence
-                        }
-                        compact
-                      />
-                    </dd>
-                  </div>
-                </dl>
-                <SourceInspector
-                  context={{ kind: 'exoplanet', id: selectedExoplanet.id }}
-                  label="Evidence for planet properties"
-                />
-                <p>
-                  {selectedExoplanet.visualNote} · APPEARANCE{' '}
-                  <ConfidenceMark
-                    level={selectedExoplanet.appearanceConfidence}
-                    compact
-                  />{' '}
-                  · NASA EXOPLANET ARCHIVE PSCOMPPARS
-                </p>
-              </div>
+                  <p>
+                    {sceneUnavailable
+                      ? 'WORLD INFORMATION · 3D UNAVAILABLE'
+                      : world.id === 'sun'
+                        ? 'ENHANCED SOLAR COMPOSITE · RED FALSE-COLOR ACTIVITY VIEW · ILLUSTRATIVE, NOT LIVE'
+                        : world.id === 'earth' && auroraPreview
+                          ? 'STRONG AURORA PREVIEW · ILLUSTRATIVE · STAYS ON UNTIL SWITCHED OFF · DRAG TO ORBIT'
+                          : localCameraMode?.mode === 'free-roam'
+                            ? 'FREE ROAM · WASD to move · Q/E vertical · Shift accelerates'
+                            : localCameraMode?.mode === 'orbit'
+                              ? 'ORBIT · drag to circle · use Camera mode to switch'
+                              : 'CAMERA MODE UNAVAILABLE DURING TRAVEL'}
+                  </p>
+                </div>
+              </section>
             )}
-          </section>
-        )}
 
-        {selectedSystemObject && (
-          <section
-            className="stellar-object-dock system-member-dock destination-object-dock"
-            aria-label={`${selectedSystemObject.name} system-member selection`}
-            aria-hidden={minimalUi || experienceMode === 'CATALOG'}
-            inert={minimalUi || experienceMode === 'CATALOG'}
-            onKeyDown={handleDestinationKeyDown}
-          >
-            <div>
-              <span>
-                {selectedSystemObject.objectClass.replace('_', ' ')} ·{' '}
-                {selectedSystemObject.spectralType}
-              </span>
-              <strong>{selectedSystemObject.name}</strong>
-              <em>{selectedSystemObject.designation}</em>
-            </div>
-            <div className="stellar-object-actions">
-              <button
-                ref={destinationInfoToggleRef}
-                className="destination-info-toggle"
-                aria-label={`${destinationInfoOpen ? 'Close' : 'Open'} ${selectedSystemObject.name} information`}
-                aria-expanded={destinationInfoOpen}
-                aria-controls="destination-object-information"
-                onClick={() =>
-                  destinationInfoOpen
-                    ? closeDestinationInformation()
-                    : setDestinationInfoOpen(true)
-                }
-              >
-                {destinationInfoOpen ? 'CLOSE ×' : 'INFO'}
-              </button>
-              {!sceneUnavailable &&
-                focusedSystemObjectId !== selectedSystemObject.id && (
-                  <button
-                    className="travel-star"
-                    onClick={approachSystemObject}
-                  >
-                    APPROACH
-                  </button>
-                )}
-              <button onClick={returnToDestinationSystem}>
-                BACK TO SYSTEM
-              </button>
-              <button onClick={returnToSystem}>HOME</button>
-            </div>
-            {destinationInfoOpen && (
-              <div
-                id="destination-object-information"
-                className="destination-information"
-                role="region"
-                aria-label={`${selectedSystemObject.name} information`}
-              >
-                <dl className="system-member-metrics">
-                  <div>
-                    <dt>OBJECT CLASS</dt>
-                    <dd>{selectedSystemObject.stellarType}</dd>
-                  </div>
-                  <div>
-                    <dt>SYSTEM</dt>
-                    <dd>{destinationSystem?.name}</dd>
-                  </div>
-                  {selectedDestinationOrbit && (
-                    <div>
-                      <dt>RELATIVE ORBIT</dt>
-                      <dd>
-                        {selectedDestinationOrbit.scientific.semiMajorAxis}{' '}
-                        {selectedDestinationOrbit.scientific.unit} · ~
-                        {selectedDestinationOrbit.scientific.period}{' '}
-                        {selectedDestinationOrbit.scientific.periodUnit.toUpperCase()}
-                        {selectedDestinationOrbit.scientific.period === 1
-                          ? ''
-                          : 'S'}{' '}
-                        <ConfidenceMark level="measured" compact />
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-                <SourceInspector
-                  context={{ kind: 'stellar', id: selectedSystemObject.id }}
-                  label="Stellar evidence and dates"
-                />
-                <p>
-                  SIMBAD CATALOG OBJECT · SYSTEM GEOMETRY ILLUSTRATIVE UNLESS AN
-                  ORBIT IS CITED · APPEARANCE ILLUSTRATIVE
-                </p>
-              </div>
-            )}
-          </section>
-        )}
-
-        {canReadWorld && !travelTo && (
-          <section
-            className="object-dock"
-            aria-label={`${world.name} exploration controls`}
-            aria-hidden={minimalUi || experienceMode === 'CATALOG'}
-            inert={minimalUi || experienceMode === 'CATALOG'}
-          >
-            <div>
-              <span>
-                {world.index} · {world.kind}
-              </span>
-              <strong>{world.name}</strong>
-              <em>{world.distance} FROM OUR SUN</em>
-            </div>
-            <div className="object-actions">
-              <button
-                onClick={() => {
-                  setInteriorMode(false);
-                  setDetailOpen(true);
-                }}
-              >
-                INFO <kbd>I</kbd>
-              </button>
-              {!sceneUnavailable && (
-                <>
-                  <button
-                    className={interiorMode ? 'active' : ''}
-                    aria-pressed={interiorMode}
-                    onClick={() => {
-                      setDetailOpen(false);
-                      setAuroraPreview(false);
-                      setInteriorMode((open) => {
-                        if (!open) setActiveLayer(world.layers.length - 1);
-                        return !open;
-                      });
-                    }}
-                  >
-                    INTERIOR <kbd>X</kbd>
-                  </button>
-                  <button
-                    className={!following ? 'active' : ''}
-                    aria-pressed={!following}
-                    onClick={() =>
-                      following ? setFollowing(false) : refocusWorld()
-                    }
-                  >
-                    {following ? 'RELEASE' : 'REFOCUS'}
-                  </button>
-                </>
-              )}
-              <button onClick={() => setDataOpen(true)}>SCIENCE</button>
-              {!sceneUnavailable && world.id === 'earth' && (
-                <button
-                  aria-label="Strong aurora preview"
-                  aria-pressed={auroraPreview}
-                  className={auroraPreview ? 'active' : ''}
-                  onClick={() => {
-                    setInteriorMode(false);
-                    setDetailOpen(false);
-                    setFollowing(true);
-                    setAuroraPreview((value) => !value);
-                  }}
-                >
-                  {auroraPreview ? 'AURORA ON' : 'AURORA'}
-                </button>
-              )}
-              <button onClick={returnToSystem}>SYSTEM</button>
-            </div>
-            <p>
-              {sceneUnavailable
-                ? 'WORLD INFORMATION · 3D UNAVAILABLE'
-                : world.id === 'sun'
-                  ? 'ULTRAVIOLET · FALSE COLOR · ACCELERATED PLASMA & ERUPTIVE LOOPS · ILLUSTRATIVE, NOT LIVE'
-                  : world.id === 'earth' && auroraPreview
-                    ? 'STRONG AURORA PREVIEW · ILLUSTRATIVE · STAYS ON UNTIL SWITCHED OFF · DRAG TO ORBIT'
-                    : following
-                      ? 'FOLLOW MODE · drag to circle · scroll to approach · release for WASD / Q E drift'
-                      : 'FREE DRIFT · WASD to move · Q E vertical · Shift accelerates · re-focus anytime'}
-            </p>
-          </section>
-        )}
-
-        {focusedId && !following && !travelTo && (
-          <div className="drift-status">
-            <i />
-            <span>FREE DRIFT</span>
-            <strong>{world.name} released</strong>
-            <em>WASD · Q/E vertical · Shift accelerate</em>
+            {!galaxyState.active && starControlsFirst && commonControls}
           </div>
-        )}
+        </details>
+
+        {focusedId &&
+          !following &&
+          !travelTo &&
+          localCameraMode?.mode !== 'orbit' && (
+            <div className="drift-status">
+              <i />
+              <span>FREE DRIFT</span>
+              <strong>{world.name} released</strong>
+              <em>WASD · Q/E vertical · Shift accelerate</em>
+            </div>
+          )}
 
         {focusedId && interiorMode && (
           <aside
+            ref={interiorInspectorRef}
+            tabIndex={-1}
             className="interior-inspector"
             aria-label={`${world.name} 3D interior layers`}
             aria-hidden={minimalUi || experienceMode === 'CATALOG'}
@@ -2086,10 +3257,10 @@ export default function Home() {
                 {world.id === 'sun'
                   ? 'Translucent plasma regions represent energy transport, not solid shells. Orbit and approach the luminous model.'
                   : world.kind.toLowerCase().includes('gas giant')
-                    ? 'There is no ground boundary. Translucent volumes represent increasing pressure, density, and changing hydrogen states with depth.'
+                    ? 'There is no solid ground. This 3D section represents fluid pressure regions, not rigid shells. Boundaries and thicknesses are schematic; the core can be diffuse.'
                     : world.kind.toLowerCase().includes('ice giant')
-                      ? 'The translucent deep region is a hot high-pressure fluid rich in water, ammonia, and methane components—not ordinary frozen ice.'
-                      : 'Relative regions are simplified and not to scale. Rotate and zoom the cutaway exactly as you would the exterior.'}
+                      ? 'The deep region represents hot, high-pressure water, ammonia and methane mixtures, not ordinary frozen ice. This volumetric section uses schematic boundaries and thicknesses.'
+                      : 'Rotate to explore a volumetric quarter-cut. Layer thicknesses and colors are schematic; thin outer regions are widened for clarity. Select a layer without resetting your view.'}
               </p>
             </div>
             <div className="interior-layer-buttons">
@@ -2132,12 +3303,13 @@ export default function Home() {
         )}
 
         <aside
+          id="world-knowledge-drawer"
           className={`knowledge-drawer ${detailOpen ? 'open' : ''}`}
           aria-hidden={!detailOpen || minimalUi || experienceMode === 'CATALOG'}
           inert={!detailOpen || minimalUi || experienceMode === 'CATALOG'}
           aria-label={`${world.name} information`}
         >
-          <button className="drawer-back" onClick={() => setDetailOpen(false)}>
+          <button className="drawer-back" onClick={closeWorldInformation}>
             ← CLOSE INFORMATION
           </button>
           <div className="world-heading">
@@ -2190,8 +3362,15 @@ export default function Home() {
       </section>
 
       <footer
-        className={`world-rail quick-rail ${quickTravelOpen ? 'open' : ''}`}
-        inert={!quickTravelOpen || minimalUi || experienceMode === 'CATALOG'}
+        id="solar-world-rail"
+        className={`world-rail quick-rail ${showSolarWorlds && quickTravelOpen ? 'open' : ''}`}
+        inert={
+          !showSolarWorlds ||
+          !quickTravelOpen ||
+          minimalUi ||
+          experienceMode === 'CATALOG'
+        }
+        hidden={!showSolarWorlds}
         aria-label="Accessible quick travel"
       >
         <button
@@ -2268,11 +3447,33 @@ export default function Home() {
       {educationOpen && (
         <EducationPanel
           sceneUnavailable={sceneUnavailable}
+          homeResetVersion={educationHomeReset}
           onResize={setEducationPanelWidth}
-          onClose={closeEducation}
+          onClose={() => {
+            closeEducation();
+            requestAnimationFrame(() => {
+              const unavailable = '[hidden], [inert], [aria-hidden="true"]';
+              const summary = destinationInfoToggleRef.current;
+              if (summary?.isConnected && !summary.closest(unavailable)) {
+                summary.focus();
+                return;
+              }
+              const inspector = interiorInspectorRef.current;
+              if (
+                document.activeElement === document.body &&
+                inspector?.isConnected &&
+                !inspector.closest(unavailable) &&
+                inspector.getClientRects().length > 0 &&
+                window.getComputedStyle(inspector).visibility === 'visible'
+              )
+                inspector.focus({ preventScroll: true });
+            });
+          }}
           onNavigate={navigateEducation}
+          onPresentQuestionTarget={presentEducationQuestionTarget}
+          onCancelNavigation={cancelEducationNavigation}
           observed={
-            sceneUnavailable
+            sceneUnavailable || educationQuizCamera
               ? undefined
               : {
                   worldId: focusedId,
@@ -2316,6 +3517,31 @@ export default function Home() {
       {compareOpen && (
         <ComparePanel world={world} onClose={() => setCompareOpen(false)} />
       )}
+      {galaxyState.active && (
+        <GalaxyNavigator
+          state={galaxyState}
+          minimalUi={minimalUi}
+          scienceControlsOpen={scienceControlsOpen}
+          onScienceControlsOpenChange={setScienceControlsOpen}
+          commonControls={commonControls}
+          cameraControls={cameraControls}
+          qualityControl={qualityControl}
+          hideHudControl={hideHudControl}
+          onCatalog={() => {
+            sendGalaxyCommand('exit');
+            setExperienceMode('CATALOG');
+          }}
+          labels={galaxyLabels}
+          sceneUnavailable={sceneUnavailable}
+          command={sendGalaxyCommand}
+          onHome={() => navigateScale('solar-system')}
+          onEarth={() => navigateScale('earth')}
+          onSun={() => navigateScale('sun')}
+          onNeighborhood={() => navigateScale('neighborhood')}
+          pauseMotion={pauseAnimations}
+          onPause={() => setPauseAnimations((v) => !v)}
+        />
+      )}
       {dataOpen && (
         <AccessibleDialog
           className="modal science-modal"
@@ -2334,6 +3560,7 @@ export default function Home() {
           <button
             className="science-preview"
             onClick={() => {
+              if (galaxyState.active) sendGalaxyCommand('exit');
               if (focusedId === 'earth') {
                 setInteriorMode(false);
                 setAuroraPreview(true);
@@ -2341,6 +3568,7 @@ export default function Home() {
               setDataOpen(false);
             }}
           >
+            {galaxyState.active && 'RETURN TO SAVED VIEW AND '}
             {focusedId === 'earth'
               ? 'SHOW STRONG EARTH AURORA'
               : 'PREVIEW ILLUSTRATIVE SOLAR ACTIVITY'}
@@ -2369,10 +3597,12 @@ export default function Home() {
               setStellarEpoch(checkedStellarEpoch(value));
             }}
             onWorld={(id) => {
+              if (galaxyState.active) sendGalaxyCommand('exit');
               setDataOpen(false);
               travelToWorld(id);
             }}
             onStar={(id) => {
+              if (galaxyState.active) sendGalaxyCommand('exit');
               setDataOpen(false);
               travelToStellarObject(id);
             }}

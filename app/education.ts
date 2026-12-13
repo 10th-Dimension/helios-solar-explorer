@@ -87,7 +87,7 @@ export const lessons: EducationLesson[] = [
       { id: 'sun-core', title: 'Energy begins in the core', target: { kind: 'world', id: 'sun', layerIndex: 0 }, instruction: 'Open the Sun’s interior and select Core.', explanation: 'Hydrogen nuclei fuse into helium in the core. A small difference in mass is released as energy. This is nuclear fusion, not ordinary chemical burning. The core’s properties are inferred from models constrained by observations such as solar oscillations and neutrinos.', accessibleAlternative: 'The innermost region in the cutaway is Core, labeled inferred. It represents the fusion region. No camera has photographed a cross-section through the Sun; this is a teaching model with simplified boundaries.', claimIds: ['edu.sun-energy'], question: question('sun-fusion', 'What powers the Sun?', ['Chemical flames using oxygen.', 'Hydrogen fusion in the core.', 'Heat reflected from Earth.'], 1, 'Fusion changes hydrogen nuclei into helium and releases energy. Ordinary chemical burning cannot explain the Sun’s sustained energy output.') },
       { id: 'sun-radiative', title: 'Energy through radiation', target: { kind: 'world', id: 'sun', layerIndex: 1 }, instruction: 'Select the Radiative zone in the Sun’s cutaway.', explanation: 'In the radiative region, energy is transported mainly through radiation interacting with matter. This is not a clear window through which one photon travels straight from core to surface.', accessibleAlternative: 'The cutaway places Radiative zone outside Core and inside Convective zone. Its confidence is inferred. Radiation transports energy through repeated interactions with the plasma.', claimIds: ['edu.sun-energy'], question: question('sun-radiation', 'What is the main energy-transport process in this region?', ['Radiation interacting with matter.', 'A rocky conveyor belt.', 'A direct empty-space tunnel to the surface.'], 0, 'Radiation carries energy through this region, with many interactions. The neat boundary and colors are explanatory graphics.') },
       { id: 'sun-convective', title: 'Plasma rises and sinks', target: { kind: 'world', id: 'sun', layerIndex: 2 }, instruction: 'Select the Convective zone.', explanation: 'Convection transports energy through the motion of material: hotter plasma rises and cooler plasma sinks. Plasma is ionized material containing charged particles. The Sun does not have a conventional solid ground surface.', accessibleAlternative: 'Convective zone is the third region from the center. It is labeled inferred. Rising and sinking plasma is the key process; visible solar granulation is related to convection near the photosphere.', claimIds: ['edu.sun-energy'], question: question('sun-convection', 'What moves energy by convection?', ['Motion of hotter and cooler plasma.', 'Solid stone plates sliding on a crust.', 'Sunlight reflecting between planets.'], 0, 'Convection is energy transport by bulk material motion. Solar plasma rises, cools near the outer regions, and sinks.') },
-      { id: 'sun-photosphere', title: 'The light we can observe', target: { kind: 'world', id: 'sun', layerIndex: 3 }, instruction: 'Select Photosphere + atmosphere, then compare its evidence with the interior regions.', explanation: 'The photosphere is the visible-light layer from which much of the sunlight escapes. The atmosphere extends beyond it. This combined teaching region includes observable features, while its cutaway shape remains illustrative. Helios’s orange exterior is an ultraviolet-inspired false-color visualization with accelerated activity, not the Sun’s literal visible-light color or a live feed.', accessibleAlternative: 'The outermost cutaway entry is Photosphere + atmosphere. The record includes measured observations of outer solar features, but the combined shell, colors and dimensions in this model are illustrative. The deep regions remain inferred.', claimIds: ['edu.sun-energy'], question: question('sun-evidence', 'Which description treats the cutaway evidence correctly?', ['Every layer is a direct photograph.', 'Outer observations and constrained interior models support different kinds of claims.', 'The model proves there is a solid shell.'], 1, 'Solar observations constrain the model, but they do not turn the interior cutaway into a photograph. Confidence applies to particular claims, not every pixel of a combined region.') },
+      { id: 'sun-photosphere', title: 'The light we can observe', target: { kind: 'world', id: 'sun', layerIndex: 3 }, instruction: 'Select Photosphere + atmosphere, then compare its evidence with the interior regions.', explanation: 'The photosphere is the visible-light layer from which much of the sunlight escapes. The atmosphere extends beyond it. This combined teaching region includes observable features, while its cutaway shape remains illustrative. Helios’s exterior is an enhanced composite: a red false-color activity surface with accelerated evolving structures, narrowband-inspired prominences and an exposure-compressed corona. It is not a single natural-color exposure or a live feed.', accessibleAlternative: 'The outermost cutaway entry is Photosphere + atmosphere. The record includes measured observations of outer solar features, but the combined shell, colors and dimensions in this model are illustrative. The deep regions remain inferred.', claimIds: ['edu.sun-energy'], question: question('sun-evidence', 'Which description treats the cutaway evidence correctly?', ['Every layer is a direct photograph.', 'Outer observations and constrained interior models support different kinds of claims.', 'The model proves there is a solid shell.'], 1, 'Solar observations constrain the model, but they do not turn the interior cutaway into a photograph. Confidence applies to particular claims, not every pixel of a combined region.') },
     ],
   },
   {
@@ -146,14 +146,28 @@ export function targetObserved(target: EducationTarget, observed?: EducationObse
     && (target.layerIndex === undefined || (observed.interiorMode && observed.layerIndex === target.layerIndex))
     && (!target.compare || observed.compareOpen);
 }
+function completedThroughExplore(session: EducationSession, stage: EducationStage) {
+  return (session.observedStageIds.includes(stage.id) || session.alternativeStageIds.includes(stage.id))
+    && (!stage.question || stage.question.options.some(option => option.id === session.answers[stage.id]));
+}
+/** A correct check is an independent completion route, not a scene observation. */
+export function educationStageComplete(session: EducationSession, stage: EducationStage) {
+  const correct = stage.question && session.answers[stage.id] === stage.question.correctOptionId;
+  return Boolean(correct) || completedThroughExplore(session, stage);
+}
 export function stageCanAdvance(session: EducationSession) {
   const stage = currentEducationStage(session);
-  return Boolean(stage && (session.observedStageIds.includes(stage.id) || session.alternativeStageIds.includes(stage.id))
-    && (!stage.question || stage.question.options.some(option => option.id === session.answers[stage.id])));
+  return Boolean(stage && educationStageComplete(session, stage));
+}
+export function educationLessonComplete(session: EducationSession) {
+  const lesson = getEducationLesson(session.lessonId);
+  return Boolean(lesson && lesson.stages.every(stage => educationStageComplete(session, stage)));
 }
 
 export type EducationAction =
   | { type: 'start'; lessonId: string }
+  | { type: 'select-stage'; stageId: string }
+  | { type: 'complete' }
   | { type: 'observe'; observed: EducationObserved }
   | { type: 'alternative' }
   | { type: 'answer'; optionId: string }
@@ -173,6 +187,11 @@ export function educationReducer(session: EducationSession, action: EducationAct
   const lesson = getEducationLesson(session.lessonId);
   const stage = currentEducationStage(session);
   if (!lesson || !stage) return initialEducationSession();
+  if (action.type === 'select-stage') {
+    const stageIndex = lesson.stages.findIndex(item => item.id === action.stageId);
+    return stageIndex < 0 || stageIndex === session.stageIndex ? session : { ...session, stageIndex };
+  }
+  if (action.type === 'complete' && educationLessonComplete(session)) return { ...session, stageIndex: lesson.stages.length - 1, status: 'completed', attemptCompleted: true, completedLessonIds: [...new Set([...session.completedLessonIds, lesson.id])] };
   if (action.type === 'retry-question') {
     const answers = { ...session.answers };
     delete answers[stage.id];
@@ -184,6 +203,7 @@ export function educationReducer(session: EducationSession, action: EducationAct
   if (action.type === 'back' && session.stageIndex > 0) return { ...session, stageIndex: session.stageIndex - 1 };
   if (action.type === 'next' && stageCanAdvance(session)) {
     if (session.stageIndex < lesson.stages.length - 1) return { ...session, stageIndex: session.stageIndex + 1 };
+    if (!educationLessonComplete(session)) return session;
     return { ...session, status: 'completed', attemptCompleted: true, completedLessonIds: [...new Set([...session.completedLessonIds, lesson.id])] };
   }
   return session;
@@ -208,11 +228,14 @@ export function parseEducationSession(raw: string | null): EducationSession {
     }
     const session: EducationSession = { version: EDUCATION_CONTENT_VERSION, lessonId: lesson.id, stageIndex: value.stageIndex, status: ['library', 'active', 'paused', 'completed'].includes(value.status) ? value.status : 'paused', attemptCompleted: false, observedStageIds: list(value.observedStageIds), alternativeStageIds: list(value.alternativeStageIds), answers, completedLessonIds };
     // A corrupt/stale completed flag cannot manufacture completion without all evidence.
-    const allDone = lesson.stages.every(stage => (session.observedStageIds.includes(stage.id) || session.alternativeStageIds.includes(stage.id)) && (!stage.question || stage.question.options.some(option => option.id === answers[stage.id])));
+    const allDone = educationLessonComplete(session);
     // Current-attempt completion is distinct from a historical lesson marker.
-    // Migrate an older library snapshot only when every stage still has evidence.
+    // Preserve the older evidence rule for implicit Library migration; a
+    // newly eligible correct-only attempt still needs an explicit Finish.
+    const legacyLibraryComplete = value.attemptCompleted === undefined && value.status === 'library'
+      && lesson.stages.every(stage => completedThroughExplore(session, stage));
     session.attemptCompleted = allDone && session.stageIndex === lesson.stages.length - 1
-      && (value.attemptCompleted === true || value.status === 'completed' || (value.attemptCompleted === undefined && value.status === 'library'));
+      && (value.attemptCompleted === true || value.status === 'completed' || legacyLibraryComplete);
     if (session.status === 'completed' && !allDone) session.status = 'paused';
     return session;
   } catch { return initialEducationSession(); }

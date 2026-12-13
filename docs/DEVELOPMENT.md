@@ -11,12 +11,12 @@ npm test
 npm run typecheck
 npm run lint
 npm run audit:public
-npm audit
+npm audit --audit-level=high
 npm run build
 git diff --check
 ```
 
-`npm test` runs 13 suites: stellar/data, aurora, wheel, solar, science, education, interior-leader, interaction-state, roadmap, catalog-navigation, approach-controls, UI widgets and no-3D UI. These test deterministic contracts, geometry, source data and production controller/component behavior. Controlled JSX/handler checks are not live 3D interactions. Actual browser checks are separate: see [Browser testing](BROWSER_TESTING.md).
+The npm test script covers the Solar System and nearby stars, input and accessibility, guided lessons, atlas travel, galaxy portraits, black-hole rendering contracts, nebulae and image provenance. The [package scripts](../package.json) list each suite. These checks exercise data, geometry and controller logic. They do not establish GPU quality or browser behaviour. For separate interaction checks see [Browser testing](BROWSER_TESTING.md).
 
 `audit:public` scans tracked files for forbidden packaging and common disclosure patterns. It does not inspect untracked files or prove the absence of every secret. CI additionally scans reachable Git history with Gitleaks.
 
@@ -25,7 +25,7 @@ CI runs `npm audit --audit-level=high`: high or critical findings fail that step
 ## Local preview and hosting
 
 ```bash
-npm run dev
+npm run dev -- --host 127.0.0.1
 # Or build and preview:
 npm run build
 npm start -- --hostname 127.0.0.1

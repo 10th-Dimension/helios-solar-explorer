@@ -1,0 +1,3692 @@
+{
+  "snapshot": "2026-11-11",
+  "scope": "34 researched galaxy/system destinations, 12 separately evidenced black-hole/host pairings, plus the existing Milky Way and Sagittarius A*. This application fact registry does not certify imagery rights or a recovered three-dimensional structure.",
+  "galaxyTargets": [
+    {
+      "id": "ngc_628",
+      "name": "NGC 628",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 9.84,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.63,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SA c",
+      "inclinationDeg": 9,
+      "coordinates": {
+        "raDeg": 24.173958333333335,
+        "decDeg": 15.783666666666667,
+        "raSexagesimal": "01:36:41.75",
+        "decSexagesimal": "+15:47:01.2",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 21,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-628",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1087",
+      "name": "NGC 1087",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 15.85,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2.24,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "Group",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB cd pec",
+      "inclinationDeg": 43,
+      "coordinates": {
+        "raDeg": 41.60483333333333,
+        "decDeg": -0.4986388888888889,
+        "raSexagesimal": "02:46:25.16",
+        "decSexagesimal": "-00:29:55.1",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 359,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets.",
+        "Report contrasts adopted distance near 52 million light-years with a NASA caption of 80 million light-years; retain the scientific-table source."
+      ],
+      "appId": "ngc-1087",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1300",
+      "name": "NGC 1300",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 18.99,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2.85,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "NAM",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB b",
+      "inclinationDeg": 32,
+      "coordinates": {
+        "raDeg": 49.921166666666664,
+        "decDeg": -19.41136111111111,
+        "raSexagesimal": "03:19:41.08",
+        "decSexagesimal": "-19:24:40.9",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 278,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-1300",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1365",
+      "name": "NGC 1365",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 19.57,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.78,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB bc",
+      "inclinationDeg": 55,
+      "coordinates": {
+        "raDeg": 53.40154166666666,
+        "decDeg": -36.140388888888886,
+        "raSexagesimal": "03:33:36.37",
+        "decSexagesimal": "-36:08:25.4",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 201,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-1365",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1385",
+      "name": "NGC 1385",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 17.22,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2.58,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "NAM",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB dm pec",
+      "inclinationDeg": 44,
+      "coordinates": {
+        "raDeg": 54.37020833333333,
+        "decDeg": -24.500305555555556,
+        "raSexagesimal": "03:37:28.85",
+        "decSexagesimal": "-24:30:01.1",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 181,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-1385",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1433",
+      "name": "NGC 1433",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 18.63,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 1.86,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "PNLF",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB a",
+      "inclinationDeg": 29,
+      "coordinates": {
+        "raDeg": 55.506458333333335,
+        "decDeg": -47.22208333333334,
+        "raSexagesimal": "03:42:01.55",
+        "decSexagesimal": "-47:13:19.5",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 200,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-1433",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1512",
+      "name": "NGC 1512",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 18.83,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 1.88,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "PNLF",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB a",
+      "inclinationDeg": 43,
+      "coordinates": {
+        "raDeg": 60.976166666666664,
+        "decDeg": -43.34886111111111,
+        "raSexagesimal": "04:03:54.28",
+        "decSexagesimal": "-43:20:55.9",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 262,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets.",
+        "Report explicitly calls the adopted table distance PNLF and contrasts about 61 million light-years with a NASA caption of 30 million light-years."
+      ],
+      "appId": "ngc-1512",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1566",
+      "name": "NGC 1566",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 17.69,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "Group",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SAB b",
+      "inclinationDeg": 30,
+      "coordinates": {
+        "raDeg": 65.00175,
+        "decDeg": -54.93780555555555,
+        "raSexagesimal": "04:20:00.42",
+        "decSexagesimal": "-54:56:16.1",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 215,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-1566",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_1672",
+      "name": "NGC 1672",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 19.4,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2.91,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "NAM",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SAB b",
+      "inclinationDeg": 43,
+      "coordinates": {
+        "raDeg": 71.42708333333333,
+        "decDeg": -59.247194444444446,
+        "raSexagesimal": "04:45:42.50",
+        "decSexagesimal": "-59:14:49.9",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 134,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-1672",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_2835",
+      "name": "NGC 2835",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 12.22,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.94,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB c",
+      "inclinationDeg": 41,
+      "coordinates": {
+        "raDeg": 139.47045833333334,
+        "decDeg": -22.354666666666667,
+        "raSexagesimal": "09:17:52.91",
+        "decSexagesimal": "-22:21:16.8",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 1,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-2835",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_3351",
+      "name": "NGC 3351",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 9.96,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.33,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB a",
+      "inclinationDeg": 45,
+      "coordinates": {
+        "raDeg": 160.99041666666668,
+        "decDeg": 11.703805555555554,
+        "raSexagesimal": "10:43:57.70",
+        "decSexagesimal": "+11:42:13.7",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 193,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-3351",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_3627",
+      "name": "NGC 3627",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 11.32,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.48,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB b pec",
+      "inclinationDeg": 57,
+      "coordinates": {
+        "raDeg": 170.06233333333336,
+        "decDeg": 12.991527777777778,
+        "raSexagesimal": "11:20:14.96",
+        "decSexagesimal": "+12:59:29.5",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 173,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets.",
+        "Collection documents corrected NGC 3627 files; verify current product version.",
+        "Inclination and disturbance make disk reconstruction less straightforward."
+      ],
+      "appId": "ngc-3627",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_4254",
+      "name": "NGC 4254",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 13.1,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2.8,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "SCM",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SA c pec",
+      "inclinationDeg": 34,
+      "coordinates": {
+        "raDeg": 184.70666666666668,
+        "decDeg": 14.416500000000001,
+        "raSexagesimal": "12:18:49.60",
+        "decSexagesimal": "+14:24:59.4",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 68,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-4254",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_4303",
+      "name": "NGC 4303",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 16.99,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 3.04,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "Group",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SAB bc",
+      "inclinationDeg": 24,
+      "coordinates": {
+        "raDeg": 185.47875,
+        "decDeg": 4.473638888888889,
+        "raSexagesimal": "12:21:54.90",
+        "decSexagesimal": "+04:28:25.1",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 312,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-4303",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_4321",
+      "name": "NGC 4321",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 15.21,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.49,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "Cepheid",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SAB bc",
+      "inclinationDeg": 39,
+      "coordinates": {
+        "raDeg": 185.72845833333335,
+        "decDeg": 15.821805555555555,
+        "raSexagesimal": "12:22:54.83",
+        "decSexagesimal": "+15:49:18.5",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 156,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-4321",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_4535",
+      "name": "NGC 4535",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 15.77,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.37,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "Cepheid",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SAB c",
+      "inclinationDeg": 45,
+      "coordinates": {
+        "raDeg": 188.58462500000002,
+        "decDeg": 8.197750000000001,
+        "raSexagesimal": "12:34:20.31",
+        "decSexagesimal": "+08:11:51.9",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 180,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-4535",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_5068",
+      "name": "NGC 5068",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 5.2,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.21,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB d",
+      "inclinationDeg": 36,
+      "coordinates": {
+        "raDeg": 199.728375,
+        "decDeg": -21.03911111111111,
+        "raSexagesimal": "13:18:54.81",
+        "decSexagesimal": "-21:02:20.8",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 342,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-5068",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ngc_7496",
+      "name": "NGC 7496",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 18.72,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 2.81,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "NAM",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SB b",
+      "inclinationDeg": 36,
+      "coordinates": {
+        "raDeg": 347.4470416666667,
+        "decDeg": -43.42794444444444,
+        "raSexagesimal": "23:09:47.29",
+        "decSexagesimal": "-43:25:40.6",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 194,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ngc-7496",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "ic_5332",
+      "name": "IC 5332",
+      "aliases": [],
+      "components": [],
+      "sample": "phangs_initial_19",
+      "distance": {
+        "value": 9.01,
+        "unit": "Mpc",
+        "range": null,
+        "uncertainty": {
+          "symmetric": 0.41,
+          "confidence_level": null,
+          "type": "Published uncertainty as quoted; confidence level not supplied in report."
+        },
+        "method": "TRGB",
+        "sources": [
+          "https://arxiv.org/html/2212.02667v1"
+        ]
+      },
+      "morphology": "SAB cd",
+      "inclinationDeg": 27,
+      "coordinates": {
+        "raDeg": 353.61454166666664,
+        "decDeg": -36.101083333333335,
+        "raSexagesimal": "23:34:27.49",
+        "decSexagesimal": "-36:06:03.9",
+        "frame": "Equatorial J2000 as tabulated",
+        "reference": "Lee et al., PHANGS-JWST, Table 1 (arXiv:2212.02667v1)",
+        "source": "https://arxiv.org/html/2212.02667v1#S2.T1",
+        "uncertaintyNote": "Adopted static galaxy-center direction; no astrometric uncertainty ellipse or proper-motion propagation."
+      },
+      "positionAngleDeg": 74,
+      "references": [
+        {
+          "url": "https://archive.stsci.edu/hlsp/phangs/phangs-jwst",
+          "footprint": "Overlapping multi-instrument mosaics often do not cover the entire galaxy; per-object polygon not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/",
+          "footprint": "Public presentation image collection; exact target asset and footprint not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Morphology is shortened as in the report: SA unbarred, SAB intermediate bar, SB barred. This is not a full morphology catalog transcription.",
+        "Hubble UV/optical, JWST near/mid-IR, ALMA molecular-gas and VLT/MUSE spectroscopy are complementary survey routes, not verified per-object complete matched assets."
+      ],
+      "appId": "ic-5332",
+      "orientationSource": "https://arxiv.org/html/2212.02667v1#S2.T1"
+    },
+    {
+      "id": "m31",
+      "name": "M31",
+      "aliases": [
+        "Andromeda"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 2.5,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://esahubble.org/images/heic2501a/"
+        ]
+      },
+      "morphology": "Inclined spiral",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 10.684708333333333,
+        "decDeg": 41.26875,
+        "frame": "ICRS J2000 (existing verified HELIOS anchor)",
+        "reference": "2006AJ....131.1163S",
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://esahubble.org/images/heic2501a/",
+          "footprint": "Irregular PHAT/PHAST panorama footprint, not a complete stellar census or halo survey.",
+          "pixelDimensions": [
+            42208,
+            9870
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [
+        "m31_star"
+      ],
+      "blackHoleEvidence": "See separate black-hole pair record m31_star",
+      "caveats": [
+        "2025 panorama combines over 600 snapshots; underlying mosaic described as about 2.5 billion pixels and roughly 200 million resolved stars. Presentation asset is smaller."
+      ],
+      "appId": "m31"
+    },
+    {
+      "id": "m33",
+      "name": "M33",
+      "aliases": [
+        "Triangulum"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 2.7,
+          "upper": 3
+        },
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://esahubble.org/images/heic1901a/",
+          "https://science.nasa.gov/missions/hubble/hubble-peers-into-the-center-of-a-star-forming-powerhouse/"
+        ]
+      },
+      "morphology": null,
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 23.46206906218,
+        "decDeg": 30.66017511198,
+        "frame": "ICRS J2000 (existing verified HELIOS anchor)",
+        "reference": "2020yCat.1350....0G",
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://esahubble.org/images/heic1901a/",
+          "footprint": "Center and inner spiral arms only, not the whole galaxy.",
+          "pixelDimensions": [
+            34372,
+            19345
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": "NASA reports no evidence for a central supermassive black hole; no numerical upper limit is documented here.",
+      "caveats": [
+        "Use separate context imagery outside the Hubble footprint.",
+        "NASA reports no evidence for a central supermassive black hole; this is not a measured zero mass."
+      ],
+      "appId": "m33"
+    },
+    {
+      "id": "m51",
+      "name": "M51",
+      "aliases": [
+        "Whirlpool"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 27,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://esawebb.org/images/potm2308b/",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/"
+        ]
+      },
+      "morphology": "Grand-design interacting spiral",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 202.48416666667,
+        "decDeg": 47.23055555556,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2011NEDR....1H...1C",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M51",
+        "retrievedAt": "2026-11-11T01:37:03.4801354Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://esawebb.org/images/potm2308b/",
+          "footprint": "Cited NIRCam field need not contain the entire interacting pair.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/",
+          "footprint": "Hubble optical overview; precise footprint not supplied.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "NGC 5195 is the interacting companion, not an alias of M51.",
+        "Relative depth and orbital history are inferred, not determined by the image.",
+        "Report also describes FEAST NIRCam/MIRI observations; the cited field dimensions specifically describe NIRCam."
+      ],
+      "appId": "m51",
+      "catalogMorphology": {
+        "value": "M51 Type",
+        "reference": "1966ApJS...14....1A",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M51"
+      }
+    },
+    {
+      "id": "m81",
+      "name": "M81",
+      "aliases": [],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 11.6,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://esahubble.org/images/heic0710a/"
+        ]
+      },
+      "morphology": "Classic spiral with strong central bulge",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 148.8882210375,
+        "decDeg": 69.0652946122222,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2017ApJS..233....3T",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M81",
+        "retrievedAt": "2026-11-11T01:37:01.0269909Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://esahubble.org/images/heic0710a/",
+          "footprint": "Separate the observed Hubble field from any modeled outer extension.",
+          "pixelDimensions": [
+            22620,
+            15200
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [
+        "m81_star"
+      ],
+      "blackHoleEvidence": "See separate black-hole pair record m81_star",
+      "caveats": [],
+      "appId": "m81",
+      "catalogMorphology": {
+        "value": "SA(s)ab",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M81"
+      }
+    },
+    {
+      "id": "m104",
+      "name": "M104",
+      "aliases": [
+        "Sombrero"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 29,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/"
+        ]
+      },
+      "morphology": "Edge-on lenticular",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 189.99763274591663,
+        "decDeg": -11.623054494444448,
+        "frame": "ICRS J2000 (existing verified HELIOS anchor)",
+        "reference": "2020A&A...644A.159C",
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/",
+          "footprint": "Comparison of bulge and dusty ring; no polygon or full-galaxy coverage verification.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [
+        "m104_central_bh"
+      ],
+      "blackHoleEvidence": "See separate black-hole pair record m104_central_bh",
+      "caveats": [
+        "Morphology is the NASA Webb comparison terminology.",
+        "Axisymmetric reconstruction is plausible but dust obscuration and unseen structure remain interpreted."
+      ],
+      "appId": "m104"
+    },
+    {
+      "id": "ngc_6822",
+      "name": "NGC 6822",
+      "aliases": [
+        "Barnard's Galaxy"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 1.6,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://www.esa.int/Science_Exploration/Space_Science/Euclid/Euclid_s_view_of_irregular_galaxy_NGC_6822",
+          "https://esawebb.org/images/potm2309a/"
+        ]
+      },
+      "morphology": "Dwarf irregular",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 296.240416666667,
+        "decDeg": -14.8033333333333,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2015MNRAS.446..943V",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%206822",
+        "retrievedAt": "2026-11-11T01:37:06.0362744Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://www.esa.int/Science_Exploration/Space_Science/Euclid/Euclid_s_view_of_irregular_galaxy_NGC_6822",
+          "footprint": "Entire galaxy and surroundings, as reported for Euclid.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://esawebb.org/images/potm2309a/",
+          "footprint": "Smaller detailed fields, not whole-galaxy coverage.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Foreground stars and background galaxies need membership identification.",
+        "Webb outreach sometimes rounds the distance to 2 million light-years."
+      ],
+      "appId": "ngc-6822",
+      "catalogMorphology": {
+        "value": "IB(s)m",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%206822"
+      }
+    },
+    {
+      "id": "large_magellanic_cloud",
+      "name": "Large Magellanic Cloud",
+      "aliases": [
+        "LMC"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 163000,
+        "unit": "light-year",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://www.eso.org/public/news/eso1914/",
+          "https://www.eso.org/sci/publications/announcements/sciann17752.html"
+        ]
+      },
+      "morphology": "Irregular dwarf with prominent bar",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 80.89416666666666,
+        "decDeg": -69.75611111111111,
+        "frame": "ICRS J2000 (existing verified HELIOS anchor)",
+        "reference": "2003A&A...412...45P",
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://www.eso.org/public/news/eso1914/",
+          "footprint": "Broad VMC mosaics and photometry.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://www.eso.org/sci/publications/announcements/sciann17752.html",
+          "footprint": "Final survey release includes 68 LMC tiles; individual tile products not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Distance-indicator work is needed for depth structure; the mosaic alone does not measure it."
+      ],
+      "appId": "lmc"
+    },
+    {
+      "id": "small_magellanic_cloud",
+      "name": "Small Magellanic Cloud",
+      "aliases": [
+        "SMC"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 200000,
+        "unit": "light-year",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://www.eso.org/public/news/eso1714/",
+          "https://www.eso.org/sci/publications/announcements/sciann17752.html"
+        ]
+      },
+      "morphology": "Distorted irregular dwarf",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 13.1866666666667,
+        "decDeg": -72.8286111111111,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2015MNRAS.446..943V",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=SMC",
+        "retrievedAt": "2026-11-11T01:37:09.3860492Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://www.eso.org/public/news/eso1714/",
+          "footprint": "Broad VISTA mosaic; contains foreground 47 Tucanae and background galaxies.",
+          "pixelDimensions": [
+            43223,
+            38236
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://www.eso.org/sci/publications/announcements/sciann17752.html",
+          "footprint": "Final survey release includes 28 SMC tiles; individual tile products not selected.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "A single thin disk would oversimplify its structure.",
+        "Identify source membership rather than assigning all imaged objects to the SMC."
+      ],
+      "appId": "smc",
+      "catalogMorphology": {
+        "value": "SB(s)m pec",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=SMC"
+      }
+    },
+    {
+      "id": "m101",
+      "name": "M101",
+      "aliases": [
+        "Pinwheel"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 22,
+          "upper": 25
+        },
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://esahubble.org/images/heic0602a/",
+          "https://www.nasa.gov/image-article/nasas-hubble-webb-telescopes-survey-pinwheel-galaxy/"
+        ]
+      },
+      "morphology": "Nearly face-on spiral",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 210.80226708333,
+        "decDeg": 54.34895,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2010ApJS..189...37E",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M101",
+        "retrievedAt": "2026-11-11T01:37:12.079825Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://esahubble.org/images/heic0602a/",
+          "footprint": "Published composite includes Hubble data over ground-based CFHT imagery; resolution is heterogeneous.",
+          "pixelDimensions": [
+            15852,
+            12392
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://www.nasa.gov/image-article/nasas-hubble-webb-telescopes-survey-pinwheel-galaxy/",
+          "footprint": "2026 Hubble/Webb release concerns the central region.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Use source-specific distance and resolution-aware footprints."
+      ],
+      "appId": "m101",
+      "catalogMorphology": {
+        "value": "SAB(rs)cd",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M101"
+      }
+    },
+    {
+      "id": "m82",
+      "name": "M82",
+      "aliases": [
+        "Cigar"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 12,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://science.nasa.gov/asset/webb/m82-hubble-and-webb/"
+        ]
+      },
+      "morphology": "Edge-on starburst galaxy",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 148.9705,
+        "decDeg": 69.67948333333,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2013MNRAS.430.3086G",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M82",
+        "retrievedAt": "2026-11-11T01:37:14.941702Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/m82-hubble-and-webb/",
+          "footprint": "Hubble shows broad disk/gas structure; 2024 Webb NIRCam concentrates on the core and wind-launching region.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Depth of any rendered outflow cone or filament is modeled."
+      ],
+      "appId": "m82",
+      "catalogMorphology": {
+        "value": "I0 edge-on",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M82"
+      }
+    },
+    {
+      "id": "ngc_253",
+      "name": "NGC 253",
+      "aliases": [
+        "Sculptor"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 11,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://www.eso.org/public/news/eso2510/",
+          "https://www.eso.org/public/datacube/ngc253/",
+          "https://www.eso.org/public/news/eso1025/"
+        ]
+      },
+      "morphology": "Inclined starburst spiral",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 11.8880416666667,
+        "decDeg": -25.2880833333333,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2016ApJS..224...18P",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%20253",
+        "retrievedAt": "2026-11-11T01:37:17.889581Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://www.eso.org/public/news/eso2510/",
+          "footprint": "2025 MUSE mosaic from over 100 exposures spans about 65,000 light-years.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://www.eso.org/public/datacube/ngc253/",
+          "footprint": "Spectral-cube explorer; cube is spectral, not a third geometric coordinate.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://www.eso.org/public/news/eso1025/",
+          "footprint": "VISTA infrared context; exact footprint not captured.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "65,000 light-years describes reported MUSE coverage, not an adopted diameter of the galaxy."
+      ],
+      "appId": "ngc-253",
+      "catalogMorphology": {
+        "value": "SAB(s)c",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%20253"
+      }
+    },
+    {
+      "id": "ngc_5128",
+      "name": "NGC 5128",
+      "aliases": [
+        "Centaurus A"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 12,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://www.eso.org/public/images/eso1221a/"
+        ]
+      },
+      "morphology": "Peculiar active elliptical with prominent dust lane",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 201.3650625,
+        "decDeg": -43.0191127777,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2021AJ....162..121H",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%205128",
+        "retrievedAt": "2026-11-11T01:37:20.7355983Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://www.eso.org/public/images/eso1221a/",
+          "footprint": "Broad optical context over about 34 arcminutes.",
+          "pixelDimensions": [
+            8547,
+            8358
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [
+        "ngc_5128_central_bh"
+      ],
+      "blackHoleEvidence": "See separate black-hole pair record ngc_5128_central_bh",
+      "caveats": [
+        "Radio lobes need separate observations.",
+        "Dust-lane darkness is extinction, not an empty volume."
+      ],
+      "appId": "ngc-5128",
+      "catalogMorphology": {
+        "value": "S0 pec",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%205128"
+      }
+    },
+    {
+      "id": "m87",
+      "name": "M87",
+      "aliases": [],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 54,
+          "upper": 55
+        },
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/",
+          "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/"
+        ]
+      },
+      "morphology": "Giant elliptical",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 187.70593076725,
+        "decDeg": 12.391123246083334,
+        "frame": "ICRS J2000 (existing verified HELIOS anchor)",
+        "reference": "2020A&A...644A.159C",
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/",
+          "footprint": "Central/jet detail, not a complete resolved-star survey.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/",
+          "footprint": "Published triaxial 3D study uses Hubble brightness and Keck stellar spectra; downloadable reusable 3D mesh not verified.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [
+        "m87_star"
+      ],
+      "blackHoleEvidence": "See separate black-hole pair record m87_star",
+      "caveats": [
+        "Evidence-constrained 3D volume is not star-by-star depth from an image."
+      ],
+      "appId": "m87"
+    },
+    {
+      "id": "eso_350_40",
+      "name": "ESO 350-40",
+      "aliases": [
+        "Cartwheel"
+      ],
+      "components": [],
+      "sample": "additional_15",
+      "distance": {
+        "value": 500,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/"
+        ]
+      },
+      "morphology": "Collision-shaped ring galaxy",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 9.4214036,
+        "decDeg": -33.716309,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2013wise.rept....1C",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=ESO%20350-40",
+        "retrievedAt": "2026-11-11T01:37:23.0861192Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/cartwheel-galaxy-nircam-and-miri-composite-image/",
+          "footprint": "Main galaxy and two companions in the cited scene.",
+          "pixelDimensions": [
+            4685,
+            4312
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "Collision trajectory and companion depths are not determined by the picture.",
+        "More suitable for an observed system view and labeled collision illustration than an individual-star experience."
+      ],
+      "appId": "cartwheel",
+      "catalogMorphology": {
+        "value": "RING",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=ESO%20350-40"
+      }
+    },
+    {
+      "id": "antennae",
+      "name": "NGC 4038 / NGC 4039",
+      "aliases": [
+        "Antennae"
+      ],
+      "components": [
+        "NGC 4038",
+        "NGC 4039"
+      ],
+      "sample": "additional_15",
+      "distance": {
+        "value": 65,
+        "unit": "million light-years",
+        "range": null,
+        "uncertainty": null,
+        "method": null,
+        "sources": [
+          "https://esahubble.org/images/potw1345a/",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-60-61/"
+        ]
+      },
+      "morphology": "Merging pair with intense star formation",
+      "inclinationDeg": null,
+      "coordinates": {
+        "raDeg": 180.470885,
+        "decDeg": -18.867624,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2006AJ....131.1163S",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204038",
+        "retrievedAt": "2026-11-11T01:37:25.7217351Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "positionAngleDeg": null,
+      "references": [
+        {
+          "url": "https://esahubble.org/images/potw1345a/",
+          "footprint": "Interacting bodies and overlap emphasized; long tidal tails need wider imagery.",
+          "pixelDimensions": [
+            4240,
+            4211
+          ],
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-60-61/",
+          "footprint": "Galaxy-pair overview; exact footprint not documented.",
+          "pixelDimensions": null,
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "blackHolePairs": [],
+      "blackHoleEvidence": null,
+      "caveats": [
+        "One target record represents two component galaxies; the 34 count is a target-record count.",
+        "Earlier releases used about 45 million light-years; 65 million light-years is the cited later-release value.",
+        "Orbital fly-through would be an interpretive simulation, not a uniquely observed history."
+      ],
+      "appId": "antennae",
+      "catalogMorphology": {
+        "value": "SB(s)m pec",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204038"
+      }
+    }
+  ],
+  "blackHolePairs": [
+    {
+      "id": "m31_star",
+      "name": "M31*",
+      "host": "M31",
+      "hostRecordId": "m31",
+      "hostDistance": {
+        "value": 2.5,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://arxiv.org/html/astro-ph/0509839v1",
+          "https://esahubble.org/images/heic2501a/"
+        ]
+      },
+      "massSolar": {
+        "value": 140000000,
+        "range": null,
+        "uncertainty": {
+          "lower": 110000000,
+          "upper": 230000000,
+          "confidence_level": "one sigma",
+          "type": "Broader modeled range including thickness and systematic errors"
+        },
+        "method": "Hubble stellar dynamics / thin-disk model",
+        "publicationYear": 2005,
+        "sources": [
+          "https://arxiv.org/html/astro-ph/0509839v1"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Hubble stellar dynamics; modeled range 110–230 million in the cited analysis. [Paper](https://arxiv.org/html/astro-ph/0509839v1)",
+      "references": [
+        {
+          "url": "https://esahubble.org/images/heic2501a/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 5.5,
+          "unit": "AU",
+          "source_urls": [
+            "https://arxiv.org/html/astro-ph/0509839v1",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://arxiv.org/html/astro-ph/0509839v1",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 35,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://arxiv.org/html/astro-ph/0509839v1",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://arxiv.org/html/astro-ph/0509839v1",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "m87_star",
+      "name": "M87*",
+      "host": "M87",
+      "hostRecordId": "m87",
+      "hostDistance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 54,
+          "upper": 55
+        },
+        "sources": [
+          "https://arxiv.org/abs/1906.11243",
+          "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/",
+          "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/"
+        ]
+      },
+      "massSolar": {
+        "value": 6500000000,
+        "range": null,
+        "uncertainty": null,
+        "method": "EHT mass estimate",
+        "publicationYear": null,
+        "sources": [
+          "https://arxiv.org/abs/1906.11243"
+        ]
+      },
+      "alternativeMasses": [
+        {
+          "value": 5400000000,
+          "unit": "solar_mass",
+          "source_urls": [
+            "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "solar_mass",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Stellar-dynamical triaxial model",
+            "source_urls": [
+              "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/"
+            ]
+          },
+          "publication_year": {
+            "value": 2023,
+            "source_urls": [
+              "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/"
+            ]
+          }
+        }
+      ],
+      "evidence": "EHT mass estimate; a 2023 stellar-dynamical model instead reports 5.4 billion. Retain method and date. [EHT result](https://arxiv.org/abs/1906.11243), [stellar study summary](https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        },
+        {
+          "url": "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 260,
+          "unit": "AU",
+          "source_urls": [
+            "https://arxiv.org/abs/1906.11243",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://arxiv.org/abs/1906.11243",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 1600,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://arxiv.org/abs/1906.11243",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://arxiv.org/abs/1906.11243",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        },
+        "alternative_reported_ratio": {
+          "value": 1350,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://science.nasa.gov/missions/hubble/giant-galaxy-seen-in-3d-by-nasas-hubble-space-telescope-and-keck-observatory/"
+          ],
+          "verification_note": "Rounded physical ratio for the separate 5.4-billion-solar-mass stellar estimate; not an on-screen scale."
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_5128_central_bh",
+      "name": "Central black hole in Centaurus A",
+      "host": "NGC 5128",
+      "hostRecordId": "ngc_5128",
+      "hostDistance": {
+        "value": 12,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://academic.oup.com/mnras/article/394/2/660/1069356",
+          "https://www.eso.org/public/images/eso1221a/"
+        ]
+      },
+      "massSolar": {
+        "value": 55000000,
+        "range": null,
+        "uncertainty": null,
+        "method": "Stellar-orbit models consistent with molecular-gas dynamics",
+        "publicationYear": null,
+        "sources": [
+          "https://academic.oup.com/mnras/article/394/2/660/1069356"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Stellar-orbit models consistent with molecular-gas dynamics. [Research](https://academic.oup.com/mnras/article/394/2/660/1069356)",
+      "references": [
+        {
+          "url": "https://www.eso.org/public/images/eso1221a/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 2.2,
+          "unit": "AU",
+          "source_urls": [
+            "https://academic.oup.com/mnras/article/394/2/660/1069356",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://academic.oup.com/mnras/article/394/2/660/1069356",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 14,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://academic.oup.com/mnras/article/394/2/660/1069356",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://academic.oup.com/mnras/article/394/2/660/1069356",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "m81_star",
+      "name": "M81*",
+      "host": "M81",
+      "hostRecordId": "m81",
+      "hostDistance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 11.6,
+          "upper": 12
+        },
+        "sources": [
+          "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+          "https://esahubble.org/images/heic0710a/"
+        ]
+      },
+      "massSolar": {
+        "value": 70000000,
+        "range": null,
+        "uncertainty": null,
+        "method": "Hubble resolved gas kinematics",
+        "publicationYear": null,
+        "sources": [
+          "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Hubble resolved gas kinematics. [Research record](https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a)",
+      "references": [
+        {
+          "url": "https://esahubble.org/images/heic0710a/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 2.8,
+          "unit": "AU",
+          "source_urls": [
+            "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 18,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_4258_central_bh",
+      "name": "Central black hole in M106",
+      "host": "NGC 4258",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": 24,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://www.nature.com/articles/373127a0",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-106/"
+        ]
+      },
+      "massSolar": {
+        "value": null,
+        "range": {
+          "lower": 39000000,
+          "upper": 40000000
+        },
+        "uncertainty": null,
+        "method": "Water-maser orbital dynamics",
+        "publicationYear": null,
+        "sources": [
+          "https://www.nature.com/articles/373127a0"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Exceptionally strong water-maser orbital dynamics. [Discovery](https://www.nature.com/articles/373127a0), [host imagery](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-106/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-106/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": null,
+          "unit": "AU",
+          "source_urls": [
+            "https://www.nature.com/articles/373127a0",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 1.5,
+            "upper": 1.6,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://www.nature.com/articles/373127a0",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 10,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://www.nature.com/articles/373127a0",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://www.nature.com/articles/373127a0",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "m104_central_bh",
+      "name": "Central black hole in Sombrero",
+      "host": "M104",
+      "hostRecordId": "m104",
+      "hostDistance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 29,
+          "upper": 30
+        },
+        "sources": [
+          "https://arxiv.org/abs/1107.1238",
+          "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/"
+        ]
+      },
+      "massSolar": {
+        "value": 660000000,
+        "range": null,
+        "uncertainty": {
+          "symmetric": 40000000,
+          "confidence_level": null,
+          "type": "2011 statistical uncertainty as reported"
+        },
+        "method": "Stellar-orbit model",
+        "publicationYear": 2011,
+        "sources": [
+          "https://arxiv.org/abs/1107.1238"
+        ]
+      },
+      "alternativeMasses": [
+        {
+          "value": 1000000000,
+          "unit": "solar_mass",
+          "verification_note": "Historical outreach value mentioned in the report. Its original source URL was not captured; do not adopt or treat as a new measurement.",
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "solar_mass",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": null,
+            "verification_status": "pending"
+          },
+          "status": "historical_not_adopted",
+          "source_verification_status": "pending_original_source"
+        }
+      ],
+      "evidence": "Stellar-orbit model; 2011 statistical uncertainty ±40 million. Older outreach says 1 billion. [Research](https://arxiv.org/abs/1107.1238)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/sombrero-galaxy-hubble-and-webb-image/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 26,
+          "unit": "AU",
+          "source_urls": [
+            "https://arxiv.org/abs/1107.1238",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://arxiv.org/abs/1107.1238",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 165,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://arxiv.org/abs/1107.1238",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://arxiv.org/abs/1107.1238",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "circinus_central_bh",
+      "name": "Central black hole in Circinus",
+      "host": "Circinus",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": 13,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+          "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/"
+        ]
+      },
+      "massSolar": {
+        "value": 1700000,
+        "range": null,
+        "uncertainty": {
+          "symmetric": 300000,
+          "confidence_level": null,
+          "type": "Quoted uncertainty; confidence level not supplied"
+        },
+        "method": "Nearly Keplerian water-maser disk",
+        "publicationYear": null,
+        "sources": [
+          "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Nearly Keplerian water-maser disk. [Research record](https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/), [host imagery](https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 0.067,
+          "unit": "AU",
+          "source_urls": [
+            "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 0.43,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_3115_central_bh",
+      "name": "Central black hole in NGC 3115",
+      "host": "NGC 3115",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 30,
+          "upper": 32
+        },
+        "sources": [
+          "https://doi.org/10.1088/2041-8205/736/1/L23",
+          "https://www.nasa.gov/image-article/galaxy-ngc-3115/"
+        ]
+      },
+      "massSolar": {
+        "value": null,
+        "range": {
+          "lower": 1000000000,
+          "upper": 2000000000
+        },
+        "uncertainty": null,
+        "method": "Stellar dynamics, supported by hot-gas observations",
+        "publicationYear": null,
+        "sources": [
+          "https://doi.org/10.1088/2041-8205/736/1/L23"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Stellar dynamics, supported by hot-gas observations. [Research](https://doi.org/10.1088/2041-8205/736/1/L23), [host imagery](https://www.nasa.gov/image-article/galaxy-ngc-3115/)",
+      "references": [
+        {
+          "url": "https://www.nasa.gov/image-article/galaxy-ngc-3115/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": null,
+          "unit": "AU",
+          "source_urls": [
+            "https://doi.org/10.1088/2041-8205/736/1/L23",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 39,
+            "upper": 79,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://doi.org/10.1088/2041-8205/736/1/L23",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": null,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://doi.org/10.1088/2041-8205/736/1/L23",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 250,
+            "upper": 500,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://doi.org/10.1088/2041-8205/736/1/L23",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_1600_central_bh",
+      "name": "Central black hole in NGC 1600",
+      "host": "NGC 1600",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 200,
+          "upper": 209
+        },
+        "sources": [
+          "https://www.nature.com/articles/nature17197",
+          "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/"
+        ]
+      },
+      "massSolar": {
+        "value": 17000000000,
+        "range": null,
+        "uncertainty": null,
+        "method": "Stellar orbit-superposition models",
+        "publicationYear": null,
+        "sources": [
+          "https://www.nature.com/articles/nature17197"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Stellar orbit-superposition models. [Research](https://www.nature.com/articles/nature17197), [host imagery](https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 670,
+          "unit": "AU",
+          "source_urls": [
+            "https://www.nature.com/articles/nature17197",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://www.nature.com/articles/nature17197",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 4250,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://www.nature.com/articles/nature17197",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://www.nature.com/articles/nature17197",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_1068_central_bh",
+      "name": "Central black hole in M77",
+      "host": "NGC 1068",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 45,
+          "upper": 47
+        },
+        "sources": [
+          "https://doi.org/10.1051/0004-6361/201936255",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/"
+        ]
+      },
+      "massSolar": {
+        "value": null,
+        "range": {
+          "lower": 8000000,
+          "upper": 17000000
+        },
+        "uncertainty": null,
+        "method": "Obscured active nucleus with maser/gas dynamics",
+        "publicationYear": null,
+        "sources": [
+          "https://doi.org/10.1051/0004-6361/201936255"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Obscured active nucleus plus maser/gas dynamics; estimates depend on disk assumptions. [Research](https://doi.org/10.1051/0004-6361/201936255), [host imagery](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": null,
+          "unit": "AU",
+          "source_urls": [
+            "https://doi.org/10.1051/0004-6361/201936255",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 0.32,
+            "upper": 0.67,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://doi.org/10.1051/0004-6361/201936255",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": null,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://doi.org/10.1051/0004-6361/201936255",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 2,
+            "upper": 4,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://doi.org/10.1051/0004-6361/201936255",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_1277_central_bh",
+      "name": "Central black hole in NGC 1277",
+      "host": "NGC 1277",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": 240,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://arxiv.org/abs/1511.04455",
+          "https://science.nasa.gov/asset/hubble/galaxy-ngc-1277/"
+        ]
+      },
+      "massSolar": {
+        "value": 5000000000,
+        "range": null,
+        "uncertainty": null,
+        "method": "Revised stellar dynamics",
+        "publicationYear": null,
+        "sources": [
+          "https://arxiv.org/abs/1511.04455"
+        ]
+      },
+      "alternativeMasses": [
+        {
+          "value": 17000000000,
+          "unit": "solar_mass",
+          "verification_note": "Famous original estimate mentioned as superseded in the report. Original source URL was not captured; use the revised estimate instead.",
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "solar_mass",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": null,
+            "verification_status": "pending"
+          },
+          "status": "superseded_not_adopted",
+          "source_verification_status": "pending_original_source"
+        }
+      ],
+      "evidence": "Stellar dynamics; the famous original 17-billion estimate was revised. [Revised stellar measurement](https://arxiv.org/abs/1511.04455), [host imagery](https://science.nasa.gov/asset/hubble/galaxy-ngc-1277/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/hubble/galaxy-ngc-1277/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": null,
+          "unit": "AU",
+          "source_urls": [
+            "https://arxiv.org/abs/1511.04455",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 190,
+            "upper": 200,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://arxiv.org/abs/1511.04455",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": null,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://arxiv.org/abs/1511.04455",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "verification_status": "reported_range_no_single_value_adopted",
+          "range": {
+            "lower": 1200,
+            "upper": 1250,
+            "interpretation": "Reported range; not a statistical confidence interval unless explicitly stated."
+          },
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://arxiv.org/abs/1511.04455",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    },
+    {
+      "id": "ngc_4151_central_bh",
+      "name": "Central black hole in NGC 4151",
+      "host": "NGC 4151",
+      "hostRecordId": null,
+      "hostDistance": {
+        "value": 51.5,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://arxiv.org/abs/2206.03513",
+          "https://arxiv.org/abs/2106.02758",
+          "https://science.nasa.gov/asset/webb/ngc-4151-hubble-image/"
+        ]
+      },
+      "massSolar": {
+        "value": 16600000,
+        "range": null,
+        "uncertainty": {
+          "plus": 4800000,
+          "minus": 3400000,
+          "confidence_level": null,
+          "type": "2022 broad-line-region model uncertainty as reported"
+        },
+        "method": "Reverberation and broad-line-region dynamical model",
+        "publicationYear": 2022,
+        "sources": [
+          "https://arxiv.org/abs/2206.03513"
+        ]
+      },
+      "alternativeMasses": [],
+      "evidence": "Source-specific reverberation and broad-line-region dynamical estimate; methods differ and stellar-only constraints are weak. [2022 BLR study](https://arxiv.org/abs/2206.03513), [2021 stellar study](https://arxiv.org/abs/2106.02758), [host imagery with older distance caption](https://science.nasa.gov/asset/webb/ngc-4151-hubble-image/)",
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/ngc-4151-hubble-image/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ],
+      "physicalReference": {
+        "definition": "Calculated non-rotating event-horizon diameter, not a measured shadow or disk diameter",
+        "diameter": {
+          "value": 0.66,
+          "unit": "AU",
+          "source_urls": [
+            "https://arxiv.org/abs/2206.03513",
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+            "https://doi.org/10.3847/2041-8213/ab1141"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "AU",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "4GM/c^2, using the source-specific mass and report rounding",
+            "source_urls": [
+              "https://arxiv.org/abs/2206.03513",
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
+              "https://doi.org/10.3847/2041-8213/ab1141"
+            ]
+          }
+        },
+        "relative_to_sgr_a_star": {
+          "value": 4.2,
+          "unit": "dimensionless",
+          "source_urls": [
+            "https://arxiv.org/abs/2206.03513",
+            "https://doi.org/10.3847/2041-8213/ac6674"
+          ],
+          "range": null,
+          "uncertainty": {
+            "value": null,
+            "unit": "dimensionless",
+            "verification_status": "pending"
+          },
+          "method": {
+            "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
+            "source_urls": [
+              "https://arxiv.org/abs/2206.03513",
+              "https://doi.org/10.3847/2041-8213/ac6674"
+            ]
+          }
+        },
+        "provenance": {
+          "input_documents": [
+            "helios_galaxy_research_body.md",
+            "helios_visual_scale_addendum.md"
+          ],
+          "section": "Per-object size guide"
+        }
+      },
+      "model": {
+        "diskDimensions": "modeled",
+        "diskInclination": null,
+        "spin": null,
+        "displayScale": null,
+        "lensing": "Shared illustrative non-spinning model; mass does not imply an independently measured disk size or separate lensing strength."
+      }
+    }
+  ],
+  "extraHosts": [
+    {
+      "appId": "m106",
+      "name": "NGC 4258",
+      "coordinates": {
+        "raDeg": 184.7396025,
+        "decDeg": 47.30397305556,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2005ApJ...629..719H",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204258",
+        "retrievedAt": "2026-11-11T01:37:30.9178992Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "SAB(s)bc",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204258"
+      },
+      "distance": {
+        "value": 24,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://www.nature.com/articles/373127a0",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-106/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-106/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    },
+    {
+      "appId": "circinus",
+      "name": "Circinus",
+      "coordinates": {
+        "raDeg": 213.291518,
+        "decDeg": -65.3390921,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2013wise.rept....1C",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=Circinus%20Galaxy",
+        "retrievedAt": "2026-11-11T01:39:42.6286157Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "SA(s)b?",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=Circinus%20Galaxy"
+      },
+      "distance": {
+        "value": 13,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+          "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    },
+    {
+      "appId": "ngc-3115",
+      "name": "NGC 3115",
+      "coordinates": {
+        "raDeg": 151.308242,
+        "decDeg": -7.718581,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2014MNRAS.443.1151N",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%203115",
+        "retrievedAt": "2026-11-11T01:37:34.5279044Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "S0^- edge-on",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%203115"
+      },
+      "distance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 30,
+          "upper": 32
+        },
+        "sources": [
+          "https://doi.org/10.1088/2041-8205/736/1/L23",
+          "https://www.nasa.gov/image-article/galaxy-ngc-3115/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://www.nasa.gov/image-article/galaxy-ngc-3115/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    },
+    {
+      "appId": "ngc-1600",
+      "name": "NGC 1600",
+      "coordinates": {
+        "raDeg": 67.9161151,
+        "decDeg": -5.0862744,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2013wise.rept....1C",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201600",
+        "retrievedAt": "2026-11-11T01:37:37.1275835Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "E3",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201600"
+      },
+      "distance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 200,
+          "upper": 209
+        },
+        "sources": [
+          "https://www.nature.com/articles/nature17197",
+          "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    },
+    {
+      "appId": "m77",
+      "name": "NGC 1068",
+      "coordinates": {
+        "raDeg": 40.6696,
+        "decDeg": -0.0132865,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2013wise.rept....1C",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201068",
+        "retrievedAt": "2026-11-11T01:37:40.3009505Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "(R)SA(rs)b",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201068"
+      },
+      "distance": {
+        "value": null,
+        "unit": "million light-years",
+        "range": {
+          "lower": 45,
+          "upper": 47
+        },
+        "sources": [
+          "https://doi.org/10.1051/0004-6361/201936255",
+          "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    },
+    {
+      "appId": "ngc-1277",
+      "name": "NGC 1277",
+      "coordinates": {
+        "raDeg": 49.9645428,
+        "decDeg": 41.5735945,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2013wise.rept....1C",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201277",
+        "retrievedAt": "2026-11-11T01:37:42.8115451Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "S0^+? pec",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201277"
+      },
+      "distance": {
+        "value": 240,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://arxiv.org/abs/1511.04455",
+          "https://science.nasa.gov/asset/hubble/galaxy-ngc-1277/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/hubble/galaxy-ngc-1277/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    },
+    {
+      "appId": "ngc-4151",
+      "name": "NGC 4151",
+      "coordinates": {
+        "raDeg": 182.635755,
+        "decDeg": 39.405849,
+        "frame": "FK5 Equatorial J2000.0",
+        "reference": "2006AJ....131.1163S",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204151",
+        "retrievedAt": "2026-11-11T01:37:45.5172973Z",
+        "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+      },
+      "catalogMorphology": {
+        "value": "(R')SAB(rs)ab?",
+        "reference": "1991RC3.9.C...0000d",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204151"
+      },
+      "distance": {
+        "value": 51.5,
+        "unit": "million light-years",
+        "range": null,
+        "sources": [
+          "https://arxiv.org/abs/2206.03513",
+          "https://arxiv.org/abs/2106.02758",
+          "https://science.nasa.gov/asset/webb/ngc-4151-hubble-image/"
+        ]
+      },
+      "references": [
+        {
+          "url": "https://science.nasa.gov/asset/webb/ngc-4151-hubble-image/",
+          "assetUrl": null,
+          "assetCredit": null,
+          "assetLicense": null,
+          "rightsStatus": "unverified"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "antennaeCompanion": {
+      "raDeg": 180.472949,
+      "decDeg": -18.886202,
+      "frame": "FK5 Equatorial J2000.0",
+      "reference": "2006AJ....131.1163S",
+      "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204039",
+      "retrievedAt": "2026-11-11T01:37:28.1192522Z",
+      "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
+    }
+  },
+  "coordinateNotes": "Original HELIOS anchors retain ICRS directions; PHANGS supplies tabulated equatorial J2000 centers and NED supplies FK5 J2000 centers. These adopted static directions share a schematic, compressed atlas. Sub-arcsecond frame differences and propagation are not represented; this is not a precision astrometric instrument.",
+  "nedAcknowledgement": "This research has made use of the NASA/IPAC Extragalactic Database (NED), which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology."
+}

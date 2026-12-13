@@ -1,0 +1,139 @@
+/* Helios visual edge states; no layout, hit-target or interaction changes. */
+:is(
+  #solar-world-rail,
+  .webgl-fallback,
+  .galaxy-error,
+  .observations-resume,
+  .universe-image-error,
+  .system-intro.scene-science-controls:not([open]) > .destination-name-trigger,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='false'],
+  .galaxy-science
+) {
+  --edge-canvas: #0e1118;
+  --edge-raised: #171c25;
+  --edge-line: #2a3340;
+  --edge-control: #647a93;
+  --edge-ink: #e6edf7;
+  --edge-muted: #a1adbd;
+  --edge-ice: #8dd9ff;
+  --edge-selected: #182a39;
+}
+
+#solar-world-rail {
+  background-color: var(--edge-canvas);
+  border-top-color: var(--edge-line);
+  color: var(--edge-ink);
+}
+#solar-world-rail :is(.rail-arrow, .rail-worlds button),
+#solar-world-rail .rail-worlds button em {
+  color: var(--edge-muted);
+}
+#solar-world-rail .rail-worlds button {
+  border-color: var(--edge-line);
+}
+#solar-world-rail .rail-worlds button.active {
+  background-color: var(--edge-selected);
+  color: var(--edge-ink);
+}
+#solar-world-rail .rail-worlds button.active::before {
+  background-color: var(--edge-ice);
+}
+
+:is(.webgl-fallback, .galaxy-error, .observations-resume, .universe-dialog .universe-image-error) {
+  background: var(--edge-raised);
+  color: var(--edge-ink);
+  border-color: var(--edge-control);
+  box-shadow: 0 10px 26px #0007;
+}
+:is(.webgl-fallback, .galaxy-error, .universe-dialog .universe-image-error) p {
+  color: var(--edge-muted);
+}
+.universe-dialog .universe-image-error {
+  box-shadow: inset 2px 0 var(--edge-ice);
+}
+:is(.galaxy-error, .universe-dialog .universe-image-error) button,
+.galaxy-science .galaxy-science-close {
+  background-color: var(--edge-canvas);
+  border-color: var(--edge-control);
+  color: var(--edge-ink);
+}
+.galaxy-science > h3:not(:first-of-type),
+.galaxy-science > section[aria-label='Destination evidence library'],
+.galaxy-science > .nebula-evidence {
+  box-shadow: inset 0 1px var(--edge-line);
+}
+.galaxy-science .galaxy-science-close:hover {
+  background-color: var(--edge-selected);
+  color: var(--edge-ice);
+}
+
+.system-intro.scene-science-controls:not([open]) > .destination-name-trigger,
+.galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='false'] {
+  background: var(--edge-canvas);
+  box-shadow: inset 0 0 0 1px var(--edge-control);
+  color: var(--edge-ink);
+}
+:is(
+  .system-intro.scene-science-controls:not([open]) > .destination-name-trigger,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='false']
+) .destination-disclosure-action {
+  color: var(--edge-ice);
+  text-shadow: none;
+}
+@media (hover: hover) {
+  #solar-world-rail button:hover,
+  .observations-resume:hover,
+  :is(.galaxy-error, .universe-dialog .universe-image-error) button:not(:disabled):hover {
+    background-color: var(--edge-selected);
+    color: var(--edge-ink);
+  }
+}
+#solar-world-rail button:focus-visible,
+.observations-resume:focus-visible,
+:is(.galaxy-error, .universe-dialog .universe-image-error) button:focus-visible,
+.galaxy-science :is(button, a[href], summary):focus-visible,
+.system-intro.scene-science-controls:not([open]) > .destination-name-trigger:focus-visible,
+.galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='false']:focus-visible {
+  outline: 2px solid var(--edge-ice);
+  outline-offset: 2px;
+}
+#solar-world-rail button:focus-visible {
+  outline-offset: -3px;
+}
+@media (forced-colors: active) {
+  #solar-world-rail button:focus-visible,
+  .observations-resume:focus-visible,
+  :is(.galaxy-error, .universe-dialog .universe-image-error) button:focus-visible,
+  .galaxy-science :is(button, a[href], summary):focus-visible,
+  .system-intro.scene-science-controls:not([open]) > .destination-name-trigger:focus-visible,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='false']:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+
+/* The open disclosure floats over the scene. The spread paints breathing room
+   without changing text metrics, wrapping, or the parent button's hit target. */
+:is(
+  .system-intro.scene-science-controls[open] > .destination-name-trigger,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='true']
+) > .destination-disclosure-action {
+  color: #e6edf7;
+  background-color: #0e1118;
+  border-radius: .35rem;
+  box-shadow: 0 0 0 3px #0e1118, 0 0 0 4px #647a93;
+  text-shadow: none;
+}
+:is(
+  .system-intro.scene-science-controls[open] > .destination-name-trigger,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='true']
+) > .destination-disclosure-action .destination-name-chevron {
+  stroke: #8dd9ff;
+  filter: none;
+}
+:is(
+  .system-intro.scene-science-controls[open] > .destination-name-trigger,
+  .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='true']
+):focus-visible > .destination-disclosure-action {
+  box-shadow: 0 0 0 3px #0e1118, 0 0 0 5px #8dd9ff;
+}

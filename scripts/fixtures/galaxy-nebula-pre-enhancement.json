@@ -1,0 +1,216 @@
+{
+  "note": "Pre-enhancement particle baselines, controls-guide candidate 2026-11-13; not visual acceptance",
+  "nebulaDensityFieldSha256": "795e4b517c97a6507d5cd5676c710adefb0f5fd05e8473535e0db6a3776fc779",
+  "rows": [
+    {
+      "id": "milky-way",
+      "form": "barred",
+      "hash": "496c90ec6c12bd3af7a82798fe124e6694d31d9bd22d71d36fa19773fd97a91c"
+    },
+    {
+      "id": "m31",
+      "form": "spiral",
+      "hash": "f2e50c961aaf8fab783194c63a222c579bcef49c2abeee3c1bd0612ae2601bb0"
+    },
+    {
+      "id": "m33",
+      "form": "spiral",
+      "hash": "3d16f437d47aaf513687efa2601a3d143b610ae392447a8a6dc4543026dbe1f4"
+    },
+    {
+      "id": "lmc",
+      "form": "irregular",
+      "hash": "4c38ad2fa08af3822714f601a37f9a4d90e1fc7f552232215ad40914318083b5"
+    },
+    {
+      "id": "m87",
+      "form": "elliptical",
+      "hash": "579591f5d6fcfbc91dc042e7f119e9964fb7ad1242941a5ef2b4de05e09ce1eb"
+    },
+    {
+      "id": "m104",
+      "form": "sombrero",
+      "hash": "2668a8a3df315f9486a4043a95647972d1710f41fb7a6b3ffff5bfc826653d19"
+    },
+    {
+      "id": "ngc-628",
+      "form": "spiral",
+      "hash": "618f1fc8a63264cb75116d7660d775c45a3aeb21c1d8df9d302c09f276bf4809"
+    },
+    {
+      "id": "ngc-1087",
+      "form": "barred",
+      "hash": "65464e6c5a6b919017b5add94f6ab1239d4aabd3d11d802cbdbf7face7cc4e70"
+    },
+    {
+      "id": "ngc-1300",
+      "form": "barred",
+      "hash": "c38124302b8a9d17c000883cfca9a3b3169e7599ebf2dd53041f5554a8072df9"
+    },
+    {
+      "id": "ngc-1365",
+      "form": "barred",
+      "hash": "b60f26724ada29ec7b1a2f7c5c7d996f0f292d7793ac92b18be3b553bd5692b6"
+    },
+    {
+      "id": "ngc-1385",
+      "form": "barred",
+      "hash": "24a29e9c1a83dc06bd02058009b249679b55540932374bc0b092dd0534dc5e08"
+    },
+    {
+      "id": "ngc-1433",
+      "form": "barred",
+      "hash": "e261d39046daf6dba22f8dfb5c33d17c92e1fb5b599198a92e0050f188758922"
+    },
+    {
+      "id": "ngc-1512",
+      "form": "barred",
+      "hash": "86d78282bbb4dcb105eece7260a52a09a79f13a742fe608951a36eb9a6a35b85"
+    },
+    {
+      "id": "ngc-1566",
+      "form": "barred",
+      "hash": "dd0e35b27c0faf7efa0205d0a0f7e82a582f4ca389e17cce261715bf018bb95a"
+    },
+    {
+      "id": "ngc-1672",
+      "form": "barred",
+      "hash": "edcea792f07891dbc9f7fd6964ca65fc94c652b7f68f90f6d23a063f343af227"
+    },
+    {
+      "id": "ngc-2835",
+      "form": "barred",
+      "hash": "d858da5ec60bc6f17f602685bc2bba8b5d0bbeb3baf5a6728bacce92dc1e0f3d"
+    },
+    {
+      "id": "ngc-3351",
+      "form": "barred",
+      "hash": "1e1ddd227153761a37ec92ec8ca7828fa3b4194a59b26b34ab10b37150dd86a5"
+    },
+    {
+      "id": "ngc-3627",
+      "form": "barred",
+      "hash": "5b37704707254e955e97fd6ea5d9f421c419275bcd9efd392bc473cc15287e69"
+    },
+    {
+      "id": "ngc-4254",
+      "form": "spiral",
+      "hash": "9c1e959f39039ac3bbf08807d36a1c6e4711a612a3e66832c5590947cceff628"
+    },
+    {
+      "id": "ngc-4303",
+      "form": "barred",
+      "hash": "e9bb8b51d5d2b2ce602d3032269f4e20a9866e327d2a0e0b35e0b91a6a17dc87"
+    },
+    {
+      "id": "ngc-4321",
+      "form": "barred",
+      "hash": "cf30c2cfc7d92bc120409aaa69c4b2388ff9534ec66bebfbb3eed183d35458ab"
+    },
+    {
+      "id": "ngc-4535",
+      "form": "barred",
+      "hash": "5361b4e6b1a9494f8afb317b7cb092beb0774a2d02f6369b9c66f98e65be84e4"
+    },
+    {
+      "id": "ngc-5068",
+      "form": "barred",
+      "hash": "524e3d1ed029e5dcb6b26317c3b8a3880bdb9cd68604aa71da8bd4d09ad1c615"
+    },
+    {
+      "id": "ngc-7496",
+      "form": "barred",
+      "hash": "29fe8d20a56e890f3b92107304f438855534b6add8af476af61cff685401c8bb"
+    },
+    {
+      "id": "ic-5332",
+      "form": "barred",
+      "hash": "f73e445cdc12881ac5322a68714cc23a78799258c204756eb8f2fa50cc86c6bb"
+    },
+    {
+      "id": "m51",
+      "form": "spiral",
+      "hash": "51bd9272634a8d0fa372f77fe3605c0366bfdaa7b63d72f0b04f3d43e6a557ec"
+    },
+    {
+      "id": "m81",
+      "form": "spiral",
+      "hash": "a3c71cea9a6272d475bf4cada8714896bfb89e34159744b7287ef920da754dbd"
+    },
+    {
+      "id": "ngc-6822",
+      "form": "irregular",
+      "hash": "22a9ac58fab42de15c92c6d9b4e114bb38d0211d0f3d1f7c0367ae44e9b5e6bc"
+    },
+    {
+      "id": "smc",
+      "form": "irregular",
+      "hash": "dd91f4f708229645de5eefcd788c9309b32feeb706914b9d4dbbc838f365c77f"
+    },
+    {
+      "id": "m101",
+      "form": "spiral",
+      "hash": "a4d2736489ec2250b8791f849ff3ffce39d95e63d7ca478670d7362abfe257d9"
+    },
+    {
+      "id": "m82",
+      "form": "starburst",
+      "hash": "00ed5bb12f19c86e7fb9e5bdd260f034c57ce6f37e23b8be4376142f37884256"
+    },
+    {
+      "id": "ngc-253",
+      "form": "starburst",
+      "hash": "4635ee12e6389eb54a62de9b84c1586c9146b3392af30831000c958ca4938dc5"
+    },
+    {
+      "id": "ngc-5128",
+      "form": "dust-elliptical",
+      "hash": "405316f83cc8fb3735fb99db1bc746078390d46fc408c52f8ea37cc6bcfe0d56"
+    },
+    {
+      "id": "cartwheel",
+      "form": "ring",
+      "hash": "23eb497349e105b5d6de81a0a80aef54f8c898bac52b0ad3da40b6efb69c4b7a"
+    },
+    {
+      "id": "antennae",
+      "form": "interacting",
+      "hash": "1f28d25998f80f1afb823d9fe7817262ad7ae10a90391ec0509252ddc50f1c3b"
+    },
+    {
+      "id": "m106",
+      "form": "barred",
+      "hash": "4a1755508f28b3319d171be99cd412ff59e0f5979e0ee11b051c7f91496cfb42"
+    },
+    {
+      "id": "circinus",
+      "form": "spiral",
+      "hash": "7615c648c9237e6582240179911137d983459b0a1e126b1503924ad10180d03a"
+    },
+    {
+      "id": "ngc-3115",
+      "form": "lenticular",
+      "hash": "3c7dd8f0be648e173760fc4380a1d4b5c0e40648a467c99be6f6ce6eb27a7f7c"
+    },
+    {
+      "id": "ngc-1600",
+      "form": "elliptical",
+      "hash": "297b6c93f91c540a607d0b086e9d674f6a1fc0ef098f6b3c7d489cbcba6925b4"
+    },
+    {
+      "id": "m77",
+      "form": "spiral",
+      "hash": "4ab3ae3122fdd2c23c7f4e074f7ee8a6f2ae6d1e26ecdf9df9a8445f8b15922a"
+    },
+    {
+      "id": "ngc-1277",
+      "form": "lenticular",
+      "hash": "11cc095a7a9fbfca7e0f8bf346e78acf2cdf3b1cb386fd6a3e70a5e55bd6951b"
+    },
+    {
+      "id": "ngc-4151",
+      "form": "barred",
+      "hash": "448c4569718ec25d9ab48f6e12ea3f28aac1f9bcb18bdfbe4288abacfa1db713"
+    }
+  ]
+}

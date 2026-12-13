@@ -1,0 +1,255 @@
+/* Helios reference interiors only. The shared modal shell owns width,
+ * backdrop, close/minimize controls, and focus/scroll containment. */
+:is(.universe-dialog, .science-modal) {
+  --ref-canvas: #0e1118;
+  --ref-panel: #171c25;
+  --ref-text: #e6edf7;
+  --ref-muted: #acb8c8;
+  --ref-line: #2a3340;
+  --ref-control-line: #617085;
+  --ref-active: #8dd9ff;
+  --ref-warm: #f0c895;
+}
+
+/* Observations: small index next to a clearly separate image/evidence well. */
+.universe-dialog .universe-intro {
+  color: var(--ref-muted);
+}
+.universe-dialog :is(.universe-destinations, .universe-content) {
+  min-width: 0;
+  align-self: start;
+  border: 1px solid var(--ref-line);
+  border-radius: 12px;
+  padding: clamp(14px, 2.2vw, 26px);
+  color: var(--ref-text);
+}
+.universe-dialog .universe-destinations {
+  background: var(--ref-panel);
+  gap: 10px;
+}
+.universe-dialog .universe-content {
+  background: var(--ref-canvas);
+}
+.universe-dialog .universe-destinations label {
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+}
+.universe-dialog .universe-destinations input {
+  background: var(--ref-canvas);
+  border-color: var(--ref-control-line);
+  color: var(--ref-text);
+}
+.universe-dialog .universe-destinations input::placeholder {
+  color: var(--ref-muted);
+  opacity: 1;
+}
+.universe-dialog .universe-layout button {
+  background: var(--ref-panel);
+  border-color: var(--ref-control-line);
+  color: var(--ref-text);
+}
+.universe-dialog .universe-destinations button:not([aria-current='location']) {
+  background: var(--ref-canvas);
+}
+.universe-dialog .universe-layout button:not(:disabled):hover {
+  border-color: var(--ref-active);
+}
+.universe-dialog .universe-layout button[aria-current='location'],
+.universe-dialog .universe-image-controls button[aria-pressed='true'] {
+  background: var(--ref-canvas);
+  border-color: var(--ref-active);
+  color: var(--ref-active);
+  font-weight: 650;
+}
+.universe-dialog .universe-layout button[aria-current='location'] {
+  box-shadow: inset 3px 0 0 var(--ref-active);
+}
+.universe-dialog .universe-image-controls button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--ref-active);
+}
+.universe-dialog .universe-destinations button span,
+.universe-dialog .universe-destinations p,
+.universe-dialog .universe-disclosure,
+.universe-dialog .universe-content h3 small,
+.universe-dialog .universe-ruler {
+  color: var(--ref-muted);
+}
+.universe-dialog .universe-content .universe-status {
+  color: var(--ref-active);
+  margin-block-start: 0;
+  font-weight: 650;
+}
+.universe-dialog :is(.universe-transit, .universe-welcome) {
+  margin-block-start: 16px;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--ref-line);
+  border-radius: 9px;
+  background: var(--ref-panel);
+}
+.universe-dialog .universe-welcome > span {
+  color: var(--ref-warm);
+}
+.universe-dialog .universe-image-viewport {
+  /* The media keeps true black margins, original pixels and native panning. */
+  border-color: var(--ref-line);
+  background: #050609;
+}
+.universe-dialog .universe-image-controls {
+  gap: 8px 12px;
+}
+.universe-dialog .universe-image-controls label {
+  color: var(--ref-muted);
+  flex-wrap: wrap;
+}
+.universe-dialog .universe-image-controls input,
+.universe-dialog .universe-transit progress {
+  accent-color: var(--ref-active);
+}
+.universe-dialog .universe-image-controls output {
+  min-width: 3ch;
+  color: var(--ref-active);
+  font-variant-numeric: tabular-nums;
+}
+.universe-dialog .universe-content figcaption {
+  padding: 10px 12px;
+  border-inline-start: 2px solid var(--ref-warm);
+  background: var(--ref-panel);
+  color: var(--ref-text);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.universe-dialog .universe-content details {
+  border-color: var(--ref-line);
+  background: var(--ref-panel);
+}
+.universe-dialog .universe-content summary {
+  color: var(--ref-text);
+  font-weight: 600;
+}
+
+/* Science: neutral reading surfaces, a clearly latched tool group, and visible
+ * but visually separate evidence/status/citation records. */
+.science-modal .science-lead {
+  color: var(--ref-muted);
+}
+.science-modal .science-tools {
+  background: var(--ref-canvas);
+  border-color: var(--ref-line);
+  color: var(--ref-text);
+  padding: clamp(16px, 2.4vw, 28px);
+}
+.science-modal .science-tools h2,
+.science-modal .science-tools h3,
+.science-modal .science-tools dt {
+  color: var(--ref-text);
+}
+.science-modal .science-tool-tabs {
+  padding: 8px;
+  border: 1px solid var(--ref-line);
+  border-radius: 10px;
+  background: var(--ref-panel);
+  gap: 7px;
+}
+.science-modal :is(.science-preview, .science-tools button) {
+  min-height: 44px;
+  border: 1px solid var(--ref-control-line);
+  border-radius: 7px;
+  color: var(--ref-text);
+  background: var(--ref-panel);
+}
+.science-modal .science-tool-tabs button {
+  background: var(--ref-canvas);
+}
+.science-modal .science-tools button[aria-pressed='true'] {
+  background: var(--ref-canvas);
+  color: var(--ref-active);
+  border-color: var(--ref-active);
+  box-shadow: inset 0 -2px 0 var(--ref-active);
+  font-weight: 650;
+}
+.science-modal .science-tools button:not(:disabled):hover,
+.science-modal .science-preview:not(:disabled):hover {
+  border-color: var(--ref-active);
+}
+.science-modal .science-tools :is(input, select, textarea) {
+  background: var(--ref-panel);
+  color: var(--ref-text);
+  border-color: var(--ref-control-line);
+}
+.science-modal .science-tools :is(details, th, td) {
+  border-color: var(--ref-line);
+}
+.science-modal .confidence-guide > div {
+  border: 1px solid var(--ref-line);
+  background: var(--ref-panel);
+}
+.science-modal .confidence-guide p,
+.science-modal .sources p {
+  color: var(--ref-muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.science-modal .source-inspector {
+  padding: 12px 16px;
+  border: 1px solid var(--ref-line);
+  border-radius: 10px;
+  background: var(--ref-panel);
+  color: var(--ref-text);
+}
+.science-modal .source-inspector-body {
+  border-color: var(--ref-line);
+  border-radius: 8px;
+  background: var(--ref-canvas);
+  color: var(--ref-text);
+}
+.science-modal .source-inspector :is(.scientific-claim + .scientific-claim, .claim-source-list, .claim-reference-items > li) {
+  border-color: var(--ref-line);
+}
+.science-modal .source-inspector :is(.source-inspector-summary, .claim-source-list > summary) {
+  color: var(--ref-text);
+}
+.science-modal .source-inspector-summary > span,
+.science-modal .source-inspector-intro {
+  color: var(--ref-muted);
+}
+.science-modal .sources {
+  margin-block-start: 24px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--ref-line);
+  border-radius: 10px;
+  background: var(--ref-panel);
+}
+.science-modal .sources h3 {
+  color: var(--ref-text);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.universe-dialog .universe-content a,
+.science-modal :is(.science-tools, .source-inspector, .science-lead, .sources) a {
+  color: var(--ref-active);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.075em;
+  overflow-wrap: anywhere;
+}
+.universe-dialog .universe-layout :focus-visible,
+.science-modal :is(.science-tools, .source-inspector, .science-lead, .sources) :focus-visible,
+.science-modal .science-preview:focus-visible {
+  outline: 2px solid var(--ref-active);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .universe-dialog .universe-layout { gap: 12px; }
+  .universe-dialog .universe-destinations { gap: 8px; }
+  .science-modal .science-tool-tabs button { flex: 1 1 130px; }
+  .science-modal .confidence-guide { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .universe-dialog .universe-layout button[aria-current='location'],
+  .universe-dialog .universe-image-controls button[aria-pressed='true'],
+  .science-modal .science-tools button[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+}

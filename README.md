@@ -2,31 +2,50 @@
 
 **Explore our home system. Learn how we know. Keep going.**
 
-HELIOS is an interactive 3D astronomy explorer by **10th-Dimension**. Travel from the Sun and eight planets to nearby stars and curated confirmed exoplanets, inspect Solar System interiors, and follow guided lessons—all within one continuous scene.
+HELIOS started as an interactive Solar System explorer: leave Home at the Sun, orbit the planets, open their interiors and continue into a catalog of nearby stars and confirmed exoplanets. The same scene now takes you out to a searchable **Universe atlas**, where you can fly between galaxies, visit black holes and compare modeled nebulae with telescope observations.
 
-**[Launch HELIOS](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/)** · [Run locally](#run-locally) · [Teacher guide](docs/education/TEACHER_GUIDE.md) · [Release notes](CHANGELOG.md)
+The Solar System, local catalog, science tools and four guided lessons are still part of that journey. The controls and scale change as you travel; you don't have to switch apps or start over.
 
-![The HELIOS Solar System overview, with the Sun, planetary orbits and selectable worlds in one continuous scene](docs/images/solar-system-overview.svg)
+**[Launch Helios](https://helios-solar-explorer.eager-ape-4538.chatgpt.site)** | [Run locally](#run-locally) · [Teacher guide](docs/education/TEACHER_GUIDE.md) · [Changelog](CHANGELOG.md) · **[MIT license](LICENSE)**
 
-*Actual application capture. Distances and body sizes are transformed for navigation; the Sun uses an illustrative false-color view.*
+![The Sombrero Galaxy in HELIOS, with a dark dust lane crossing its bright center](docs/images/helios-sombrero.webp)
+
+*The Sombrero Galaxy is a procedural reconstruction in HELIOS, not a telescope photograph. [Compare it with Webb’s view](https://science.nasa.gov/asset/webb/sombrero-galaxy-nircammiri/).*
+
+## From our Sun to the Universe atlas
+
+| Part of the journey | What carries forward | What the Atlas update adds |
+| --- | --- | --- |
+| Solar System | The Sun, eight planets, Earth comparisons and interactive interiors. | Earth, Sun and Solar System sit in the same travel controls as the galactic views, so you can come home from the Atlas. |
+| Nearby stars and exoplanets | 83 stellar/substellar records, including the Sun, represented by 65 local navigation anchors; 24 curated confirmed exoplanets across nine hosts. | The Local Neighborhood is the stepping stone to the Milky Way. The local catalog remains distinct from the Universe atlas. |
+| Distant objects | The original journey went as far as the nearby-star and exoplanet catalog. | Search **61 curated destinations**: 42 galaxy or galaxy-system entries, 13 black holes and six nebula regions. Fly between targets, follow the distance remaining on that leg, or return to the local view you left. |
+| Sources and learning | Four lessons let you test ideas against the scene, inspect evidence and use written alternatives. | Galaxy and nebula reference panels extend the same approach. The Pillars view lets you compare the simulation with a real Webb image and see what the model does not establish. |
 
 ## What you can do
 
 - **Explore our home system.** Orbit the Sun and all eight planets, read their stories, inspect their environments, and compare their properties with Earth.
 - **Look inside.** Select regions in interactive 3D cutaways and discover the evidence behind interior models.
-- **Keep going beyond the planets.** Navigate a neighborhood of cataloged stars and substellar objects, visit destination systems, and inspect 24 curated confirmed exoplanets across nine hosts.
 - **Learn in the same scene.** Four guided journeys connect exploration with explanations, questions and written alternatives. Pause and resume your lesson in the same browser.
 - **See how we know.** Inspect sources and distinguish measured properties, inferred models, uncertain claims, unknowns and illustrative visuals.
 - **Choose your view.** Adjust graphics quality, hide the HUD, inspect Earth's historical day/night imagery, or try an illustrative aurora preview.
 - **Use the Science workbench.** Change the catalog epoch, compare sourced moon records, inspect the fitted Sirius relative orbit, play archived SDO observations or record local resource samples.
 
-Information appears when you ask for it. You can explore freely, open a world's details, or follow a lesson without replacing the 3D scene.
+The original design rule still applies: **the universe is the interface**. Drag to orbit, approach a visible target, select a star by its persistent name or release into six-axis drift without replacing the canvas. Open information when you need it.
+
+Look for NASA's historical day, cloud and night-light Earth imagery, the procedural aurora and polar-night preview, Saturn's and Uranus's rings, and the Sun's labeled false-color plasma view. These are sourced or illustrative visualizations, not live views. Interior callouts connect the selected region to its explanation; bodies don't just open a separate fact sheet.
+
+| Solar System | Local Neighborhood and control hub |
+| --- | --- |
+| ![Planet names and orbit paths around the Sun in the Solar System overview](docs/images/helios-solar-system.webp) | ![Cataloged nearby stars beneath travel, graphics and Orbit / Free Roam controls](docs/images/helios-neighborhood-controls.webp) |
+
+*Actual application captures. Distances and body sizes are transformed for navigation; the Sun uses an illustrative false-color view.*
 
 ## Try this first
 
-1. Launch HELIOS and open **WORLDS**.
-2. Choose **Earth**, then **INTERIOR**. Select a layer to inspect its explanation and scientific evidence.
+1. Open **Earth** from the scale controls. **WORLDS** is an alternate route where available.
+2. Choose **INTERIOR**. Select a layer to inspect its explanation and scientific evidence.
 3. Open **EDUCATION** for a guided journey, or **CATALOG** to find a nearby star or included exoplanet.
+4. Choose **Universe → Destinations**, search for **M104**, and orbit Sombrero. Try **Andromeda** next, or choose **Sun** to head home.
 
 The 3D scene needs a modern WebGL-capable browser. Desktop offers the most room for the scene and information panels. On phones, graphics start on **AUTO**, which selects a lower tier for narrow viewports. Written lesson alternatives also support learning without using the canvas.
 
@@ -41,39 +60,68 @@ If 3D initialization fails, **WORLDS** still opens world information, **CATALOG*
 | Inside the Planets | Rocky and giant-planet interiors, indirect evidence and comparisons with Earth |
 | Beyond Our Solar System | Nearby stars, light-years, exoplanet detection and the limits of what we know |
 
-Together, the journeys contain **21 stages and 16 knowledge checks**. Every stage has a written alternative and source disclosures. Answers include feedback and optional retries; completion records participation separately from accuracy.
+The four journeys have **21 stages and 16 knowledge checks**: nine stages in Our Solar System and four in each of the other lessons. Each lesson has four questions. Stages include evidence disclosures and a written alternative to the scene interaction.
 
-Progress stays in local browser storage. No student account is required, and lesson progress is not sent to a server. Clearing browser storage removes it; a shared browser retains the previous learner's progress until it is reset.
+Use **View scene / Read lesson** to switch between the object and its explanation, or resize the reader beside the live scene on desktop. On smaller screens, the reader folds away when you travel to a target. **Retry question** resets the current answer; **Retake lesson questions** clears a lesson's answers without erasing the targets you already explored. Completion records participation separately from the number correct. **Teacher tools & retries** can start fresh for the next learner on a shared browser.
 
-[Student quick start](docs/education/STUDENT_GUIDE.md) · [Teacher guide and answer key](docs/education/TEACHER_GUIDE.md) · [Feature guide](docs/education/FEATURE_GUIDE.md) · [Printable learning sheet](docs/education/learning-sheet.html)
+Progress stays in local browser storage. There are no student accounts or server-side grades; clearing site storage removes progress. The science registry maps **514 claims to 133 sources**. That is coverage, not a claim that every entry was independently verified.
 
-| Inspect interiors | Learn in the same scene |
-| --- | --- |
-| ![Earth's selectable interior layers and their explanation beside the 3D cutaway](docs/images/earth-interior.svg) | ![The Solar System beside a guided lesson in the HELIOS Education workspace](docs/images/education-workspace.jpg) |
+[Student quick start](docs/education/STUDENT_GUIDE.md) · [Teacher guide and answer key](docs/education/TEACHER_GUIDE.md) · [Feature guide](docs/education/FEATURE_GUIDE.md) · [Printable learning sheet (HTML)](docs/education/learning-sheet.html)
 
-*Actual application captures. Interior boundaries are simplified teaching models; the learning workspace shares the exploration scene.*
+On GitHub, choose **Download raw file**, then open the HTML in your browser to print. In a local clone, open the same file directly.
+
+![The four guided journeys in the HELIOS Education lesson library](docs/images/helios-education.webp)
+
+*Actual application capture. Interior boundaries are simplified teaching models; the learning workspace shares the exploration scene.* The lesson map lets you see where you are, minimize the reader to explore and return to the active lesson.
+
+| Earth interior | Sun interior |
+| :---: | :---: |
+| ![Earth cutaway in HELIOS, with the mantle and cores visible](docs/images/earth-interior-capture.webp) | ![Sun interior in HELIOS, with its core and energy-transport regions visible](docs/images/sun-interior-capture.webp) |
+
+[See Earth’s interior inspector](docs/images/earth-interior.svg) · [See a lesson in progress](docs/images/education-workspace.jpg) · [See the original Solar System overview](docs/images/solar-system-overview.svg)
 
 ## Run locally
 
-Use **Node.js 24** and npm. The declared minimum is Node.js **22.13.0**; the verification workflow also checks that minimum.
+**You need:** Git, **Node.js 24** (recommended; **22.13.0** is the minimum), npm, and a modern WebGL-capable browser. The whole application runs locally. You do not need an API key, account, database, environment file, or a copy of the author's hosting setup. First install needs internet access; builds can also fetch Google Fonts. Astronomical records and Earth textures are bundled.
 
 ```bash
+node --version
+npm --version
 git clone https://github.com/10th-Dimension/helios-solar-explorer.git
 cd helios-solar-explorer
-npm ci
-npm run dev
+npm ci --strict-peer-deps
+npm run dev -- --host 127.0.0.1
 ```
 
-Open the address printed by the server, normally `http://localhost:3000`. **No API key, account, database or `.env` file is required.** The complete application runs independently of the author's hosting setup.
+Open the **local URL printed by the terminal**. Keep that terminal running while you use the app. Press **Ctrl+C** there to stop it. The explicit host keeps the dev server accessible only from this machine. Do not open the source files directly as HTML.
 
-Installation requires internet access, and the font pipeline may contact Google Fonts. Astronomical records and Earth textures are bundled locally; external source links open their providers.
+### First-run check
 
-For a local production preview, keep development dependencies installed: they include Vinext, which runs the build and server commands.
+1. Wait for the **Home [Our Sun]** scene to draw, then drag to orbit. If the home information is folded, open **Show info & controls**.
+2. Open **WORLDS → Earth**, then **INTERIOR**. You should see the cutaway and a panel with selectable layers. Choose **Mantle** and confirm its label and explanation update.
+3. Return **Home**, then open **EDUCATION**. The library should show four journeys. If 3D is unavailable, use the written route rather than treating it as a successful 3D check.
+
+### Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `node` or `npm` is not found, or npm reports an unsupported engine | Install a supported Node version, open a fresh terminal, and rerun the version commands above. If Windows PowerShell blocks `npm.ps1`, use `npm.cmd` or Command Prompt; no system policy change is required. |
+| Dependency install fails | Start in the repository folder with the checked-in lockfile and a supported Node version. Check the registry connection and read the first npm error. Do not use `--force` or `--legacy-peer-deps` to hide a dependency mismatch. |
+| The URL does not open, or the port is in use | Check that the server is still running and open the URL it printed. To pick another development port, stop it and run `npm run dev -- --host 127.0.0.1 --port 5174` (or choose another free port). |
+| Blank 3D view, lost WebGL context, or slow motion | Reload once; try a current browser with graphics acceleration enabled, and use **BALANCED** quality if the scene loads but is slow. **WORLDS**, **CATALOG**, and written lesson alternatives remain available without 3D. |
+| Controls are hidden or keys do nothing | Restore the HUD with **M**, or use its on-screen restore control. On narrow screens open **Travel** for scale controls. Click back into the scene after using a form field before trying movement keys. |
+| A lesson does not resume | Reopen the same browser profile and origin, including the same port. Progress is stored there, not in an account, and clearing site data removes it. |
+
+### Production preview and contributor checks
+
+The production preview is an alternative to the development server, not a second required step. Keep development dependencies installed because they contain Vinext. Stop the dev server first.
 
 ```bash
 npm run build
 npm start -- --hostname 127.0.0.1
 ```
+
+For source contributions, run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run audit:public` from the repository folder. The test suites cover data and interaction contracts; they are not a substitute for exercising the UI in a browser. The public-file check covers tracked files and is not proof that a checkout contains no secrets.
 
 [Development and verification commands](docs/DEVELOPMENT.md) · [Browser tests](docs/BROWSER_TESTING.md) · [Hosting guidance](docs/education/DEPLOYMENT.md)
 
@@ -91,15 +139,21 @@ npm start -- --hostname 127.0.0.1
 | Pause animated activity | PAUSE MOTION; the system reduced-motion preference is also honored |
 | Back out | **Escape** |
 
+The control hub groups **Earth**, **Sun**, **Solar System**, **Local Neighborhood**, **Milky Way** and **Universe**. On narrower layouts, open **Travel** for those scale buttons. Choose **Orbit** to circle a focus or **Free Roam** to turn in place and drift. `Q` moves down and `E` moves up. The **Quality** and **Hide HUD** options are in the same bar.
+
 Controls depend on the current object and view. After using a form control, click the scene before using movement keys. [The student guide](docs/education/STUDENT_GUIDE.md) explains lesson controls and alternatives.
 
 ## The science behind the view
 
 HELIOS combines preserved astronomical records with models designed for navigation and learning. Sources, confidence and verification status are shown separately: a citation does not make every property independently verified.
 
-The included snapshot contains **83 stellar/substellar records** and **24 exoplanets**, giving **107 catalog entries**. The eight Solar System planets are explored separately. Multiple records can share a navigation anchor, and some destinations are stellar reference frames rather than detailed planetary systems. These are the project's curated snapshot counts, not a complete or live census.
+The **107 local catalog entries** are 83 stellar or substellar records plus 24 curated exoplanets across nine hosts. The 83 records map to 65 selectable local anchors; the eight Solar System planets are separate. The local data also defines 64 external destination records, including nine planetary systems, one binary layout, 16 other multiple-system layouts and 38 single-object reference frames. Those records are not the 61 entries in the Universe atlas. All counts describe this curated snapshot, not a current census.
+
+The stellar source positions use **ICRS J2000.0**. The catalog uses linear motion for its epoch view, and missing motion stays unknown rather than being treated as measured zero. Confirmed planets are distinguished from candidates; inferred radii and different mass estimates aren't treated as direct observations.
 
 Body sizes, spacing, travel times, cutaway boundaries and rendered appearances include illustrative transforms. Planetary phases are not current ephemerides. Historical Earth imagery, procedural auroras and accelerated solar activity are not live feeds. Confirmation of an exoplanet does not imply a photograph of its surface or knowledge of its atmosphere or habitability.
+
+For supported flights, **Model light-years remaining** shows the remaining distance for the current leg. It is not the destination’s catalog distance from Earth. Compare an inferred volume with a real observation in the [Webb Pillars of Creation reference](docs/PILLARS.md); the telescope image does not establish a modeled depth or hidden surfaces.
 
 [Science and data](docs/SCIENCE.md) explains the snapshots, coordinate model and source providers. [The scientific audit](docs/SCIENCE_AUDIT.md) identifies reviewed concepts and unresolved legacy values. [Third-party notices](THIRD_PARTY_NOTICES.md) cover imagery, data, fonts and upstream libraries.
 
@@ -107,7 +161,11 @@ Body sizes, spacing, travel times, cutaway boundaries and rendered appearances i
 
 HELIOS is educational software. Interiors are simplified, some multiple-star layouts are schematic, and lighting is approximate. The scene preloads resources; large bundles, dense labels and higher graphics tiers can affect slower devices. Keyboard and accessibility coverage still has gaps; written alternatives are available for the guided lessons.
 
-Next work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
+**My next priority is Education.** I plan to expand the four current guided journeys into a broader learning experience across Helios, from planets and stars to galaxies and nebulae. That means more lessons, interactive activities, and questions that connect what you see in the scene to the evidence behind it.
+
+**After Education, I plan to expand Universe.** As I continue to maintain Helios, I'll add more known galaxies, stars, and other objects in the observable universe, with sources and a clear distinction between observations and models.
+
+Other planned engineering work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
 
 ## Sourced exploration update
 
@@ -125,11 +183,18 @@ Open **SCIENCE** to use the seven-tab workbench:
 
 Planet illumination follows its host; Saturn's displayed ring geometry casts calculated shadows onto its globe. Albedo, ring opacity and display scale remain illustrative.
 
-This update also repairs Catalog scrolling and host-spectrum filtering, hidden-control keyboard focus, and information dismissal after approach. **Close ×** hides destination information while retaining the approached object; **Info** reopens it. **Back to System** and **Home** remain separate. See [the changelog](CHANGELOG.md) for fixes and [the implementation record](docs/ROADMAP_IMPLEMENTATION.md) for scientific sources and test limits.
+Catalog scrolling and host-spectrum filters now work in the expanded interface. **Close x** dismisses destination information without moving away from the object; **Info** reopens it. **Back to System** restores the parent view, while **Home** returns to the Sun. The [changelog](CHANGELOG.md) tracks those fixes separately from the Atlas additions.
 
 ## Build with us
 
-Built with **React, TypeScript, Three.js, Vinext/Vite and Tailwind CSS**. [Architecture](docs/ARCHITECTURE.md) explains scene ownership, scientific/render coordinate separation and the education system; exact dependency versions are in [package.json](package.json).
+Built with **React, TypeScript, Three.js, Vinext/Vite and Tailwind CSS**. The scene uses one renderer as you switch scales. The underlying astronomical values stay separate from the coordinates and scales used for display.
+
+| What you want to understand | Where to look |
+| --- | --- |
+| How the app draws and moves | `app/SolarSystemScene.tsx` owns the shared scene. `app/page.tsx` ties together controls, selection and panels. `app/GalaxyDomain.ts` and `app/GalaxyNavigator.tsx` handle the galactic domain and navigation. Start with [Architecture](docs/ARCHITECTURE.md). |
+| What is measured, modeled, or illustrative | `app/worlds.ts` describes Solar System objects and interiors; `app/spatial.ts` and `app/cosmicCoordinates.ts` separate astronomical values from render space. `data/` holds the preserved catalog and observation snapshots. Start with [The science behind the view](#the-science-behind-the-view). |
+| How lessons and progress work | `app/education.ts` defines the journeys; `app/EducationPanel.tsx` connects reading, scene tasks and questions. Start with [Guided learning](#guided-learning). |
+| How the project is built and tested | `scripts/` contains verification suites, `tests/browser/` contains UI tests, and `.github/workflows/verify.yml` describes CI. [package.json](package.json) defines scripts and dependency ranges; [package-lock.json](package-lock.json) pins resolved versions. Start with [Run locally](#run-locally). |
 
 Bug reports, primary-source corrections, performance measurements and focused pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), [lesson contributions](docs/education/CONTRIBUTING_LESSONS.md), or [the issue tracker](https://github.com/10th-Dimension/helios-solar-explorer/issues). Report security problems privately using [SECURITY.md](SECURITY.md).
 

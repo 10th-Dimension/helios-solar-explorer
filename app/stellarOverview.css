@@ -1,0 +1,34 @@
+/* Colored catalog radiance is a display aid, not stellar angular size/photometry.
+   Leader endpoints track the rendered anchor each frame; no extra white dots. */
+.stellar-label-layer.stellar-overview-labels > button {
+  left: 0;
+  top: 0;
+  padding: 2px 4px;
+  border-radius: 3px;
+  color: color-mix(in srgb, var(--marker-tint) 24%, #edf3f8);
+  background: #03070db8;
+  font-size: 9px;
+  line-height: 12px;
+  text-shadow: 0 1px 4px #010307;
+  transition: none;
+}
+.stellar-label-layer.stellar-overview-labels line {
+  stroke-opacity: 0.53;
+  stroke-width: 0.8;
+}
+.stellar-label-layer.stellar-overview-labels line.priority {
+  stroke-opacity: 0.9;
+  stroke-width: 1.1;
+}
+.stellar-label-layer.stellar-overview-labels > button.priority {
+  color: #f2f8ff;
+  box-shadow: inset 2px 0 var(--marker-tint);
+}
+.stellar-label-layer.stellar-overview-labels[hidden] {
+  display: none;
+}
+/* Hide HUD removes label names/leaders from hit testing and keyboard navigation,
+   while the WebGL glow markers and ordinary scene picking remain available. */
+.minimal-ui .stellar-label-layer.stellar-overview-labels {
+  visibility: hidden;
+}
