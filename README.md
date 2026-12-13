@@ -161,9 +161,11 @@ For supported flights, **Model light-years remaining** shows the remaining dista
 
 HELIOS is educational software. Interiors are simplified, some multiple-star layouts are schematic, and lighting is approximate. The scene preloads resources; large bundles, dense labels and higher graphics tiers can affect slower devices. Keyboard and accessibility coverage still has gaps; written alternatives are available for the guided lessons.
 
-As I continue to maintain Helios, future releases will add more known galaxies, stars, and other objects in the observable universe. The atlas will keep growing, with sources and clear distinctions between observations and models for new destinations.
+**My next priority is Education.** I plan to expand the four current guided journeys into a broader learning experience across Helios, from planets and stars to galaxies and nebulae. That means more lessons, interactive activities, and questions that connect what you see in the scene to the evidence behind it.
 
-Next work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
+**After Education, I plan to expand Universe.** As I continue to maintain Helios, I'll add more known galaxies, stars, and other objects in the observable universe, with sources and a clear distinction between observations and models.
+
+Other planned engineering work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
 
 ## Sourced exploration update
 
