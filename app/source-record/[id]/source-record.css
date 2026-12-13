@@ -1,0 +1,19 @@
+.helios-source-record {
+  margin: 0 auto;
+  min-height: 100dvh;
+  width: min(100%, 52rem);
+  padding: clamp(1.25rem, 5vw, 3.5rem);
+  color: #ebf6ff;
+  line-height: 1.6;
+}
+.helios-source-record a { color: #a8dfff; text-decoration: underline; }
+.helios-source-record h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.2; }
+.helios-source-record p { margin-block: .75rem; }
+.helios-source-record dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: .6rem 1.15rem; margin-top: 1.25rem; }
+.helios-source-record dt { color: #a8bfd8; }
+.helios-source-record dd { margin: 0; overflow-wrap: anywhere; }
+.helios-source-record-kicker { margin-top: 2rem !important; color: #a8efd9; }
+@media (max-width: 31rem) {
+  .helios-source-record dl { display: block; }
+  .helios-source-record dd { margin: 0 0 .8rem; }
+}

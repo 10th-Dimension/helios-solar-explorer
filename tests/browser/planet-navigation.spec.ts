@@ -114,7 +114,7 @@ async function depart(page: Page, id: string) {
   const before = await pose(page);
   const entity = solarSystem.entities.find((item) => item.id === id)!;
   const exit = solarInspectionNavigation(entity.renderRadius, 0).exitDistance;
-  // Accommodate Aurora's deliberate off-centre surface target. Centered wheel
+  // Allow an off-center target before using centered wheel motion.
   // input also avoids testing free cursor anchoring after the release boundary.
   const offset = Number(
     await scene(page).getAttribute('data-solar-focus-offset'),
@@ -223,20 +223,8 @@ for (const mode of ['aurora', 'interior'] as const) {
     async ({ page }) => {
       const errors = await ready(page, true);
       const original = await approach(page, 'earth');
-      if (mode === 'aurora') {
-        await page
-          .getByRole('button', { name: 'Strong aurora preview', exact: true })
-          .click();
-        await expect(scene(page)).toHaveAttribute(
-          'data-aurora-mode',
-          'STRONG_PREVIEW',
-        );
-        await expect
-          .poll(async () =>
-            Number(await scene(page).getAttribute('data-solar-focus-offset')),
-          )
-          .toBeGreaterThan(1);
-      } else {
+      await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
+      if (mode === 'interior') {
         await page.getByRole('button', { name: /^INTERIOR/ }).click();
         await expect(
           page.getByRole('complementary', { name: 'Earth 3D interior layers' }),
@@ -247,15 +235,9 @@ for (const mode of ['aurora', 'interior'] as const) {
       expect(separation(after.camera, original.camera)).toBeGreaterThan(20);
       await expect(page.locator('.interior-inspector')).toHaveCount(0);
       await expect(page.locator('main')).not.toHaveClass(/interior-active/);
-      await expect(scene(page)).toHaveAttribute(
-        'data-aurora-mode',
-        'PROCEDURAL_CYCLE',
-      );
+      await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
       await approach(page, 'earth');
-      await expect(scene(page)).toHaveAttribute(
-        'data-aurora-mode',
-        'PROCEDURAL_CYCLE',
-      );
+      await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
       await expect(
         page.getByRole('button', { name: /^INTERIOR/ }),
       ).toHaveAttribute('aria-pressed', 'false');

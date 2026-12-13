@@ -11,7 +11,6 @@ export type OverviewResizeState = {
   arrived: boolean;
   released: boolean;
   interiorVisible: boolean;
-  auroraPreview: boolean;
   originOffset: Point;
 };
 const near = (a: Point, b: Point, tolerance: number) =>
@@ -30,7 +29,7 @@ export function canResizeCanonicalOverview(
   const zero = { x: 0, y: 0, z: 0 };
   return state.eligible && state.localSystem && state.enabled && state.following &&
     !state.freeLook && !state.galaxyOwned && !state.traveling && !state.focused &&
-    !state.arrived && !state.released && !state.interiorVisible && !state.auroraPreview &&
+    !state.arrived && !state.released && !state.interiorVisible &&
     near(state.originOffset, zero, 1e-10) && near(target, zero, 1e-10) &&
     near(up, { x: 0, y: 1, z: 0 }, 1e-10) &&
     near(position, expectedPosition, 1e-7) && Math.abs(fov - expectedFov) <= 1e-9;

@@ -113,7 +113,6 @@ function controller(unavailable = false, educationOwner = null) {
     travelTo: { id: 'earth' },
     focusedId: 'earth',
     interiorMode: true,
-    auroraPreview: true,
     detailOpen: true,
     compareOpen: true,
     following: false,
@@ -142,7 +141,6 @@ function controller(unavailable = false, educationOwner = null) {
   assert.equal(state.focusedId, null);
   for (const key of [
     'interiorMode',
-    'auroraPreview',
     'detailOpen',
     'compareOpen',
   ])

@@ -1,5 +1,5 @@
 import { openUniverseTravel } from './universe-science';
-import { localStellarObjects, stellarObjects } from '../../app/stellar';
+import { getStellarObject, localStellarObjects, stellarObjects } from '../../app/stellar';
 import { majorMoons } from '../../app/majorMoons';
 import { worlds } from '../../app/worlds';
 import { test, expect, type Page } from '@playwright/test';
@@ -70,7 +70,9 @@ for (let batch = 0; batch < 3; batch++)
         await expect(detail).toBeVisible();
         await expect(detail.locator('a.catalog-source')).toHaveAttribute(
           'href',
-          /^https:\/\//,
+          getStellarObject(object.id)?.astrometry
+            ? '/source-record/' + encodeURIComponent(object.id)
+            : /^https:\/\//,
         );
         const evidence = detail.locator('details').first();
         await evidence.locator(':scope > summary').click();

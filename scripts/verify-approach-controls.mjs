@@ -697,7 +697,6 @@ for (const world of worlds) {
     interiorMode: false,
     detailOpen: false,
     dataOpen: false,
-    auroraPreview: false,
     canReadWorld: true,
   });
   let t = expression(worldSection);
@@ -749,23 +748,13 @@ for (const world of worlds) {
     if (priorGalaxy === undefined) delete context.galaxyState;
     else context.galaxyState = priorGalaxy;
   }
-  const aurora = nodes(
-    t,
-    (n) =>
-      n.type === 'button' && n.props['aria-label'] === 'Strong aurora preview',
-  )[0];
-  assert.equal(Boolean(aurora), world.id === 'earth');
-  if (aurora) {
-    aurora.props.onClick();
-    assert.equal(context.auroraPreview, true);
-    assert.equal(context.interiorMode, false);
-    aurora.props.onClick();
-    assert.equal(context.auroraPreview, false);
-  }
+  assert.equal(nodes(t, (n) =>
+    n.type === 'button' && n.props['aria-label'] === 'Strong aurora preview',
+  ).length, 0, 'Illustrative aurora needs no camera-changing toggle');
   button(t, 'SYSTEM').props.onClick();
   assert.equal(context.focusedId, null);
   assert.equal(context.focusRequest.targetId, null);
 }
 console.log(
-  'Production label select/travel/leave/home contracts pass for all64 distant anchors; all9 world INFO/interior/release/refocus/science/system controls and Earth-only aurora toggle preserve intended state. Rendered coverage remains separately recorded.',
+  'Production label select/travel/leave/home contracts pass for all64 distant anchors; all9 world INFO/interior/release/refocus/science/system controls preserve intended state without an aurora camera toggle. Rendered coverage remains separately recorded.',
 );

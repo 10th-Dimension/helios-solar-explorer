@@ -60,7 +60,7 @@ export type GalaxyRecord = {
 export const KPC_TO_LY = 3261.563777;
 const nasa =
   'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/';
-const gravity = 'https://doi.org/10.1051/0004-6361/202040208';
+const gravity = 'https://arxiv.org/abs/2101.12098';
 const eht = 'https://arxiv.org/abs/1906.11243';
 const existingGalaxyCatalog: readonly GalaxyRecord[] = [
   {
@@ -101,7 +101,7 @@ const existingGalaxyCatalog: readonly GalaxyRecord[] = [
     orientation: {
       inclination: 77.7,
       pa: 38,
-      source: 'https://doi.org/10.1051/0004-6361/200913297',
+      source: 'https://arxiv.org/abs/0912.4133',
     },
     model: { form: 'spiral', radius: 30, seed: 31, arms: 2, bulge: 0.3 },
   },
@@ -124,7 +124,7 @@ const existingGalaxyCatalog: readonly GalaxyRecord[] = [
     orientation: {
       inclination: 56,
       pa: 23,
-      source: 'https://www.aanda.org/articles/aa/pdf/2014/01/aa21441-13.pdf',
+      source: 'https://arxiv.org/pdf/1310.4155',
     },
     model: { form: 'spiral', radius: 9, seed: 33, arms: 3, bulge: 0.09 },
   },

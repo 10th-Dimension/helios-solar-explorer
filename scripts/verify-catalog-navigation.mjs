@@ -1,3 +1,4 @@
+import { stellarSourceRecordHref } from '../app/stellar.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -19,7 +20,7 @@ const state = []; let hook = 0, selectedId = 'proxima-centauri', traveled, close
 const context = vm.createContext({
   exports: {}, require: name => { assert.equal(name, 'react/jsx-runtime'); return jsx; },
   useState(initial) { const i = hook++; if (!(i in state)) state[i] = initial; return [state[i], value => { state[i] = typeof value === 'function' ? value(state[i]) : value; }]; },
-  useMemo: fn => fn(), catalogObjects, catalogPage,
+  useMemo: fn => fn(), catalogObjects, catalogPage, stellarSourceRecordHref,
   useRef: () => ({current:null}), useEffect() {},
   getStellarObject: () => null, getExoplanet: () => null, SourceInspector: () => null,
 });
@@ -49,6 +50,7 @@ const actionFor = (tree, object) => {
   return action;
 };
 let tree = render();
+assert.equal(byClass(tree, 'catalog-source').props.href, '/source-record/proxima-centauri');
 assert.equal(tree.props.tabIndex, 0, 'Open catalog is keyboard-scroll focusable');
 assert.equal(render(false).props.tabIndex, -1);
 for (const key of ['Escape','ArrowLeft','ArrowRight','ArrowDown','PageDown','Tab','w']) {

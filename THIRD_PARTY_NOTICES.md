@@ -18,7 +18,7 @@ Four cached false-color AIA 304 Å frames credit **NASA/SDO and the AIA science 
 
 This project uses the SIMBAD astronomical database, operated at CDS, Strasbourg, France. Credit **CDS/SIMBAD** when reusing catalog-derived records. Source identifiers, astrometry, bibliography, query metadata and the response snapshot are retained in `app/stellar.ts`, `app/nearbyCatalog.ts` and `data/simbad-snapshot.json`.
 
-SIMBAD is described by Wenger et al. (2000), [The SIMBAD astronomical database](https://doi.org/10.1051/aas:2000332). See [CDS terms](https://cds.unistra.fr/legals/) and [SIMBAD documentation](https://simbad.cds.unistra.fr/guide/). CDS requires citation and compliance with applicable dataset licenses; its general terms list open licenses including Open Licence, ODbL and CC-BY, rather than one universal MIT grant. This repository does not assert a more specific license than the source establishes or relicense CDS database rights. Preserve these credits and the linked underlying literature when redistributing or refreshing data.
+SIMBAD is described by Wenger et al. (2000), [The SIMBAD astronomical database](https://doi.org/10.1051/aas:2000332). See [CDS terms](https://cds.unistra.fr/legals/) and [SIMBAD database and documentation index (Harvard mirror)](https://simbad.cfa.harvard.edu/simbad/). CDS requires citation and compliance with applicable dataset licenses; its general terms list open licenses including Open Licence, ODbL and CC-BY, rather than one universal MIT grant. This repository does not assert a more specific license than the source establishes or relicense CDS database rights. Preserve these credits and the linked underlying literature when redistributing or refreshing data.
 
 ## NASA Exoplanet Archive
 
@@ -30,7 +30,7 @@ Credit the archive and the individual literature sources retained in `app/exopla
 
 - NASA/JPL NAIF [`pck00011.tpc`](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc): source for derived J2000 body-pole and signed spin constants; full kernel is not bundled.
 - [NASA Solar System Exploration](https://science.nasa.gov/solar-system/), [Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) and [Sun Science](https://science.nasa.gov/sun/): Solar System reference material.
-- [NASA Hubble Sirius A/B](https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/) and [USNO visual-binary orbit catalog](https://crf.usno.navy.mil/data_products/WDS/orb6/orb6.html): Sirius architecture references.
+- [NASA Hubble Sirius A/B](https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/) and [USNO visual-binary orbit catalog](https://www.astro.gsu.edu/wds/orb6.html): Sirius architecture references.
 
 ## Software and fonts
 

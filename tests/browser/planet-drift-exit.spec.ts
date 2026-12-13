@@ -90,7 +90,7 @@ async function driftAcrossRelease(page: Page, center: Vector) {
       0.02,
     );
     // Camera and pivot translate together; no min-distance clamp, Home flight,
-    // or stale Aurora return pose may change their relative offset.
+    // or stale inspection pose may change their relative offset.
     expect(
       separation(
         subtract(continued.camera, initial.camera),
@@ -119,27 +119,16 @@ test('@webgl RELEASE sprint drift continues beyond inspection without changing i
   expect(errors).toEqual([]);
 });
 
-test('@webgl close Aurora RELEASE drift exits without a five-unit clamp or saved-camera snap', async ({
+test('@webgl close Earth RELEASE drift exits without a five-unit clamp or saved-camera snap', async ({
   page,
 }) => {
   const { errors, center } = await approachEarth(page);
-  await page
-    .getByRole('button', { name: 'Strong aurora preview', exact: true })
-    .click();
-  await expect(scene(page)).toHaveAttribute(
-    'data-aurora-mode',
-    'STRONG_PREVIEW',
-  );
-  await expect
-    .poll(async () =>
-      Number(await scene(page).getAttribute('data-solar-focus-offset')),
-    )
-    .toBeGreaterThan(1);
+  await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
   await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
 
   const initial = await pose(page);
   const initialDistance = Math.hypot(...orbitOffset(initial));
-  // Still a close Aurora inspection, but a 3.8-unit orbit keeps this real-key
+  // A close 3.8-unit orbit keeps this real-key
   // regression test short. The former minDistance=5 handoff would visibly snap.
   const desiredDistance = 3.8;
   const delta =
@@ -155,16 +144,10 @@ test('@webgl close Aurora RELEASE drift exits without a five-unit clamp or saved
     .toBeLessThan(0.03);
   expect(Math.hypot(...orbitOffset(await pose(page)))).toBeLessThan(5);
   await expect(scene(page)).toHaveAttribute('data-solar-focus', 'earth');
-  await expect(scene(page)).toHaveAttribute(
-    'data-aurora-mode',
-    'STRONG_PREVIEW',
-  );
+  await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
 
   await driftAcrossRelease(page, center);
-  await expect(scene(page)).toHaveAttribute(
-    'data-aurora-mode',
-    'PROCEDURAL_CYCLE',
-  );
+  await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
   await expect(page.locator('main')).not.toHaveClass(/interior-active/);
   expect(errors).toEqual([]);
 });

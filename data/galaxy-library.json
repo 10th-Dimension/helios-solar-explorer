@@ -2342,7 +2342,7 @@
         "unit": "million light-years",
         "range": null,
         "sources": [
-          "https://academic.oup.com/mnras/article/394/2/660/1069356",
+          "https://arxiv.org/abs/0812.1000",
           "https://www.eso.org/public/images/eso1221a/"
         ]
       },
@@ -2353,11 +2353,11 @@
         "method": "Stellar-orbit models consistent with molecular-gas dynamics",
         "publicationYear": null,
         "sources": [
-          "https://academic.oup.com/mnras/article/394/2/660/1069356"
+          "https://arxiv.org/abs/0812.1000"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Stellar-orbit models consistent with molecular-gas dynamics. [Research](https://academic.oup.com/mnras/article/394/2/660/1069356)",
+      "evidence": "Stellar-orbit models consistent with molecular-gas dynamics. [Research](https://arxiv.org/abs/0812.1000)",
       "references": [
         {
           "url": "https://www.eso.org/public/images/eso1221a/",
@@ -2373,7 +2373,7 @@
           "value": 2.2,
           "unit": "AU",
           "source_urls": [
-            "https://academic.oup.com/mnras/article/394/2/660/1069356",
+            "https://arxiv.org/abs/0812.1000",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
             "https://doi.org/10.3847/2041-8213/ab1141"
           ],
@@ -2386,7 +2386,7 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://academic.oup.com/mnras/article/394/2/660/1069356",
+              "https://arxiv.org/abs/0812.1000",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
               "https://doi.org/10.3847/2041-8213/ab1141"
             ]
@@ -2396,7 +2396,7 @@
           "value": 14,
           "unit": "dimensionless",
           "source_urls": [
-            "https://academic.oup.com/mnras/article/394/2/660/1069356",
+            "https://arxiv.org/abs/0812.1000",
             "https://doi.org/10.3847/2041-8213/ac6674"
           ],
           "range": null,
@@ -2408,7 +2408,7 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://academic.oup.com/mnras/article/394/2/660/1069356",
+              "https://arxiv.org/abs/0812.1000",
               "https://doi.org/10.3847/2041-8213/ac6674"
             ]
           }
@@ -2870,7 +2870,7 @@
           "upper": 32
         },
         "sources": [
-          "https://doi.org/10.1088/2041-8205/736/1/L23",
+          "https://arxiv.org/abs/1106.3069",
           "https://www.nasa.gov/image-article/galaxy-ngc-3115/"
         ]
       },
@@ -2884,11 +2884,11 @@
         "method": "Stellar dynamics, supported by hot-gas observations",
         "publicationYear": null,
         "sources": [
-          "https://doi.org/10.1088/2041-8205/736/1/L23"
+          "https://arxiv.org/abs/1106.3069"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Stellar dynamics, supported by hot-gas observations. [Research](https://doi.org/10.1088/2041-8205/736/1/L23), [host imagery](https://www.nasa.gov/image-article/galaxy-ngc-3115/)",
+      "evidence": "Stellar dynamics, supported by hot-gas observations. [Research](https://arxiv.org/abs/1106.3069), [host imagery](https://www.nasa.gov/image-article/galaxy-ngc-3115/)",
       "references": [
         {
           "url": "https://www.nasa.gov/image-article/galaxy-ngc-3115/",
@@ -2904,7 +2904,7 @@
           "value": null,
           "unit": "AU",
           "source_urls": [
-            "https://doi.org/10.1088/2041-8205/736/1/L23",
+            "https://arxiv.org/abs/1106.3069",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
             "https://doi.org/10.3847/2041-8213/ab1141"
           ],
@@ -2922,7 +2922,7 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://doi.org/10.1088/2041-8205/736/1/L23",
+              "https://arxiv.org/abs/1106.3069",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
               "https://doi.org/10.3847/2041-8213/ab1141"
             ]
@@ -2932,7 +2932,7 @@
           "value": null,
           "unit": "dimensionless",
           "source_urls": [
-            "https://doi.org/10.1088/2041-8205/736/1/L23",
+            "https://arxiv.org/abs/1106.3069",
             "https://doi.org/10.3847/2041-8213/ac6674"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
@@ -2949,7 +2949,7 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://doi.org/10.1088/2041-8205/736/1/L23",
+              "https://arxiv.org/abs/1106.3069",
               "https://doi.org/10.3847/2041-8213/ac6674"
             ]
           }
@@ -2983,7 +2983,7 @@
           "upper": 209
         },
         "sources": [
-          "https://www.nature.com/articles/nature17197",
+          "https://arxiv.org/abs/1604.01400",
           "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/"
         ]
       },
@@ -2994,11 +2994,11 @@
         "method": "Stellar orbit-superposition models",
         "publicationYear": null,
         "sources": [
-          "https://www.nature.com/articles/nature17197"
+          "https://arxiv.org/abs/1604.01400"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Stellar orbit-superposition models. [Research](https://www.nature.com/articles/nature17197), [host imagery](https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/)",
+      "evidence": "Stellar orbit-superposition models. [Research](https://arxiv.org/abs/1604.01400), [host imagery](https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/)",
       "references": [
         {
           "url": "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/",
@@ -3014,7 +3014,7 @@
           "value": 670,
           "unit": "AU",
           "source_urls": [
-            "https://www.nature.com/articles/nature17197",
+            "https://arxiv.org/abs/1604.01400",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
             "https://doi.org/10.3847/2041-8213/ab1141"
           ],
@@ -3027,7 +3027,7 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://www.nature.com/articles/nature17197",
+              "https://arxiv.org/abs/1604.01400",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
               "https://doi.org/10.3847/2041-8213/ab1141"
             ]
@@ -3037,7 +3037,7 @@
           "value": 4250,
           "unit": "dimensionless",
           "source_urls": [
-            "https://www.nature.com/articles/nature17197",
+            "https://arxiv.org/abs/1604.01400",
             "https://doi.org/10.3847/2041-8213/ac6674"
           ],
           "range": null,
@@ -3049,7 +3049,7 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://www.nature.com/articles/nature17197",
+              "https://arxiv.org/abs/1604.01400",
               "https://doi.org/10.3847/2041-8213/ac6674"
             ]
           }
@@ -3083,7 +3083,7 @@
           "upper": 47
         },
         "sources": [
-          "https://doi.org/10.1051/0004-6361/201936255",
+          "https://arxiv.org/abs/1912.01361",
           "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/"
         ]
       },
@@ -3097,11 +3097,11 @@
         "method": "Obscured active nucleus with maser/gas dynamics",
         "publicationYear": null,
         "sources": [
-          "https://doi.org/10.1051/0004-6361/201936255"
+          "https://arxiv.org/abs/1912.01361"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Obscured active nucleus plus maser/gas dynamics; estimates depend on disk assumptions. [Research](https://doi.org/10.1051/0004-6361/201936255), [host imagery](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/)",
+      "evidence": "Obscured active nucleus plus maser/gas dynamics; estimates depend on disk assumptions. [Research](https://arxiv.org/abs/1912.01361), [host imagery](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/)",
       "references": [
         {
           "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/",
@@ -3117,7 +3117,7 @@
           "value": null,
           "unit": "AU",
           "source_urls": [
-            "https://doi.org/10.1051/0004-6361/201936255",
+            "https://arxiv.org/abs/1912.01361",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
             "https://doi.org/10.3847/2041-8213/ab1141"
           ],
@@ -3135,7 +3135,7 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://doi.org/10.1051/0004-6361/201936255",
+              "https://arxiv.org/abs/1912.01361",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
               "https://doi.org/10.3847/2041-8213/ab1141"
             ]
@@ -3145,7 +3145,7 @@
           "value": null,
           "unit": "dimensionless",
           "source_urls": [
-            "https://doi.org/10.1051/0004-6361/201936255",
+            "https://arxiv.org/abs/1912.01361",
             "https://doi.org/10.3847/2041-8213/ac6674"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
@@ -3162,7 +3162,7 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://doi.org/10.1051/0004-6361/201936255",
+              "https://arxiv.org/abs/1912.01361",
               "https://doi.org/10.3847/2041-8213/ac6674"
             ]
           }
@@ -3510,7 +3510,7 @@
           "upper": 32
         },
         "sources": [
-          "https://doi.org/10.1088/2041-8205/736/1/L23",
+          "https://arxiv.org/abs/1106.3069",
           "https://www.nasa.gov/image-article/galaxy-ngc-3115/"
         ]
       },
@@ -3549,7 +3549,7 @@
           "upper": 209
         },
         "sources": [
-          "https://www.nature.com/articles/nature17197",
+          "https://arxiv.org/abs/1604.01400",
           "https://science.nasa.gov/asset/hubble/a-view-of-the-giant-elliptical-galaxy-ngc-1600/"
         ]
       },
@@ -3588,7 +3588,7 @@
           "upper": 47
         },
         "sources": [
-          "https://doi.org/10.1051/0004-6361/201936255",
+          "https://arxiv.org/abs/1912.01361",
           "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/"
         ]
       },

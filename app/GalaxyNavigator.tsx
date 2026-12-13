@@ -27,6 +27,8 @@ import type { GalaxyLabel } from './GalaxyDomain';
 import { NebulaInformation } from './NebulaInformation';
 import { hostPhysicalRadiusKpc, hostScaleEvidence } from './nebulaHostScale';
 import { GalaxyLibraryEvidence } from './GalaxyLibraryEvidence';
+import { AtlasPickGesture } from './atlasNavigationIntent';
+import { nebulaNavigationRoutes } from './nebulaNavigation';
 import portraitSources from '../data/galaxy-portrait-references.json';
 
 function panelPrimaryReference(record: GalaxyRecord | undefined) {
@@ -126,6 +128,8 @@ export default function GalaxyNavigator({
   const [travelExpanded, setTravelExpanded] = useState(false);
   const travelButtonRef = useRef<HTMLButtonElement>(null);
   const travelRoutesRef = useRef<HTMLDivElement>(null);
+  const nebulaMarkerGesture = useRef(new AtlasPickGesture());
+  const armedNebulaMarker = useRef<string | null>(null);
   useEffect(() => {
     const constrained = window.matchMedia(
       '(max-width: 1100px), (max-height: 580px)',
@@ -235,6 +239,9 @@ export default function GalaxyNavigator({
   const flightDistance = flightReadout
     ? modeledFlightDistanceLabel(flightReadout.distanceKpc, state.progress)
     : null;
+  const nebulaRoute = !state.target && !state.error && !state.loading && !sceneUnavailable
+    ? nebulaNavigationRoutes(state.view)[0]
+    : undefined;
   const primaryReference = panelPrimaryReference(g);
   const host = g?.parent ? galaxyById(g.parent) : undefined;
   const hostedNebulae =
@@ -443,6 +450,11 @@ export default function GalaxyNavigator({
           >
             Destinations <span>{galaxyCatalog.length}</span>
           </button>
+          {nebulaRoute && (
+            <button type="button" title={nebulaRoute.name} onClick={() => visit(nebulaRoute.id)}>
+              {nebulaRoute.id === 'sgr-a' ? 'Visit Sagittarius A*' : 'Visit host galaxy'}
+            </button>
+          )}
           <div className="galaxy-view-actions">
             <button
               onClick={() => chooseScale(() => command('exit'))}
@@ -586,7 +598,30 @@ export default function GalaxyNavigator({
                       }
                     : {}),
                 }}
-                onClick={() => (l.id === 'sun' ? command('sun') : visit(l.id))}
+                onPointerDown={g?.kind === 'nebula' ? (event) => {
+                  armedNebulaMarker.current = null;
+                  nebulaMarkerGesture.current.start(event);
+                } : undefined}
+                onPointerMove={g?.kind === 'nebula' ? (event) => {
+                  nebulaMarkerGesture.current.move(event);
+                } : undefined}
+                onPointerLeave={g?.kind === 'nebula' ? () => {
+                  nebulaMarkerGesture.current.cancel();
+                } : undefined}
+                onPointerCancel={g?.kind === 'nebula' ? () => {
+                  armedNebulaMarker.current = null;
+                  nebulaMarkerGesture.current.cancel();
+                } : undefined}
+                onPointerUp={g?.kind === 'nebula' ? (event) => {
+                  armedNebulaMarker.current = nebulaMarkerGesture.current.finish(event) ? l.id : null;
+                } : undefined}
+                onClick={(event) => {
+                  const allowed = g?.kind !== 'nebula' || event.detail === 0 || armedNebulaMarker.current === l.id;
+                  armedNebulaMarker.current = null;
+                  if (!allowed) return;
+                  if (l.id === 'sun') command('sun');
+                  else visit(l.id);
+                }}
               >
                 {l.compact ? (
                   '◦'
@@ -815,8 +850,8 @@ export default function GalaxyNavigator({
           {g?.nebula && (
             <p className="galaxy-route-hint">
               {g.nebula.extentLy.toLocaleString('en-US')} light-years across the
-              modeled footprint. Orbit to explore, or choose Host galaxy to pull
-              back.
+              modeled footprint. Click a labeled destination in either camera mode,
+              or use Destinations when it is out of view.
             </p>
           )}
           <p className="galaxy-description">
