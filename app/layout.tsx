@@ -18,9 +18,9 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const title = 'HELIOS — Solar System and Nearby Stars';
+const title = 'Helios 2.0: Explore the Universe in 3D';
 const description =
-  'Explore the Sun, planets and their interiors, nearby stars and curated exoplanets in 3D, with guided lessons and scientific sources.';
+  'Explore planet interiors, nearby stars, galaxies, nebulae, and black holes in 3D, with guided lessons and links to scientific sources.';
 
 export const metadata: Metadata = {
   title,
