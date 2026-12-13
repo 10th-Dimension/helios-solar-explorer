@@ -6,6 +6,8 @@ import * as React from 'react';
 import * as jsx from 'react/jsx-runtime';
 import * as galaxies from '../app/galaxies.ts';
 import * as journey from '../app/cosmicJourney.ts';
+import { AtlasPickGesture } from '../app/atlasNavigationIntent.ts';
+import { nebulaNavigationRoutes } from '../app/nebulaNavigation.ts';
 import * as hostScale from '../app/nebulaHostScale.ts';
 
 // Run production JSX/state with the real catalog. Native keyboard/focus and
@@ -118,6 +120,8 @@ function harness() {
     'react/jsx-runtime': jsx,
     './galaxies': galaxies,
     './cosmicJourney': journey,
+    './atlasNavigationIntent': { AtlasPickGesture },
+    './nebulaNavigation': { nebulaNavigationRoutes },
     './nebulaHostScale': hostScale,
     './AccessibleDialog': { AccessibleDialog: placeholder },
     './CameraModeSwitch': { __esModule: true, default: SharedCameraMode },

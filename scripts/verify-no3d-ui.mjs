@@ -7,7 +7,9 @@ import * as education from '../app/education.ts';
 import {SIRIUS_FIT,siriusRelativeAtBesselianEpoch,julianToBesselianEpoch} from '../app/siriusOrbit.ts';
 import {majorMoons,moonSizeRatio} from '../app/majorMoons.ts';
 import {EPOCH_LIMITS,motionAvailability} from '../app/epochPolicy.ts';
-import {localStellarObjects,stellarObjects,stellarSystems} from '../app/stellar.ts';
+import {localStellarObjects,stellarObjects,stellarSystems,stellarSourceRecordHref} from '../app/stellar.ts';
+import {AtlasPickGesture} from '../app/atlasNavigationIntent.ts';
+import {nebulaNavigationRoutes} from '../app/nebulaNavigation.ts';
 import {getDestinationSystemByAnchor} from '../app/destinationSystems.ts';
 import * as galaxies from '../app/galaxies.ts';
 
@@ -62,10 +64,11 @@ for(const lesson of education.lessons)for(let index=0;index<lesson.stages.length
  tree=h.render({...props,sceneUnavailable:false});const normal=nodes(tree,n=>n.props?.className==='education-travel')[0];assert.ok(normal);normal.props.onClick();
  assert.equal(calls.length,1);assert.deepEqual(calls[0],stage.target);assert.equal(h.states[0].observedStageIds.length,0,'Submitting a request is not arriving');stages++;
 }
-const scienceGlobals={SIRIUS_FIT,siriusRelativeAtBesselianEpoch,julianToBesselianEpoch,majorMoons,moonSizeRatio,EPOCH_LIMITS,motionAvailability,localStellarObjects,stellarObjects,stellarSystems,getDestinationSystemByAnchor};
+const scienceGlobals={SIRIUS_FIT,siriusRelativeAtBesselianEpoch,julianToBesselianEpoch,majorMoons,moonSizeRatio,EPOCH_LIMITS,motionAvailability,localStellarObjects,stellarObjects,stellarSystems,stellarSourceRecordHref,getDestinationSystemByAnchor};
 const science=harness('ScienceTools.tsx','ScienceTools',scienceGlobals),calls=[];
 const props={epoch:2026.81,busy:false,onEpoch(){},onWorld(){},onStar:id=>calls.push(id),sceneUnavailable:true};
-science.render(props);
+const epochEvidence=science.render(props);
+assert.equal(nodes(epochEvidence,n=>n.type==='a'&&text(n)==='Open catalog source')[0].props.href,'/source-record/barnards-star');
 for(const tab of ['Nearby systems','Sirius orbit']){
  calls.length=0;
  science.states[0]=tab;let tree=science.render(props);
@@ -83,7 +86,7 @@ console.log(`No-3D production UI: all ${stages} lesson stages retain full writte
 let reloads=0;
 const galaxyCalls=[];
 const galaxy=harness('GalaxyNavigator.tsx','GalaxyNavigator',{
- ...galaxies,CameraModeSwitch:sharedCameraSwitch,window:{location:{reload(){reloads++;}}},
+ ...galaxies,AtlasPickGesture,nebulaNavigationRoutes,CameraModeSwitch:sharedCameraSwitch,window:{location:{reload(){reloads++;}}},
  portraitSources: JSON.parse(readFileSync(new URL('../data/galaxy-portrait-references.json',import.meta.url),'utf8')),
 },['panelPrimaryReference']);
 const navigatorProps={
