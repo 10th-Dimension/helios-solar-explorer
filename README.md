@@ -138,6 +138,7 @@ For source contributions, run `npm test`, `npm run typecheck`, `npm run lint`, a
 | Hide/restore the HUD | HUD control or **M** |
 | Pause animated activity | PAUSE MOTION; the system reduced-motion preference is also honored |
 | Back out | **Escape** |
+| Return to the Solar System | Click the **HELIOS** logo |
 
 The control hub groups **Earth**, **Sun**, **Solar System**, **Local Neighborhood**, **Milky Way** and **Universe**. On narrower layouts, open **Travel** for those scale buttons. Choose **Orbit** to circle a focus or **Free Roam** to turn in place and drift. `Q` moves down and `E` moves up. The **Quality** and **Hide HUD** options are in the same bar.
 
