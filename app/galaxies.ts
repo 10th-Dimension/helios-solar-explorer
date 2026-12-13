@@ -235,7 +235,7 @@ export const galaxyProvenance = {
   snapshot: '2026-11-11',
   coordinates:
     'Existing anchors retain ICRS J2000 directions; new PHANGS and NED records declare their tabulated equatorial J2000 or FK5 J2000 frames individually. Static schematic directions, not precision astrometry or epoch propagation.',
-  coordinateSource: 'https://simbad.cfa.harvard.edu/simbad/sim-tap',
+  coordinateSource: 'https://simbad.cfa.harvard.edu/simbad/sim-tap/',
   coordinateQuery:
     "SELECT ident.id, basic.main_id, basic.ra, basic.dec, basic.coo_bibcode FROM basic JOIN ident ON ident.oidref = basic.oid WHERE ident.id IN ('M 31','M 33','M 87','M 104','LMC','Sgr A*')",
   uncertainty:

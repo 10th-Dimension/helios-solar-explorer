@@ -107,9 +107,22 @@ export function NearbyArchive() {
           </details>
         );
       })}
-      <a href={snapshot.sourceUrl} target="_blank" rel="noreferrer">
-        Reproducible archive query and complete captured rows
-      </a>
+      <ul aria-label="NASA Exoplanet Archive data">
+        <li>
+          <a href={snapshot.sourceUrl} target="_blank" rel="noreferrer">
+            Run the live NASA Exoplanet Archive query
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://github.com/10th-Dimension/helios-solar-explorer/blob/63cb29b4c716cc1bf76711de94f2bd4d9caf8087/data/nearby-hosts-roadmap.json"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View the complete saved data snapshot (JSON)
+          </a>
+        </li>
+      </ul>
     </section>
   );
 }
