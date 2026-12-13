@@ -1209,7 +1209,7 @@
         "decDeg": 41.26875,
         "frame": "ICRS J2000 (existing verified HELIOS anchor)",
         "reference": "2006AJ....131.1163S",
-        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap/"
       },
       "positionAngleDeg": null,
       "references": [
@@ -1264,7 +1264,7 @@
         "decDeg": 30.66017511198,
         "frame": "ICRS J2000 (existing verified HELIOS anchor)",
         "reference": "2020yCat.1350....0G",
-        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap/"
       },
       "positionAngleDeg": null,
       "references": [
@@ -1377,7 +1377,7 @@
         "decDeg": 69.0652946122222,
         "frame": "FK5 Equatorial J2000.0",
         "reference": "2017ApJS..233....3T",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M81",
+        "source": "https://vo.ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M81",
         "retrievedAt": "2026-11-11T01:37:01.0269909Z",
         "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
       },
@@ -1405,7 +1405,7 @@
       "catalogMorphology": {
         "value": "SA(s)ab",
         "reference": "1991RC3.9.C...0000d",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M81"
+        "source": "https://vo.ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M81"
       }
     },
     {
@@ -1433,7 +1433,7 @@
         "decDeg": -11.623054494444448,
         "frame": "ICRS J2000 (existing verified HELIOS anchor)",
         "reference": "2020A&A...644A.159C",
-        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap/"
       },
       "positionAngleDeg": null,
       "references": [
@@ -1483,7 +1483,7 @@
         "decDeg": -14.8033333333333,
         "frame": "FK5 Equatorial J2000.0",
         "reference": "2015MNRAS.446..943V",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%206822",
+        "source": "https://vo.ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%206822",
         "retrievedAt": "2026-11-11T01:37:06.0362744Z",
         "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
       },
@@ -1518,7 +1518,7 @@
       "catalogMorphology": {
         "value": "IB(s)m",
         "reference": "1991RC3.9.C...0000d",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%206822"
+        "source": "https://vo.ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%206822"
       }
     },
     {
@@ -1547,7 +1547,7 @@
         "decDeg": -69.75611111111111,
         "frame": "ICRS J2000 (existing verified HELIOS anchor)",
         "reference": "2003A&A...412...45P",
-        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap/"
       },
       "positionAngleDeg": null,
       "references": [
@@ -1738,7 +1738,7 @@
         "decDeg": 69.67948333333,
         "frame": "FK5 Equatorial J2000.0",
         "reference": "2013MNRAS.430.3086G",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M82",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%203034",
         "retrievedAt": "2026-11-11T01:37:14.941702Z",
         "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
       },
@@ -1763,7 +1763,7 @@
       "catalogMorphology": {
         "value": "I0 edge-on",
         "reference": "1991RC3.9.C...0000d",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=M82"
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%203034"
       }
     },
     {
@@ -1925,7 +1925,7 @@
         "decDeg": 12.391123246083334,
         "frame": "ICRS J2000 (existing verified HELIOS anchor)",
         "reference": "2020A&A...644A.159C",
-        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+        "source": "https://simbad.cfa.harvard.edu/simbad/sim-tap/"
       },
       "positionAngleDeg": null,
       "references": [
@@ -2043,7 +2043,7 @@
         "decDeg": -18.867624,
         "frame": "FK5 Equatorial J2000.0",
         "reference": "2006AJ....131.1163S",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204038",
+        "source": "https://vo.ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204038",
         "retrievedAt": "2026-11-11T01:37:25.7217351Z",
         "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
       },
@@ -2082,7 +2082,7 @@
       "catalogMorphology": {
         "value": "SB(s)m pec",
         "reference": "1991RC3.9.C...0000d",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204038"
+        "source": "https://vo.ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%204038"
       }
     }
   ],
@@ -2135,7 +2135,7 @@
           "source_urls": [
             "https://arxiv.org/html/astro-ph/0509839v1",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -2148,7 +2148,7 @@
             "source_urls": [
               "https://arxiv.org/html/astro-ph/0509839v1",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2157,7 +2157,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/html/astro-ph/0509839v1",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2169,7 +2169,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/html/astro-ph/0509839v1",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2269,8 +2269,7 @@
           "unit": "AU",
           "source_urls": [
             "https://arxiv.org/abs/1906.11243",
-            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html"
           ],
           "range": null,
           "uncertainty": {
@@ -2282,8 +2281,7 @@
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
               "https://arxiv.org/abs/1906.11243",
-              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html"
             ]
           }
         },
@@ -2292,7 +2290,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/1906.11243",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2304,7 +2302,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/1906.11243",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2375,7 +2373,7 @@
           "source_urls": [
             "https://arxiv.org/abs/0812.1000",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -2388,7 +2386,7 @@
             "source_urls": [
               "https://arxiv.org/abs/0812.1000",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2397,7 +2395,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/0812.1000",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2409,7 +2407,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/0812.1000",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2442,7 +2440,7 @@
           "upper": 12
         },
         "sources": [
-          "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+          "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
           "https://esahubble.org/images/heic0710a/"
         ]
       },
@@ -2453,11 +2451,11 @@
         "method": "Hubble resolved gas kinematics",
         "publicationYear": null,
         "sources": [
-          "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a"
+          "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Hubble resolved gas kinematics. [Research record](https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a)",
+      "evidence": "Hubble resolved gas kinematics. [Research record](https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D)",
       "references": [
         {
           "url": "https://esahubble.org/images/heic0710a/",
@@ -2473,9 +2471,9 @@
           "value": 2.8,
           "unit": "AU",
           "source_urls": [
-            "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+            "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -2486,9 +2484,9 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
+              "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2496,8 +2494,8 @@
           "value": 18,
           "unit": "dimensionless",
           "source_urls": [
-            "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2508,8 +2506,8 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://researchportal.hbku.edu.qa/en/publications/stis-spectroscopy-of-the-central-10-parsecs-of-m81-evidence-for-a",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2575,7 +2573,7 @@
           "source_urls": [
             "https://www.nature.com/articles/373127a0",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -2593,7 +2591,7 @@
             "source_urls": [
               "https://www.nature.com/articles/373127a0",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2602,7 +2600,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://www.nature.com/articles/373127a0",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2614,7 +2612,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://www.nature.com/articles/373127a0",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2702,7 +2700,7 @@
           "source_urls": [
             "https://arxiv.org/abs/1107.1238",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -2715,7 +2713,7 @@
             "source_urls": [
               "https://arxiv.org/abs/1107.1238",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2724,7 +2722,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/1107.1238",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2736,7 +2734,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/1107.1238",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2803,7 +2801,7 @@
           "source_urls": [
             "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -2816,7 +2814,7 @@
             "source_urls": [
               "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2825,7 +2823,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -2837,7 +2835,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -2906,7 +2904,7 @@
           "source_urls": [
             "https://arxiv.org/abs/1106.3069",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -2924,7 +2922,7 @@
             "source_urls": [
               "https://arxiv.org/abs/1106.3069",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -2933,7 +2931,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/1106.3069",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -2950,7 +2948,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/1106.3069",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -3016,7 +3014,7 @@
           "source_urls": [
             "https://arxiv.org/abs/1604.01400",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -3029,7 +3027,7 @@
             "source_urls": [
               "https://arxiv.org/abs/1604.01400",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -3038,7 +3036,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/1604.01400",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -3050,7 +3048,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/1604.01400",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -3119,7 +3117,7 @@
           "source_urls": [
             "https://arxiv.org/abs/1912.01361",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -3137,7 +3135,7 @@
             "source_urls": [
               "https://arxiv.org/abs/1912.01361",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -3146,7 +3144,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/1912.01361",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -3163,7 +3161,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/1912.01361",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -3244,7 +3242,7 @@
           "source_urls": [
             "https://arxiv.org/abs/1511.04455",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -3262,7 +3260,7 @@
             "source_urls": [
               "https://arxiv.org/abs/1511.04455",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -3271,7 +3269,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/1511.04455",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "verification_status": "reported_range_no_single_value_adopted",
           "range": {
@@ -3288,7 +3286,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/1511.04455",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -3357,7 +3355,7 @@
           "source_urls": [
             "https://arxiv.org/abs/2206.03513",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-            "https://doi.org/10.3847/2041-8213/ab1141"
+            "https://arxiv.org/abs/1906.11243"
           ],
           "range": null,
           "uncertainty": {
@@ -3370,7 +3368,7 @@
             "source_urls": [
               "https://arxiv.org/abs/2206.03513",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
-              "https://doi.org/10.3847/2041-8213/ab1141"
+              "https://arxiv.org/abs/1906.11243"
             ]
           }
         },
@@ -3379,7 +3377,7 @@
           "unit": "dimensionless",
           "source_urls": [
             "https://arxiv.org/abs/2206.03513",
-            "https://doi.org/10.3847/2041-8213/ac6674"
+            "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
           "uncertainty": {
@@ -3391,7 +3389,7 @@
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
               "https://arxiv.org/abs/2206.03513",
-              "https://doi.org/10.3847/2041-8213/ac6674"
+              "https://arxiv.org/abs/2311.08680"
             ]
           }
         },
@@ -3571,14 +3569,14 @@
         "decDeg": -0.0132865,
         "frame": "FK5 Equatorial J2000.0",
         "reference": "2013wise.rept....1C",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201068",
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201068&HCONST=67.8",
         "retrievedAt": "2026-11-11T01:37:40.3009505Z",
         "uncertaintyNote": "NED fiducial center; no coordinate uncertainty envelope is rendered. Source digits are not a claim of on-screen precision."
       },
       "catalogMorphology": {
         "value": "(R)SA(rs)b",
         "reference": "1991RC3.9.C...0000d",
-        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201068"
+        "source": "https://ned.ipac.caltech.edu/NED::API/OverviewOfObject?TARGET=NGC%201068&HCONST=67.8"
       },
       "distance": {
         "value": null,

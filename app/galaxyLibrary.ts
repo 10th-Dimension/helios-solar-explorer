@@ -333,7 +333,7 @@ export function buildGalaxyLibrary(
       coordinateFrame: host.coordinateFrame ?? 'ICRS J2000',
       coordinateSource:
         host.coordinateSource ??
-        'https://simbad.cfa.harvard.edu/simbad/sim-tap',
+        'https://simbad.cfa.harvard.edu/simbad/sim-tap/',
       coordinateBibcode:
         host.coordinateBibcode +
         ' (host-center display anchor; separate black-hole astrometry not imported)',
