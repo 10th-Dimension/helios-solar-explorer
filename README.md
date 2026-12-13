@@ -8,9 +8,29 @@ The Solar System, local catalog, science tools and four guided lessons are still
 
 **[Launch Helios](https://helios-solar-explorer.eager-ape-4538.chatgpt.site)** | [Run locally](#run-locally) · [Teacher guide](docs/education/TEACHER_GUIDE.md) · [Changelog](CHANGELOG.md) · **[MIT license](LICENSE)**
 
-![The Sombrero Galaxy in HELIOS, with a dark dust lane crossing its bright center](docs/images/helios-sombrero.webp)
+![The Sombrero Galaxy in HELIOS, with a dark dust lane crossing its bright center](docs/images/helios-sombrero-close.webp)
 
 *The Sombrero Galaxy is a procedural reconstruction in HELIOS, not a telescope photograph. [Compare it with Webb’s view](https://science.nasa.gov/asset/webb/sombrero-galaxy-nircammiri/).*
+
+## Inside HELIOS 2.0
+
+Open **Universe → Destinations** to visit any of these four places. On a narrow screen, open **Travel** first.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><strong>Andromeda · M31</strong><br><img src="docs/images/helios-andromeda.webp" alt="Andromeda’s bright central bulge and tilted blue spiral disk" width="100%"></td>
+    <td width="50%" align="center"><strong>M87* · Black hole</strong><br><img src="docs/images/helios-m87-star.webp" alt="Light from the disk bends above and below the dark center of M87*" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><strong>Cosmic Cliffs</strong><br><img src="docs/images/helios-cosmic-cliffs.webp" alt="Blue haze above a ridge of brown dust in the Cosmic Cliffs model" width="100%"></td>
+    <td width="50%" align="center"><strong>Orion Nebula</strong><br><img src="docs/images/helios-orion.webp" alt="A bright stellar nursery surrounded by curved pink and amber clouds in the Orion model" width="100%"></td>
+  </tr>
+</table>
+
+*Captured in HELIOS with the controls cropped out. These are 3D models. The lensing around M87\* is illustrative.*
+
+- **Trace the light.** At M87\*, switch to **Simple disk (no lensing)**, then **Restore lensing**. Watch what happens to the far side of the disk.
+- **Explore a nebula.** Select a labeled destination in **Orbit** or **Free Roam**, or use **Explore nebulae** where available in a host galaxy. At the [Pillars of Creation](docs/PILLARS.md), open **Science & sources** to compare the model with Webb’s infrared image.
 
 ## From our Sun to the Universe atlas
 
@@ -30,9 +50,11 @@ The Solar System, local catalog, science tools and four guided lessons are still
 - **Choose your view.** Adjust graphics quality, hide the HUD, or see Earth's illustrative aurora alongside historical day/night imagery.
 - **Use the Science workbench.** Change the catalog epoch, compare sourced moon records, inspect the fitted Sirius relative orbit, play archived SDO observations or record local resource samples.
 
+In **Catalog**, choose **Open source record** to read a preserved stellar record in HELIOS or open an exoplanet’s entry in the NASA Exoplanet Archive.
+
 The original design rule still applies: **the universe is the interface**. Drag to orbit, approach a visible target, select a star by its persistent name or release into six-axis drift without replacing the canvas. Open information when you need it.
 
-Look for NASA's historical day, cloud and night-light Earth imagery, the procedural aurora, Saturn's and Uranus's rings, and the Sun's labeled false-color plasma view. These are sourced or illustrative visualizations, not live views. Interior callouts connect the selected region to its explanation; bodies don't just open a separate fact sheet.
+Look for NASA's historical day, cloud and night-light Earth imagery, the simulated aurora that appears automatically, Saturn's and Uranus's rings, and the Sun's labeled false-color plasma view. These are sourced or illustrative visualizations, not live views. Interior callouts connect the selected region to its explanation; bodies don't just open a separate fact sheet.
 
 | Solar System | Local Neighborhood and control hub |
 | --- | --- |
@@ -137,7 +159,7 @@ For source contributions, run `npm test`, `npm run typecheck`, `npm run lint`, a
 | Free drift | Release focus, then **W/A/S/D**, **Q/E**; **Shift** accelerates |
 | Hide/restore the HUD | HUD control or **M** |
 | Pause animated activity | PAUSE MOTION; the system reduced-motion preference is also honored |
-| Back out | **Escape** |
+| Back out | **Escape** restores a hidden HUD first. Press it again to cancel travel or back out. |
 | Return to the Solar System | Click the **HELIOS** logo |
 
 The control hub groups **Earth**, **Sun**, **Solar System**, **Local Neighborhood**, **Milky Way** and **Universe**. On narrower layouts, open **Travel** for those scale buttons. Choose **Orbit** to circle a focus or **Free Roam** to turn in place and drift. `Q` moves down and `E` moves up. The **Quality** and **Hide HUD** options are in the same bar.
