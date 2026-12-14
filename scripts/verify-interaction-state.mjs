@@ -44,9 +44,9 @@ const page = source('app/page.tsx');
 const effect = findAll(page, node => ts.isCallExpression(node) && node.expression.getText(page) === 'useEffect'
   && node.arguments[1]?.getText(page).includes('educationTarget'))[0];
 assert.ok(effect, 'Find the pending Education arrival effect');
-function pageController() {
+function pageController(phone = false) {
   const microtasks = [];
-  const context = vm.createContext({ HTMLElement: class {}, HTMLCanvasElement: class {}, isLocalCameraKey, requestAnimationFrame: fn => fn(), hiddenUiFocusRef: {current: null}, document: {querySelector:()=>null}, galaxyHome, worlds, getStellarObject, getStellarSystem, separationLightYears, getExoplanet, queueMicrotask: callback => microtasks.push(callback) });
+  const context = vm.createContext({ phone, HTMLElement: class {}, HTMLCanvasElement: class {}, isLocalCameraKey, requestAnimationFrame: fn => fn(), hiddenUiFocusRef: {current: null}, document: {querySelector:()=>null}, galaxyHome, worlds, getStellarObject, getStellarSystem, separationLightYears, getExoplanet, queueMicrotask: callback => microtasks.push(callback) });
   for (const setter of findAll(page, node => ts.isIdentifier(node) && /^set[A-Z]/.test(node.text))) {
     const key = setter.text[3].toLowerCase() + setter.text.slice(4);
     context[setter.text] = value => { context[key] = typeof value === 'function' ? value(context[key]) : value; };
@@ -97,7 +97,7 @@ await test('Dismissal cancels pending interior and comparison actions', async t 
   for (const target of [{ kind: 'world', id: 'earth', layerIndex: 2 }, { kind: 'world', id: 'neptune', compare: true }]) {
     for (const dismiss of ['CATALOG', 'WORLDS', 'HIDE HUD', 'EDUCATION', 'Exit']) {
       await t.test(`${target.id}: ${dismiss}`, () => {
-        const { context, renderEffect, flush } = pageController();
+        const { context, renderEffect, flush } = pageController(target.id === 'neptune');
         context.navigateEducation(target);
         renderEffect(); flush();
         if (dismiss === 'Exit') {

@@ -25,7 +25,7 @@ for(const minimalUi of [false,true])for(const key of ['Escape','m','M','w','Arro
 // The restore button must survive the actual Universe top-level hide selector.
 const css=postcss.parse(fs.readFileSync(new URL('../app/globals.css',import.meta.url),'utf8'));
 const hides=[];css.walkRules(r=>{if(r.selector.startsWith('.galaxy-active >'))hides.push(r)});
-assert.equal(hides.length,1);assert.equal(hides[0].selector,'.galaxy-active > :not(.space-stage):not(.galaxy-interface):not(dialog):not(.restore-ui)');
+assert.equal(hides.length,1);assert.equal(hides[0].selector,'.galaxy-active > :not(.space-stage):not(.galaxy-interface):not(dialog):not(.restore-ui):not(.phone-hub-toggle)');
 assert.ok(hides[0].nodes.some(d=>d.prop==='display'&&d.value==='none'&&d.important));
 assert.match(source,/ref=\{restoreUiRef\}[\s\S]*?className="restore-ui"[\s\S]*?onClick=\{toggleMinimalUi\}/);
 assert.match(source,/restoreUiRef\.current\?\.focus\(\)/);

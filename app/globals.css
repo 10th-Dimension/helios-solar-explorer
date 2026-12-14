@@ -564,7 +564,7 @@ body:has(.education-resize-handle[data-resizing="true"]) { user-select:none; cur
 }
 
 /* Universe reference frames share the existing canvas; hidden explorer controls leave the tab order. */
-.galaxy-active > :not(.space-stage):not(.galaxy-interface):not(dialog):not(.restore-ui) { display: none !important; }
+.galaxy-active > :not(.space-stage):not(.galaxy-interface):not(dialog):not(.restore-ui):not(.phone-hub-toggle) { display: none !important; }
 .galaxy-active .space-stage > :not(.solar-scene), .galaxy-active .solar-scene > :not(canvas, .stellar-label-layer) { display: none !important; }
 .galaxy-interface { position: fixed; inset: 0; z-index: 80; pointer-events: none; color: #eff3ff; font-family: var(--font-geist-sans), Arial, sans-serif; }
 .galaxy-interface button, .galaxy-interface input, .galaxy-interface a, .galaxy-interface aside, .galaxy-interface dialog { pointer-events: auto; }
