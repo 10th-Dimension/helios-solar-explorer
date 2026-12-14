@@ -2289,6 +2289,52 @@ export default function Home() {
       : 'Scale compressed';
 
   const inUniverse = galaxyState.active;
+  // Use the physical screen in CSS pixels, not a split tablet window.
+  const [phone, setPhone] = useState(false);
+  const [hubOpen, setHubOpen] = useState(false);
+  const hubButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const touch = window.matchMedia('(pointer: coarse)');
+    const update = () => {
+      const small = touch.matches &&
+        Math.min(window.screen.width, window.screen.height) <= 550;
+      setPhone(small);
+      if (!small) setHubOpen(false);
+    };
+    update();
+    touch.addEventListener('change', update);
+    window.addEventListener('resize', update);
+    return () => {
+      touch.removeEventListener('change', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!phone || !hubOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest('canvas')) {
+        setHubOpen(false);
+        setScienceControlsOpen(false);
+        setToolbarMenu(null);
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || toolbarMenu ||
+          document.querySelector('dialog[open], .galaxy-menu, .galaxy-travel-toggle[aria-expanded=true]')) return;
+      event.preventDefault();
+      setHubOpen(false);
+      setScienceControlsOpen(false);
+      hubButton.current?.focus();
+    };
+    document.addEventListener('pointerdown', dismiss, true);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss, true);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [phone, hubOpen, toolbarMenu]);
+
   const controlsMenu = inUniverse ? 'universe-controls' : 'local-controls';
   const cameraReady =
     !sceneUnavailable &&
@@ -2443,6 +2489,10 @@ export default function Home() {
             if (galaxyState.active) sendGalaxyCommand('exit');
             if (educationOpen) closeEducation();
             else setEducationOpen(true);
+            if (phone) {
+              setHubOpen(false);
+              setScienceControlsOpen(false);
+            }
             setMinimalUi(false);
             setExperienceMode('EXPLORE');
             setDataOpen(false);
@@ -2489,6 +2539,7 @@ export default function Home() {
 
   return (
     <main
+      data-phone-hub={phone ? (hubOpen ? 'open' : 'closed') : undefined}
       className={`app-shell mode-${experienceMode.toLowerCase()} world-${world.id} ${galaxyState.active ? 'galaxy-active' : ''} ${minimalUi ? 'minimal-ui' : ''} ${educationOpen ? 'education-active' : ''} ${interiorMode ? 'interior-active' : ''} ${stellarTravel?.status === 'traveling' ? 'interstellar-active' : ''}`}
       style={
         {
@@ -2502,7 +2553,27 @@ export default function Home() {
         } as React.CSSProperties
       }
     >
+      {phone && !minimalUi && experienceMode !== 'CATALOG' && (
+        <button
+          ref={hubButton}
+          className="phone-hub-toggle"
+          aria-label={hubOpen ? 'Close control hub' : 'Open HELIOS control hub'}
+          aria-expanded={hubOpen}
+          aria-controls={inUniverse ? 'atlas-hub' : 'local-hub'}
+          onClick={() => {
+            setToolbarMenu(null);
+            setScienceControlsOpen(false);
+            setHubOpen(!hubOpen);
+          }}
+        >
+          {hubOpen ? 'Close hub' : 'HELIOS'}
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </button>
+      )}
       <header
+        id="local-hub"
         className="explore-hud"
         ref={hudRef}
         aria-hidden={minimalUi || inUniverse || experienceMode === 'CATALOG'}
@@ -2566,6 +2637,7 @@ export default function Home() {
                             ':scope > button:not([hidden])',
                           ) ?? event.currentTarget;
                     setToolbarMenu(null);
+                    if (phone) setHubOpen(false);
                     navigateScale(id);
                   }}
                   disabled={
@@ -3497,6 +3569,8 @@ export default function Home() {
       {galaxyState.active && (
         <GalaxyNavigator
           state={galaxyState}
+          phoneCollapsed={phone && !hubOpen}
+          onPhoneNavigate={phone ? () => setHubOpen(false) : undefined}
           minimalUi={minimalUi}
           scienceControlsOpen={scienceControlsOpen}
           onScienceControlsOpenChange={setScienceControlsOpen}

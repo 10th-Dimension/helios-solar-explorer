@@ -66,6 +66,8 @@ function panelPrimaryReference(record: GalaxyRecord | undefined) {
 }
 export default function GalaxyNavigator({
   state,
+  phoneCollapsed,
+  onPhoneNavigate,
   minimalUi,
   scienceControlsOpen,
   onScienceControlsOpenChange,
@@ -85,6 +87,8 @@ export default function GalaxyNavigator({
   onPause,
 }: {
   state: GalaxyState;
+  phoneCollapsed?: boolean;
+  onPhoneNavigate?: () => void;
   minimalUi: boolean;
   scienceControlsOpen: boolean;
   onScienceControlsOpenChange: (open: boolean) => void;
@@ -196,6 +200,11 @@ export default function GalaxyNavigator({
     state.error,
     state.entryReturn,
   ]);
+  // A collapsed header must not leave a picker open over the scene.
+  if (phoneCollapsed && (travelExpanded || menu)) {
+    setTravelExpanded(false);
+    setMenu(false);
+  }
   const menuRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -267,6 +276,7 @@ export default function GalaxyNavigator({
         .includes(query.toLowerCase().trim()),
   );
   const visit = (id: UniverseView) => {
+    onPhoneNavigate?.();
     command('visit', id);
     setMenu(false);
   };
@@ -274,6 +284,7 @@ export default function GalaxyNavigator({
     setTravelExpanded(false);
     setMenu(false);
     if (compactNavigation) travelButtonRef.current?.focus();
+    onPhoneNavigate?.();
     navigate();
   };
   return (
@@ -313,7 +324,7 @@ export default function GalaxyNavigator({
         }
       }}
     >
-      <header className="galaxy-header" ref={headerRef}>
+      <header id="atlas-hub" className="galaxy-header" ref={headerRef}>
         <div className="galaxy-travel-picker">
           <button
             ref={travelButtonRef}
@@ -480,7 +491,7 @@ export default function GalaxyNavigator({
               ? 'INTERGALACTIC ATLAS'
               : 'GALACTIC FRAME'}
       </div>
-      {menu && (
+      {menu && !phoneCollapsed && (
         <aside className="galaxy-menu" aria-label="Universe destinations">
           <label>
             Find a destination

@@ -7,6 +7,7 @@ import './sceneFirst.css';
 import './menuPolish.css';
 import './heliosSurfaces.css';
 import './heliosEdgePanels.css';
+import './phoneHub.css';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
