@@ -92,7 +92,9 @@ Progress stays in local browser storage. There are no student accounts or server
 
 On GitHub, choose **Download raw file**, then open the HTML in your browser to print. In a local clone, open the same file directly.
 
-![The four guided journeys in the HELIOS Education lesson library](docs/images/helios-education.webp)
+![Nine read-through lessons in the upcoming Helios Education library](docs/images/helios-education.webp)
+
+*Preview of the new Education library. The current release still has the four guided journeys.*
 
 *Actual application capture. Interior boundaries are simplified teaching models; the learning workspace shares the exploration scene.* The lesson map lets you see where you are, minimize the reader to explore and return to the active lesson.
 
