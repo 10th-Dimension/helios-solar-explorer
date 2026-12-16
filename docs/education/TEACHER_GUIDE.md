@@ -6,6 +6,8 @@ Helios is designed for curious beginners and secondary-school discussions about 
 
 The 3D experience and the text alternative teach the same concepts. Students can work individually, in pairs at one device, or with a projected instructor-led scene. No account, student name or class roster is needed.
 
+The activities and answer key cover the four guided journeys in the public build. The [standalone stories in preview](../../README.md#education-library-preview) are still in development.
+
 ## Prepare a session
 
 1. Open the intended build on the actual classroom devices. Complete your chosen lesson before teaching it.

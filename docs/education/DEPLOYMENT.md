@@ -1,8 +1,8 @@
-# Standalone education demo deployment
+# Running a separate Helios 2.0 staging site
 
-The Education 1.0 candidate runs from this repository without the author's hosting project, credentials, application account or database. No separately configured non-production deployment target was available in the reviewed repository. These instructions prepare an independent staging copy; they do not claim that a public demo has been deployed.
+This repository runs the full Helios application, including the Universe atlas and guided lessons, without the author's hosting project, credentials, application account or database.
 
-The owner subsequently approved production publication to [the existing public Helios Site](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/). The instructions below describe an independent staging copy, not a new deployment authorization. Future merges/releases/hosting changes must follow the owner’s current instructions.
+These steps create a separate staging copy. They leave the [public Helios site](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/) unchanged. Future merges/releases/hosting changes must follow the owner’s current instructions.
 
 ## Build and local production verification
 
@@ -19,7 +19,7 @@ npm run build
 npm start -- --hostname 127.0.0.1 --port 3001
 ```
 
-Open the address printed by the server. Test an Education lesson, its text alternative, quiz feedback, source inspection, an interior, stellar travel, returning Home and free exploration. Recheck using the classroom's keyboard, viewport and motion settings. Record failures instead of treating a successful build as a browser pass.
+Open the address printed by the server. Test an Education lesson, its text alternative, quiz feedback, source inspection, an interior, stellar travel, returning Home and free exploration. Open **Universe → Destinations**, visit Sombrero and return to your previous view. Recheck using the classroom's keyboard, viewport and motion settings. Record failures instead of treating a successful build as a browser pass.
 
 Review dependency findings separately. The historical public-release audit describes an older snapshot; use [the Education security review](../EDUCATION_SECURITY.md), [candidate validation evidence](../EDUCATION_VALIDATION.md) and the current audit output for this candidate.
 

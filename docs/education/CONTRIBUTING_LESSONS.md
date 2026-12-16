@@ -2,6 +2,8 @@
 
 Keep the universe central. A lesson should lead learners through existing objects and controls, with an equivalent text path, rather than replace the scene with a slideshow.
 
+This guide covers the guided journeys in the public build. The [standalone lesson preview](../../README.md#education-library-preview) shows a separate format in development.
+
 ## Before changing science
 
 1. Identify the exact existing claim and its stable identifier, astronomical object and field.

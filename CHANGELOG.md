@@ -2,7 +2,7 @@
 
 ## v2.0.0 - Helios Universe exploration
 
-These changes build on the sourced exploration and interaction updates already in the repository. The previous changelog entries are unchanged.
+These changes build on the sourced exploration and interaction updates already in the repository. The earlier work is recorded below in its original development order.
 
 ### Added
 
@@ -17,9 +17,9 @@ These changes build on the sourced exploration and interaction updates already i
 - Add a lesson map, a minimize control and an explicit return to reading in Education. Keep the existing four journeys, written alternatives and progress saved in the browser.
 - Refresh the README with real application captures of Sombrero, the Solar System, the local star field and controls, and the Education library. Link the credited Webb comparison separately.
 
-## Unreleased — Sourced exploration and interaction reliability
+## Before v2.0.0 — Sourced exploration and interaction reliability
 
-Package version remains 1.1.2; existing release tags retain their original snapshots.
+These changes were developed while the package still reported 1.1.2. The original 1.1.2 tag predates this work.
 
 ### Roadmap implementation
 

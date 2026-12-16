@@ -2,7 +2,7 @@
 
 You do not need an account or an API key. Your teacher may provide a hosted address, or the project can be [run locally](../../README.md#run-locally).
 
-1. Open **EDUCATION** and choose a lesson.
+1. At Home, expand **Show info & controls** if needed. Open **EDUCATION** and choose a guided journey. If you open Education from Universe, Helios returns to your saved Solar System or local view.
 2. Read the stage's short explanation and learning task.
 3. Use its travel or inspection control to visit the relevant object in the existing 3D scene. When a task asks for an interior region, select that region through the interior controls.
 4. If the visual interaction is unavailable or unsuitable, open **Read a nonvisual alternative**, read it, and select **Use this alternative for this stage**. It teaches the same concept without requiring you to interpret the canvas.

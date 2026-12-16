@@ -6,7 +6,9 @@ Review date: **2026-10-24**. Baseline: public source `c208dcab8a5d04b806186c54ce
 
 `app/science.ts` centralizes reusable sources and stable claims. Claims retain confidence, verification status, units where numeric, source identifiers, review dates and limitations. `SourceInspector` exposes this evidence through a keyboard-operable native disclosure. A source's observation/publication/retrieval/check dates are separate, nullable fields. An unknown date is displayed as unrecorded; it is never replaced by the release date.
 
-Current generated inventory (checked by importing the actual records): **514 claims and 130 sources**, covering nine Solar System bodies, 83 stellar/substellar entries, 65 local navigation anchors, and 24 included exoplanets around nine hosts. Registry size is a coverage count, not the number of independently verified facts.
+The October 2026 review recorded **514 claims and 130 sources**, covering nine Solar System bodies, 83 stellar/substellar entries, 65 local navigation anchors, and 24 included exoplanets around nine hosts. Registry size measures coverage. It does not establish independent verification of each fact.
+
+The [Helios 2.0 registry](../app/science.ts) contains **514 claims and 133 sources**. The review below covers the earlier snapshot.
 
 Confidence and verification are separate:
 

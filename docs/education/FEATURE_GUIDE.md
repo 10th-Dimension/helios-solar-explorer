@@ -2,7 +2,7 @@
 
 ## A companion to exploration
 
-Open **EDUCATION** from the main interface. The lesson library explains the four journeys and their learning objectives. Starting a lesson opens a compact panel alongside the existing scene; it does not create another renderer or replace the universe.
+At Home, expand **Show info & controls** if needed and choose **EDUCATION**. From Universe, opening Education returns you to your saved Solar System or local view. The lesson library explains the four journeys and their learning objectives. Starting a lesson opens a compact panel alongside the existing scene; it does not create another renderer or replace the universe.
 
 There are 21 stages across four lessons: nine in Our Solar System and four each in Inside the Sun, Inside the Planets and Beyond Our Solar System. Sixteen questions give immediate explanations and allow a learner to retry. This is guided learning rather than a timed exam or competitive score system.
 
@@ -20,6 +20,7 @@ On desktop, drag the reader’s left divider to resize it. Focus the divider and
 
 ## Pause, resume and recover
 
+- **Minimize** folds the reader away while you explore. Use the lesson map to see your place in the journey.
 - **Pause lesson** keeps the lesson at its current stage while allowing exploration.
 - **Resume lesson** continues an unfinished saved attempt. The library's **Resume** control has the same purpose; **Review completion** opens the summary when the current attempt is already complete.
 - **Lesson library** returns to the lesson list without deleting the current progress.
