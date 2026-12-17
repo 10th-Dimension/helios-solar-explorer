@@ -309,6 +309,7 @@ type StellarTravelTransition = {
   arcDirection: THREE.Vector3;
   targetId: string;
   catalogDistanceLightYears: number;
+  startReveals: ReadonlyMap<string, { reveal: number; scaleOffset: number }>;
   arrivalStandOff: number;
   modelStartDistance: number;
   lastProgressAt: number;
@@ -1053,6 +1054,15 @@ export default function SolarSystemScene({
       arcDirection,
       targetId,
       catalogDistanceLightYears: catalogDistance,
+      // A replacement flight starts from the detail actually on screen,
+      // including a partially completed handoff to a nearby system.
+      startReveals: new Map(Array.from(runtime.stellarGroups, ([id, star]) => {
+        const reveal = Number(star.userData.stellarReveal ?? 0);
+        // Manual zoom damps the mesh scale independently from its optical
+        // reveal. Carry that difference into the flight instead of snapping.
+        const scale = reveal > 0.001 ? star.userData.systemGroup?.scale.x : undefined;
+        return [id, { reveal, scaleOffset: (scale ?? reveal) - reveal }] as const;
+      })),
       arrivalStandOff,
       modelStartDistance: Math.max(
         1,
@@ -4023,6 +4033,10 @@ export default function SolarSystemScene({
           group.visible = id === 'sun' || runtime.stellarBlend < 0.96;
       });
       let carriedStellarMarker = false;
+      const handoff = runtime?.stellarTravel;
+      const flightBlend = handoff
+        ? THREE.MathUtils.smoothstep(now - handoff.startAt, 0, handoff.duration)
+        : 0;
       stellarGroups.forEach((group, id) => {
         const object = group.userData.stellarObject as StellarObjectRecord;
         const glowMaterial = group.userData
@@ -4044,14 +4058,21 @@ export default function SolarSystemScene({
           runtime?.stellarTravel?.targetId === id;
         const systemGroup = group.userData.systemGroup as
           THREE.Group | undefined;
-        const navigation =
-          destination && (ownedAnchor || group.userData.presentedStellarHost)
-            ? destinationSystemNavigation(destination, hostDistance)
-            : null;
-        // Let a departing visible star fade by distance, not the instant its
-        // selection is cleared. Make no additional systems visible by proximity.
-        const systemReveal = navigation?.reveal ?? 0;
-        group.userData.presentedStellarHost = systemReveal > 0.001;
+        // Close catalog anchors can sit inside each other's schematic detail
+        // radius. Transfer local detail during the flight, not by proximity
+        // alone. A manual departure still follows the original distance fade.
+        const retained = !arrivedStellarRef.current ? (group.userData.stellarReveal ?? 0) : 0;
+        const start = handoff?.startReveals.get(id);
+        const share = handoff
+          ? THREE.MathUtils.lerp(
+              start?.reveal ?? 0, Number(handoff.targetId === id), flightBlend,
+            )
+          : ownedAnchor ? 1 : retained;
+        const navigation = destination && (ownedAnchor || share > 0.001)
+          ? destinationSystemNavigation(destination, hostDistance)
+          : null;
+        const systemReveal = Math.min(share, navigation?.reveal ?? 0);
+        group.userData.stellarReveal = systemReveal;
         const markerBlend = stellarAnchorMarkerBlend(
           blend,
           ownedAnchor,
@@ -4061,14 +4082,14 @@ export default function SolarSystemScene({
         carriedStellarMarker ||= markerBlend > blend && markerBlend > 0.01;
         group.visible = markerBlend > 0.01;
         if (systemGroup) {
-          systemGroup.scale.setScalar(
-            stellarSystemVisualScale(
-              systemReveal,
-              systemGroup.scale.x,
-              delta,
-              runtime?.stellarTravel?.targetId === id,
-            ),
-          );
+          // Without a flight or an owner, cancellation can hold or recede
+          // the departing mesh, but must not resume its old inward zoom.
+          const scaleGoal = !handoff && !ownedAnchor
+            ? Math.min(systemReveal, systemGroup.scale.x)
+            : systemReveal + (start?.scaleOffset ?? 0) * (1 - flightBlend);
+          systemGroup.scale.setScalar(stellarSystemVisualScale(
+            scaleGoal, systemGroup.scale.x, delta, Boolean(handoff),
+          ));
         }
         const markerReveal = stellarPhotosphereBlend(
           systemReveal,
