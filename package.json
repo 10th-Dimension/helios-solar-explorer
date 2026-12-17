@@ -50,7 +50,7 @@
     "test:nebula-composite": "node --experimental-strip-types scripts/verify-nebula-composite.mjs",
     "test:appearance": "node --experimental-strip-types scripts/verify-celestial-appearance.mjs && node --experimental-strip-types scripts/verify-planet-appearance.mjs && node --experimental-strip-types scripts/verify-exoplanet-fields.mjs && node --experimental-strip-types scripts/verify-neighborhood-appearance.mjs && node --experimental-strip-types scripts/verify-stellar-label-occlusion.mjs && node --experimental-strip-types scripts/verify-stellar-overview.mjs",
     "test:inspection": "node --experimental-strip-types scripts/verify-solar-inspection.mjs",
-    "test:destination-navigation": "node --experimental-strip-types scripts/verify-destination-navigation.mjs",
+    "test:destination-navigation": "node --experimental-strip-types scripts/verify-destination-navigation.mjs && node --experimental-strip-types scripts/verify-stellar-host-handoff.mjs",
     "test:galaxy-identities": "node --experimental-strip-types scripts/verify-galaxy-identities.mjs",
     "test:focus-release": "node --experimental-strip-types scripts/verify-focus-release.mjs",
     "test:atlas-intent": "node --experimental-strip-types scripts/verify-atlas-navigation-intent.mjs",

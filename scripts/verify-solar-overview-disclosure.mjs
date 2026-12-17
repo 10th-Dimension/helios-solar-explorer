@@ -6,7 +6,7 @@ import * as jsx from 'react/jsx-runtime';
 import postcss from 'postcss';
 
 const source = readFileSync(
-  new URL('../app/page.tsx', import.meta.url),
+  process.argv[2] ?? new URL('../app/page.tsx', import.meta.url),
   'utf8',
 );
 const ast = ts.createSourceFile(
@@ -150,6 +150,50 @@ function harness() {
   h.render();
   return h;
 }
+// The star in the selection card can differ from the system in the scene.
+{
+  const u = harness();
+  const count = new Map();
+  for (const planet of imports['./exoplanets'].exoplanets) {
+    if (planet.status === 'CONFIRMED')
+      count.set(planet.hostStarId, (count.get(planet.hostStarId) ?? 0) + 1);
+  }
+  function check(selected, arrived) {
+    u.set('spatialScale', arrived ? 'STELLAR_SYSTEM' : 'LOCAL_STELLAR');
+    u.set('arrivedStellarId', arrived);
+    u.set('selectedStellarId', selected);
+    const dock = byClass(u.render(), 'anchor-object-dock');
+    assert.ok(dock, selected);
+    const paragraph = nodes(byClass(dock, 'anchor-science')).find((n) => n.type === 'p');
+    const suffix = normalize(paragraph).match(/(\d+) CONFIRMED PLANETS$/)?.[1] ?? null;
+    assert.equal(
+      suffix, count.has(selected) ? String(count.get(selected)) : null,
+      `${selected} selected while at ${arrived ?? 'the neighborhood'}: use the selected star's confirmed-planet count`,
+    );
+    if (arrived) {
+      const { name } = imports['./destinationSystems'].getDestinationSystemByAnchor(arrived);
+      assert.equal(
+        byClass(dock, 'destination-system-intro').props['aria-label'],
+        name + ' destination system',
+      );
+    }
+  }
+  const alpha = 'alpha-centauri-a';
+  const proxima = 'proxima-centauri';
+  check(alpha, proxima);
+  check(proxima, alpha);
+  let audited = 0;
+  for (const star of imports['./stellar'].localStellarObjects) {
+    if (star.id === 'sol') continue;
+    const differentHost = star.id === proxima ? 'yz-ceti' : proxima;
+    for (const arrived of [null, star.id, differentHost]) {
+      check(star.id, arrived);
+      audited += 1;
+    }
+  }
+  console.log(`PASS selected-star planet subtitle: ${audited} card states plus both Alpha/Proxima directions. No count for an unlisted host; separate destination narrative still belongs to the current arrival.`);
+}
+
 const h = harness();
 let tree = h.render();
 const modeWidget = (view) => nodes(view).find((n) => n.type === cameraModeMarker);

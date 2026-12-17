@@ -1124,9 +1124,9 @@ export default function Home() {
       arrivedStellarId ? (getStellarObject(arrivedStellarId) ?? null) : null,
     [arrivedStellarId],
   );
-  const destinationPlanets = useMemo(
-    () => (arrivedStellarId ? exoplanetsForHost(arrivedStellarId) : []),
-    [arrivedStellarId],
+  const selectedStarPlanetCount = useMemo(
+    () => (selectedStellarId ? exoplanetsForHost(selectedStellarId).length : 0),
+    [selectedStellarId],
   );
   const destinationSystem = useMemo(
     () => getDestinationSystemByAnchor(arrivedStellarId) ?? null,
@@ -2966,8 +2966,8 @@ export default function Home() {
                     {STELLAR_EPOCH_POLICY.frame}{' '}
                     {STELLAR_EPOCH_POLICY.referenceEpoch} → {stellarEpoch}{' '}
                     LINEAR MOTION · APPEARANCE ILLUSTRATIVE
-                    {destinationPlanets.length
-                      ? ` · ${destinationPlanets.length} CONFIRMED PLANETS`
+                    {selectedStarPlanetCount
+                      ? ` · ${selectedStarPlanetCount} CONFIRMED PLANETS`
                       : ''}
                   </p>
                   {destinationSystem && (
