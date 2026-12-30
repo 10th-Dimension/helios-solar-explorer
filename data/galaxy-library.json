@@ -2440,7 +2440,7 @@
           "upper": 12
         },
         "sources": [
-          "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+          "https://iopscience.iop.org/article/10.1086/367595",
           "https://esahubble.org/images/heic0710a/"
         ]
       },
@@ -2451,11 +2451,11 @@
         "method": "Hubble resolved gas kinematics",
         "publicationYear": null,
         "sources": [
-          "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D"
+          "https://iopscience.iop.org/article/10.1086/367595"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Hubble resolved gas kinematics. [Research record](https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D)",
+      "evidence": "Hubble resolved gas kinematics. [Research record](https://iopscience.iop.org/article/10.1086/367595)",
       "references": [
         {
           "url": "https://esahubble.org/images/heic0710a/",
@@ -2471,7 +2471,7 @@
           "value": 2.8,
           "unit": "AU",
           "source_urls": [
-            "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+            "https://iopscience.iop.org/article/10.1086/367595",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
             "https://arxiv.org/abs/1906.11243"
           ],
@@ -2484,7 +2484,7 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+              "https://iopscience.iop.org/article/10.1086/367595",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
               "https://arxiv.org/abs/1906.11243"
             ]
@@ -2494,7 +2494,7 @@
           "value": 18,
           "unit": "dimensionless",
           "source_urls": [
-            "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+            "https://iopscience.iop.org/article/10.1086/367595",
             "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
@@ -2506,7 +2506,7 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2003AJ....125.1226D",
+              "https://iopscience.iop.org/article/10.1086/367595",
               "https://arxiv.org/abs/2311.08680"
             ]
           }
@@ -2764,7 +2764,7 @@
         "unit": "million light-years",
         "range": null,
         "sources": [
-          "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+          "https://iopscience.iop.org/article/10.1086/374862",
           "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/"
         ]
       },
@@ -2779,11 +2779,11 @@
         "method": "Nearly Keplerian water-maser disk",
         "publicationYear": null,
         "sources": [
-          "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/"
+          "https://iopscience.iop.org/article/10.1086/374862"
         ]
       },
       "alternativeMasses": [],
-      "evidence": "Nearly Keplerian water-maser disk. [Research record](https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/), [host imagery](https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/)",
+      "evidence": "Nearly Keplerian water-maser disk. [Research record](https://iopscience.iop.org/article/10.1086/374862), [host imagery](https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/)",
       "references": [
         {
           "url": "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/",
@@ -2799,7 +2799,7 @@
           "value": 0.067,
           "unit": "AU",
           "source_urls": [
-            "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+            "https://iopscience.iop.org/article/10.1086/374862",
             "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
             "https://arxiv.org/abs/1906.11243"
           ],
@@ -2812,7 +2812,7 @@
           "method": {
             "value": "4GM/c^2, using the source-specific mass and report rounding",
             "source_urls": [
-              "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+              "https://iopscience.iop.org/article/10.1086/374862",
               "https://imagine.gsfc.nasa.gov/science/objects/black_holes2.html",
               "https://arxiv.org/abs/1906.11243"
             ]
@@ -2822,7 +2822,7 @@
           "value": 0.43,
           "unit": "dimensionless",
           "source_urls": [
-            "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+            "https://iopscience.iop.org/article/10.1086/374862",
             "https://arxiv.org/abs/2311.08680"
           ],
           "range": null,
@@ -2834,7 +2834,7 @@
           "method": {
             "value": "Physical mass/diameter ratio to 4,000,000 solar masses, rounded as in the source report",
             "source_urls": [
-              "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+              "https://iopscience.iop.org/article/10.1086/374862",
               "https://arxiv.org/abs/2311.08680"
             ]
           }
@@ -3469,7 +3469,7 @@
         "unit": "million light-years",
         "range": null,
         "sources": [
-          "https://research-repository.uwa.edu.au/en/publications/a-warped-accretion-disk-and-wide-angle-outflow-in-the-inner-parse/",
+          "https://iopscience.iop.org/article/10.1086/374862",
           "https://science.nasa.gov/asset/webb/circinus-galaxy-hubble-and-webb/"
         ]
       },

@@ -1,6 +1,6 @@
 # Running a separate Helios 2.0 staging site
 
-This repository runs the full Helios application, including the Universe atlas and guided lessons, without the author's hosting project, credentials, application account or database.
+This repository runs the full Helios application, including the Universe atlas and independent science stories, without the author's hosting project, credentials, application account or database.
 
 These steps create a separate staging copy. They leave the [public Helios site](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/) unchanged. Future merges/releases/hosting changes must follow the owner’s current instructions.
 
@@ -19,7 +19,7 @@ npm run build
 npm start -- --hostname 127.0.0.1 --port 3001
 ```
 
-Open the address printed by the server. Test an Education lesson, its text alternative, quiz feedback, source inspection, an interior, stellar travel, returning Home and free exploration. Open **Universe → Destinations**, visit Sombrero and return to your previous view. Recheck using the classroom's keyboard, viewport and motion settings. Record failures instead of treating a successful build as a browser pass.
+Open the address printed by the server. Test the nine-story Education library, complete reading with and without WebGL, optional answer feedback, source inspection, scene visit and return, an interior, stellar travel, returning Home and free exploration. Open **Universe → Destinations**, visit Sombrero and return to your previous view. Recheck using the classroom's keyboard, viewport and motion settings. Record failures instead of treating a successful build as a browser pass.
 
 Review dependency findings separately. The historical public-release audit describes an older snapshot; use [the Education security review](../EDUCATION_SECURITY.md), [candidate validation evidence](../EDUCATION_VALIDATION.md) and the current audit output for this candidate.
 
@@ -35,7 +35,7 @@ For a Node staging host:
 4. Configure TLS, logs without personal/student data, request/body/time limits and a rollback to the previous staging image or commit.
 5. Review security headers at the hosting layer. Typical goals include `X-Content-Type-Options: nosniff`, a suitable `Referrer-Policy` and framing restrictions appropriate to classroom embedding. Test an application-specific Content Security Policy against bundled scripts, styles, font loading and source links rather than copying an untested strict policy.
 6. Do not commit provider secrets, hosting identities, `.env` files or credentials. None is required by the educational application itself. Public metadata settings must never contain secrets.
-7. Verify public routes and assets, Education completion/resume, source links, camera recovery, keyboard operation and a missing route on the actual staging URL. Check the response headers separately.
+7. Verify public routes and assets, Education reading, answer feedback and scene return, source links, camera recovery, keyboard operation and a missing route on the actual staging URL. Check the response headers separately.
 
 Keep the non-production service private or unlisted until its intended access and cost are approved. A source PR is not a deployed demo. If the provider needs new credentials, payment, a new account or an audience decision, stop that deployment step and request the specific missing authority while retaining the ready source and local verification.
 

@@ -188,8 +188,8 @@ const atmosphereProfiles: Record<string, { color: string; density: number; width
   mars: { color: '#ce8861', density: 0.19, width: 3.8, sunset: '#8bb7d2' },
   jupiter: { color: '#c1a78d', density: 0.16, width: 3.8, sunset: '#b28061' },
   saturn: { color: '#d6c295', density: 0.16, width: 3.8, sunset: '#b99156' },
-  uranus: { color: '#86d8dc', density: 0.22, width: 3.4, sunset: '#6cb7ca' },
-  neptune: { color: '#5086dc', density: 0.23, width: 3.6, sunset: '#657fae' },
+  uranus: { color: '#a1cdd4', density: 0.19, width: 3.4, sunset: '#82b4c3' },
+  neptune: { color: '#87b5cd', density: 0.18, width: 3.6, sunset: '#739dbb' },
 };
 
 /** Back-facing thin shell; recommended 1.018 Earth, 1.008 Mars, 1.025 Venus. */
@@ -353,6 +353,9 @@ export function createCoronaMaterial(tint: THREE.ColorRepresentation = '#f6c99f'
 
 /** RingGeometry lies in local XY. Supply absolute local inner/outer radii. */
 export function createRingMaterial(id: string, inner: number, outer: number) {
+  // Uranus: these are three illustrative groups, not a full occultation
+  // model. Keep the faint, dark rings neutral and narrower than their pick
+  // meshes. https://science.nasa.gov/photojournal/uranus-rings/
   return makeMaterial(`Helios ${id} particulate rings`, noiseShader + /* glsl */ `
     uniform float uInnerRadius;
     uniform float uOuterRadius;
@@ -362,17 +365,22 @@ export function createRingMaterial(id: string, inner: number, outer: number) {
     void main() {
       float radius = length(vLocalPosition.xy);
       float t = (radius - uInnerRadius) / max(uOuterRadius - uInnerRadius, 0.001);
-      float grain = noise3(vec3(radius * 240.0, 1.0, 0.0));
-      float bands = 0.63 + 0.22 * sin(radius * 113.0) + (grain - 0.5) * 0.18;
-      float edge = smoothstep(0.0, 0.015, t) * (1.0 - smoothstep(0.985, 1.0, t));
+      // Radial frequencies above one cycle per two pixels shimmer on rotation.
+      float footprint = fwidth(radius);
+      float resolved = 1.0 - smoothstep(0.18, 0.5, footprint * 240.0);
+      float grain = (noise3(vec3(radius * 240.0, 1.0, 0.0)) - 0.5) * resolved;
+      float bands = 0.63 + 0.10 * sin(radius * 113.0) * exp(-pow(footprint * 113.0, 2.0)) + 0.12 * grain;
+      float w = clamp(fwidth(t) * 0.55, 0.025, 0.5);
+      float edge = smoothstep(0.22-w, 0.22+w, t) - smoothstep(0.78-w, 0.78+w, t);
       vec3 sunDirection = normalize(uSunPosition - vWorldPosition);
       vec3 toCenter = uPlanetCenter - vWorldPosition;
       float alongRay = dot(toCenter, sunDirection);
       float closest = length(toCenter - sunDirection * max(alongRay, 0.0));
       float shadow = alongRay > 0.0 ? smoothstep(uPlanetRadius * 0.94, uPlanetRadius * 1.03, closest) : 1.0;
-      float illumination = 0.10 + abs(dot(normalize(vWorldNormal), sunDirection)) * 0.75;
-      vec3 color = uRingColor * illumination * mix(0.035, 1.0, shadow) * bands;
-      gl_FragColor = vec4(color, edge * (0.52 + grain * 0.22) * uOpacity);
+      float illumination = 0.18 + sqrt(abs(dot(normalize(vWorldNormal), sunDirection))) * 0.72;
+      vec3 neutral = vec3(dot(uRingColor, vec3(0.2126, 0.7152, 0.0722)));
+      vec3 color = mix(uRingColor, neutral, 0.86) * illumination * mix(0.035, 1.0, shadow) * bands;
+      gl_FragColor = vec4(color, edge * (0.75 + grain * 0.10) * uOpacity);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }

@@ -319,6 +319,8 @@ for (const aspect of aspects)
       r.renderOriginOffset.copy(offset);
       r.camera.position.set(600, 500, 1000).sub(offset);
       r.controls.target.copy(offset).negate();
+      let wheelClears = 0;
+      r.clearPendingWheel = () => { wheelClears += 1; };
       let hover = 'previous-world',
         callback = null;
       const context = {
@@ -345,6 +347,7 @@ for (const aspect of aspects)
         Object.values(declarations).join('\n') + '\n(' + effect + ')()',
         context,
       );
+      assert.equal(wheelClears, targetId === null ? 1 : 0, 'Only Home clears queued zoom');
       assert.equal(hover, null);
       assert.equal(context.hoveredStellarRef.current, null);
       assert.ok(r.transition?.solarPath?.length >= 2);

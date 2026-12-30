@@ -17,7 +17,9 @@ test.describe('phone control hub', () => {
       'Two-contact input uses Chromium touch emulation',
     );
     await page.goto('/');
-    const hub = page.locator('.phone-hub-toggle');
+    const hub = page.locator(
+      '.explore-hud .phone-hub-toggle:visible, .galaxy-header .phone-hub-toggle:visible',
+    );
     const scene = page.locator('.solar-scene');
     const session = await page.context().newCDPSession(page);
     async function pinch(key: string) {
@@ -48,10 +50,15 @@ test.describe('phone control hub', () => {
       ).toEqual([1, 0]);
     }
     await expect(hub).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('.explore-hud')).toBeHidden();
+    await expect(page.locator('.explore-hud')).toBeVisible();
+    await expect(page.locator('#local-tools')).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Show Info', exact: true }),
+    ).toBeVisible();
     await pinch('data-local-camera');
-    await hub.tap();
+    // Travel is a peer of All Controls, not nested in it.
     await page.getByRole('button', { name: 'Travel', exact: true }).tap();
+    await expect(hub).toHaveAttribute('aria-expanded', 'false');
     await page.locator('#universe-entry').tap();
     await expect(page.locator('.galaxy-status')).toContainText('Exploring');
     await expect(hub).toHaveAttribute('aria-expanded', 'false');
@@ -67,21 +74,26 @@ test.describe('phone control hub', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.locator('.phone-hub-toggle').tap();
-    await page.locator('.system-intro summary').first().tap();
+    await page.locator('.explore-hud .phone-hub-toggle').tap();
+    await expect(page.locator('#local-tools')).toBeVisible();
     await page.getByRole('button', { name: 'EDUCATION', exact: true }).tap();
-    await expect(page.locator('.explore-hud')).toBeHidden();
-    await page
-      .getByRole('button', { name: /Start lesson/i })
-      .first()
-      .tap();
-    await expect(page.locator('.education-panel')).toContainText(
-      'Start at Home',
-    );
+    await expect(page.locator('#local-tools')).toBeHidden();
+    const panel = page.getByRole('complementary', { name: 'Education Mode' });
+    await expect(panel.locator('[data-reading-id]')).toHaveCount(9);
+    await panel.locator('[data-reading-id="solar-scales"]').tap();
+    await expect(
+      panel.getByRole('article', { name: 'Our Solar System', exact: true }),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole('heading', {
+        name: 'A planet smaller than a pinhead',
+        exact: true,
+      }),
+    ).toBeVisible();
   });
 });
 
-test('a narrow tablet window keeps the full toolbar', async ({
+test('a narrow tablet window uses the same compact controls without opening hidden tools', async ({
   browser,
   baseURL,
 }) => {
@@ -96,7 +108,15 @@ test('a narrow tablet window keeps the full toolbar', async ({
     await expect(
       page.getByRole('button', { name: 'Travel', exact: true }),
     ).toBeVisible();
-    await expect(page.locator('.phone-hub-toggle')).toHaveCount(0);
+    const hub = page.locator('.explore-hud .phone-hub-toggle');
+    await expect(hub).toBeVisible();
+    await expect(hub).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#local-tools')).toBeHidden();
+    await page.getByRole('button', { name: 'Travel', exact: true }).click();
+    const routes = page.getByRole('group', { name: 'Travel by scale' });
+    await expect(routes).toBeVisible();
+    await expect(routes.getByRole('button')).toHaveCount(6);
+    await expect(hub).toHaveAttribute('aria-expanded', 'false');
   } finally {
     await page.close();
   }

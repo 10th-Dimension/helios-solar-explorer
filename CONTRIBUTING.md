@@ -1,6 +1,6 @@
 # Contributing to Helios
 
-For an overview of the Solar System, nearby stars and Universe atlas, start with [Architecture](docs/ARCHITECTURE.md). For guided lessons, read [the lesson contributor guide](docs/education/CONTRIBUTING_LESSONS.md) and [the scientific audit](docs/SCIENCE_AUDIT.md). Preserve claim/source IDs, confidence, separate source dates and raw snapshots. Scientific-correction and education/accessibility issue forms are available.
+For an overview of the Solar System, nearby stars and Universe atlas, start with [Architecture](docs/ARCHITECTURE.md). For independent science stories, read [the lesson contributor guide](docs/education/CONTRIBUTING_LESSONS.md#current-reading-library) and [the scientific audit](docs/SCIENCE_AUDIT.md). Preserve claim/source IDs, confidence, separate source dates and raw snapshots. Scientific-correction and education/accessibility issue forms are available.
 
 Open an issue before a large architectural change, new object class or catalog refresh. Describe the user problem, evidence and acceptance checks. Bug reports should include browser/OS, viewport, graphics tier and reproduction steps. Sanitize screenshots and logs.
 

@@ -5,7 +5,7 @@ import ts from 'typescript';
 import * as jsx from 'react/jsx-runtime';
 import {checkedObservation,playbackStep} from '../app/observedWeather.ts';
 import {claimsForContext,claimsById,confidenceExplanations,scientificSources,verificationExplanations} from '../app/science.ts';
-import {getStellarObject,localStellarObjects} from '../app/stellar.ts';
+import {localStellarObjects,stellarObjects,stellarSourceRecordHref} from '../app/stellar.ts';
 const archive=JSON.parse(readFileSync(new URL('../data/observed-weather.json',import.meta.url),'utf8'));
 function harness(filename,name,dependencies={}){
  const src=readFileSync(new URL(`../app/${filename}`,import.meta.url),'utf8');
@@ -44,6 +44,8 @@ for(const condition of ['reduce','hidden','change']){
 }
 console.log('Production weather controls: play/pause/replay, previous/next bounds, scrub, missing image, hidden document and reduced-motion stop pass with controlled time/media.');
 
+const stellarPaths=new Map(stellarObjects.filter(star=>star.astrometry).map(star=>['simbad.'+star.id,stellarSourceRecordHref(star.id)]));
+const recordsSeen=new Set();
 let inspected=0,links=0;
 for(const claim of Object.values(claimsById)){
  const h=harness('SourceInspector.tsx','SourceInspector',{claimsForContext,claimsById,confidenceExplanations,scientificSources,verificationExplanations});
@@ -51,25 +53,27 @@ for(const claim of Object.values(claimsById)){
  const detail={open:true};t.props.onToggle({target:detail,currentTarget:detail});t=h.render({claimIds:[claim.id]});
  assert.equal(nodes(t,n=>n.type==='h4').map(text)[0],claim.title);if(claim.value===null)assert.match(text(t),/Unknown [—-] not supplied/);
  const refs=nodes(t,n=>n.type==='a');
- for(const ref of refs){
-  const href=ref.props.href;
-  if(href.startsWith('/source-record/')){
-   const prefix='simbad.';
-   const cited=claim.sourceIds.find(id=>id.startsWith(prefix)&&scientificSources[id].url===href);
-   assert.ok(cited, 'A same-origin record must be an exact source for this claim');
-   const star=getStellarObject(cited.slice(prefix.length));
-   assert.ok(star?.astrometry, 'The cited star must have published astrometry');
-   assert.equal(href,'/source-record/'+encodeURIComponent(star.id));
-  }else{
-   assert.match(href,/^https:\/\//);
-  }
-  assert.equal(ref.props.target,'_blank');
-  assert.match(ref.props.rel,/noopener/);
+ assert.equal(refs.length,claim.sourceIds.length,claim.id+' reference count');
+ for(const [index,ref] of refs.entries()){
+   const id=claim.sourceIds[index];
+   const href=ref.props.href;
+   assert.equal(href,scientificSources[id].url,id);
+   if(stellarPaths.has(id)){
+     assert.equal(href,stellarPaths.get(id),id+' maps to its own record');
+     assert.equal(href,'/source-record/'+encodeURIComponent(id.slice('simbad.'.length)));
+     assert.match(text(ref),/opens in a dialog/);
+     recordsSeen.add(href);
+   }else{
+     assert.match(href,/^https:\/\//);assert.equal(new URL(href).protocol,'https:');
+     assert.match(text(ref),/opens in a new tab/);
+   }
+   assert.equal(ref.props.target,'_blank');assert.match(ref.props.rel,/\bnoopener\b/);assert.match(ref.props.rel,/\bnoreferrer\b/);
  }
  links+=refs.length;
  t.props.onToggle({target:{open:false},currentTarget:detail});t=h.render({claimIds:[claim.id]});assert.equal(nodes(t,n=>n.type==='article').length,1,'Nested disclosure must not collapse the parent inspector');
  detail.open=false;t.props.onToggle({target:detail,currentTarget:detail});t=h.render({claimIds:[claim.id]});assert.equal(nodes(t,n=>n.type==='article').length,0);inspected++;
 }
+assert.equal(recordsSeen.size,stellarPaths.size,'Every stellar source record was rendered');
 console.log(`Production evidence disclosure: all ${inspected} claim rows open/close without nested-toggle corruption; ${links} rendered reference links have safe destinations/targets. Remote page availability is not asserted.`);
 
 const perf=harness('PerformancePanel.tsx','PerformancePanel');tree=perf.render();button(tree,'Record local resources').props.onClick();tree=perf.render();for(let i=0;i<305;i++)perf.sample();tree=perf.render();assert.equal(perf.state[2].length,300);

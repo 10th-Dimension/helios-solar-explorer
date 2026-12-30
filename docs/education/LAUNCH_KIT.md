@@ -1,6 +1,6 @@
 # Education 1.0 launch kit (archive)
 
-These original drafts describe Helios before the Universe atlas. See the [current overview](../../README.md) for Helios 2.0 and the [Education guide](README.md) for the public lessons.
+These original drafts describe Helios before the Universe atlas. See the [current overview](../../README.md) for Helios 2.0 and the [Education guide](README.md#current-reader-guide) for the nine-story reader in this checkout.
 
 Drafts for owner review. These materials have not been posted or sent. Replace any release-candidate wording only after the intended release is approved. Do not insert a demo link until the deployment and URL have actually been verified.
 

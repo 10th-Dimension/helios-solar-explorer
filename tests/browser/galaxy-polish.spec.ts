@@ -229,17 +229,41 @@ test('@webgl galaxy polish Atlas remains readable on desktop and compact DPR1/2 
     try {
       await p.goto('/');
       await expect(scene(p)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
-      await p
-        .getByRole('combobox', { name: 'Graphics quality' })
-        .selectOption(view.graphics);
+      const phoneHub = p.locator('.explore-hud .phone-hub-toggle');
+      if (view.width <= 550) await expect(phoneHub).toBeVisible();
+      if (await phoneHub.isVisible()) {
+        if ((await phoneHub.getAttribute('aria-expanded')) !== 'true')
+          await phoneHub.click();
+        await expect(phoneHub).toHaveAttribute('aria-expanded', 'true');
+        await expect(p.locator('#local-tools')).toBeVisible();
+      }
+      const quality = p.getByRole('combobox', { name: 'Graphics quality' });
+      await expect(quality).toBeVisible();
+      await quality.selectOption(view.graphics);
+      await expect(quality).toHaveValue(view.graphics);
       await openUniverseTravel(p);
       await p
         .locator('.scale-route-controls')
         .getByRole('button', { name: /^Milky Way$/i })
         .click();
       await arrived(p, 'milky-way');
+      await expect(scene(p)).toHaveAttribute(
+        'data-galaxy-quality',
+        view.graphics === 'ULTRA' ? 'DETAIL' : 'ECONOMY',
+      );
       await openUniverseControls(p);
       await p.getByRole('button', { name: /Wider view/, exact: true }).click();
+      await arrived(p, 'atlas');
+      // The real compact Wider View action may leave the tools open. Capture
+      // the Atlas itself with those temporary tools closed (desktop untouched).
+      const atlasHub = p.locator('.galaxy-header .phone-hub-toggle');
+      if (view.width <= 550) await expect(atlasHub).toBeVisible();
+      if (await atlasHub.isVisible()) {
+        if ((await atlasHub.getAttribute('aria-expanded')) === 'true')
+          await atlasHub.click();
+        await expect(atlasHub).toHaveAttribute('aria-expanded', 'false');
+        await expect(p.locator('#atlas-tools')).toBeHidden();
+      }
       await arrived(p, 'atlas');
       await expect(p.locator('canvas')).toHaveCount(1);
       await p.waitForTimeout(250);

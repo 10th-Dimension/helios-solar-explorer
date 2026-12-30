@@ -13,6 +13,28 @@ import {
 import { atlasToGalactic, localFrameRotation } from '../../app/ScaleBridge';
 import * as THREE from 'three';
 const h = (p: Page) => p.locator('.solar-scene');
+// These real compact disclosures are independent of Travel and each other.
+async function compactTools(page: Page, domain: 'local' | 'atlas') {
+  const header = page.locator(
+    domain === 'local' ? '.explore-hud' : '.galaxy-header',
+  );
+  const hub = header.locator('.phone-hub-toggle');
+  const compact = await page.evaluate(
+    () =>
+      matchMedia('(max-width: 550px)').matches ||
+      (matchMedia('(pointer: coarse)').matches &&
+        Math.min(screen.width, screen.height) <= 550),
+  );
+  if (compact) await expect(hub).toBeVisible();
+  if (!(await hub.isVisible())) return false;
+  if ((await hub.getAttribute('aria-expanded')) !== 'true') await hub.click();
+  await expect(hub).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.locator(domain === 'local' ? '#local-tools' : '#atlas-tools'),
+  ).toBeVisible();
+  return true;
+}
+
 async function arrived(p: Page, id: string) {
   await expect(h(p)).toHaveAttribute('data-galaxy-view', id);
   await expect(h(p)).toHaveAttribute('data-galaxy-target', '');
@@ -22,9 +44,11 @@ async function ready(p: Page, reduced = true) {
   await p.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await p.goto('/');
   await expect(h(p)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
-  await p
-    .getByRole('combobox', { name: 'Graphics quality' })
-    .selectOption('BALANCED');
+  await compactTools(p, 'local');
+  const quality = p.getByRole('combobox', { name: 'Graphics quality' });
+  await expect(quality).toBeVisible();
+  await quality.selectOption('BALANCED');
+  await expect(quality).toHaveValue('BALANCED');
   await openUniverseTravel(p);
   await p
     .locator('.scale-route-controls')
@@ -33,6 +57,9 @@ async function ready(p: Page, reduced = true) {
   await arrived(p, 'milky-way');
 }
 async function visit(p: Page, g: GalaxyRecord) {
+  // Each compact visit closes All Controls; the next Destinations action
+  // must reopen the real atlas tools, not a hidden peer of Travel.
+  await compactTools(p, 'atlas');
   await p
     .getByRole('button', {
       name: `Destinations ${galaxyCatalog.length}`,
@@ -173,8 +200,22 @@ test('@webgl library every61 destination remains reachable at390x844 and atlas f
   test.setTimeout(360000);
   await page.setViewportSize({ width: 390, height: 844 });
   await ready(page);
-  for (const g of galaxyCatalog) {
+  for (const [index, g] of galaxyCatalog.entries()) {
+    const started = Date.now();
+    console.log(
+      'LIBRARY_MOBILE_START',
+      index + 1,
+      g.id,
+      new Date(started).toISOString(),
+    );
     await visit(page, g);
+    console.log(
+      'LIBRARY_MOBILE_ARRIVED',
+      index + 1,
+      g.id,
+      Date.now() - started,
+      'ms',
+    );
     await bounded(page);
     await expect(h(page)).toHaveAttribute(
       'data-galaxy-nucleus-visibility',
@@ -183,12 +224,28 @@ test('@webgl library every61 destination remains reachable at390x844 and atlas f
     await openUniverseControls(page);
     await page.getByRole('button', { name: /Wider view/, exact: true }).click();
     await arrived(page, g.parent ?? 'atlas');
-    console.log('LIBRARY_MOBILE_PASS', g.id);
+    console.log(
+      'LIBRARY_MOBILE_PASS',
+      index + 1,
+      g.id,
+      Date.now() - started,
+      'ms',
+    );
   }
   const g = galaxyCatalog.find((g) => g.id === 'm81')!;
   await visit(page, g);
   await openUniverseControls(page);
   await page.getByRole('button', { name: /Wider view/, exact: true }).click();
+  await arrived(page, 'atlas');
+  // Wider view is behind All Controls on a phone but it need not close the
+  // panel. Test the atlas labels themselves, not the temporary tool overlay.
+  const atlasHub = page.locator('.galaxy-header .phone-hub-toggle');
+  if (await atlasHub.isVisible()) {
+    if ((await atlasHub.getAttribute('aria-expanded')) === 'true')
+      await atlasHub.click();
+    await expect(atlasHub).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#atlas-tools')).toBeHidden();
+  }
   await arrived(page, 'atlas');
   for (const size of [
     { width: 390, height: 844 },

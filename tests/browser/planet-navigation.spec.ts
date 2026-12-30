@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rememberActualHome, actualHomeCamera } from './home-oracle';
 import { solarSystem } from '../../app/spatial';
 import { solarInspectionNavigation } from '../../app/solarInspection';
+import { revealHomeTools } from './universe-science';
 import { worlds } from '../../app/worlds';
 
 type Vector = [number, number, number];
@@ -20,6 +22,9 @@ const direction = (pose: Pose): Vector => {
   return v.map((n) => n / size) as Vector;
 };
 const orbitDistance = (pose: Pose) => separation(pose.camera, pose.target);
+// Preserve the previous approximately 1.26x out-and-back gesture effect,
+// rather than replaying obsolete direct-Three deltas above the new cap.
+const orbitNudgePixels = (100 * Math.log(1.26)) / Math.log(1.45);
 
 async function pose(page: Page): Promise<Pose> {
   return scene(page).evaluate((element) => {
@@ -48,6 +53,7 @@ async function ready(page: Page, reduced = false) {
   await expect(scene(page)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
   await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
   await expect(page.locator('canvas')).toHaveCount(1);
+  await rememberActualHome(page);
   return errors;
 }
 
@@ -65,10 +71,21 @@ async function contextVisible(page: Page) {
 
 async function approach(page: Page, id: string) {
   const world = worlds.find((item) => item.id === id)!;
+  await revealHomeTools(page);
   await page.getByRole('button', { name: 'WORLDS', exact: true }).click();
   await page
     .getByRole('button', { name: 'Travel to ' + world.name, exact: true })
     .click();
+  // A compact arrival closes the separate All Controls tool menu and keeps
+  // destination actions behind the real Show Info disclosure.
+  const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+  if (await phoneInfo.isVisible()) {
+    await expect(scene(page)).toHaveAttribute('data-solar-focus', id);
+    await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+    if ((await phoneInfo.getAttribute('aria-expanded')) !== 'true')
+      await phoneInfo.click();
+    await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+  }
   await expect(
     page.getByRole('region', { name: world.name + ' exploration controls' }),
   ).toBeVisible();
@@ -87,12 +104,38 @@ async function approach(page: Page, id: string) {
 
 async function wheel(page: Page, delta: number, offCenter = false) {
   const before = await pose(page);
+  const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+  const compact = await phoneInfo.isVisible();
+  if (compact && (await phoneInfo.getAttribute('aria-expanded')) === 'true') {
+    // Inspect is already verified. Close its real disclosure so the intended
+    // physical off-center wheel reaches the scene, not a scrollable Info card.
+    await phoneInfo.click();
+    await expect(phoneInfo).toHaveAttribute('aria-expanded', 'false');
+    await expect
+      .poll(async () => separation((await pose(page)).target, before.target))
+      .toBeLessThan(0.003);
+    await expect
+      .poll(async () => separation((await pose(page)).camera, before.camera))
+      .toBeLessThan(0.03);
+  }
   const canvas = scene(page).locator('canvas');
   const box = (await canvas.boundingBox())!;
-  await page.mouse.move(
-    box.x + box.width * (offCenter ? 0.72 : 0.5),
-    box.y + box.height * (offCenter ? 0.32 : 0.5),
-  );
+  const point = {
+    x: box.x + box.width * (offCenter ? 0.72 : 0.5),
+    y: box.y + box.height * (offCenter ? 0.32 : 0.5),
+  };
+  if (compact) {
+    await expect
+      .poll(() =>
+        canvas.evaluate(
+          (element, point) =>
+            document.elementFromPoint(point.x, point.y) === element,
+          point,
+        ),
+      )
+      .toBe(true);
+  }
+  await page.mouse.move(point.x, point.y);
   await page.mouse.wheel(0, delta);
   // Diagnostics are sampled once per second. Wait for actual camera movement
   // and for the smoothed input queue, rather than sleeping a fixed travel time.
@@ -120,13 +163,15 @@ async function depart(page: Page, id: string) {
     await scene(page).getAttribute('data-solar-focus-offset'),
   );
   const destinationDistance = exit + offset + 4;
-  const logarithmicWheelRate = -Math.log(0.95) * 0.75 * 0.01;
+  // Independent normalized pixel calibration: 1.45x orbit distance
+  // per 100px. Every real event remains below the 320px intake cap.
+  const logarithmicWheelRate = Math.log(1.45) / 100;
   let current = before;
   for (let attempt = 0; attempt < 4 && current.focus; attempt++) {
     const delta = Math.min(
-      6000,
+      250,
       Math.max(
-        200,
+        1,
         Math.log(destinationDistance / orbitDistance(current)) /
           logarithmicWheelRate,
       ),
@@ -143,10 +188,24 @@ async function depart(page: Page, id: string) {
     )
     .toBeLessThan(0.03);
   const after = await pose(page);
-  expectSameOrbit(before, after);
+  // Once the physical body boundary is crossed, Free Roam can translate
+  // its sightline along the original ray without panning or rotating it.
+  // Preserve the original strict target and direction tolerances on the
+  // components that must stay fixed, and independently bound real distance.
+  const ray = direction(before);
+  const pivotShift = subtract(after.target, before.target);
+  const advance = pivotShift.reduce((sum, v, i) => sum + v * ray[i], 0);
+  const transverse = pivotShift.map((v, i) => v - advance * ray[i]);
+  const physicalDistance = separation(after.camera, before.target);
+  expect(Math.hypot(...transverse)).toBeLessThan(0.003);
+  expect(separation(direction(after), ray)).toBeLessThan(0.003);
+  expect(advance).toBeGreaterThanOrEqual(-0.003);
+  expect(advance).toBeLessThanOrEqual(physicalDistance - exit + offset + 0.003);
+  expect(physicalDistance).toBeGreaterThan(exit);
+  expect(physicalDistance).toBeLessThan(destinationDistance * 1.12);
   expect(orbitDistance(after)).toBeGreaterThan(exit);
   expect(orbitDistance(after)).toBeLessThan(destinationDistance * 1.12);
-  expect(separation(after.camera, [0, 57, 122])).toBeGreaterThan(5);
+  expect(separation(after.camera, actualHomeCamera(page))).toBeGreaterThan(5);
   await contextVisible(page);
   await expect(page.locator('canvas')).toHaveCount(1);
   return after;
@@ -160,13 +219,13 @@ for (const entity of solarSystem.entities) {
     async ({ page }) => {
       const errors = await ready(page);
       const initial = await approach(page, entity.id);
-      const outward = await wheel(page, 600, true);
+      const outward = await wheel(page, orbitNudgePixels, true);
       expect(outward.focus).toBe(entity.id);
       expect(orbitDistance(outward)).toBeGreaterThan(
         orbitDistance(initial) * 1.15,
       );
       expectSameOrbit(initial, outward);
-      const inward = await wheel(page, -600, true);
+      const inward = await wheel(page, -orbitNudgePixels, true);
       expect(inward.focus).toBe(entity.id);
       expect(orbitDistance(inward)).toBeLessThan(orbitDistance(outward) * 0.9);
       expect(
@@ -185,7 +244,27 @@ test('@webgl inspection right-drag stays locked; RELEASE restores deliberate dri
 }) => {
   const errors = await ready(page, true);
   const initial = await approach(page, 'earth');
-  const box = (await scene(page).locator('canvas').boundingBox())!;
+  const canvas = scene(page).locator('canvas');
+  const originalCanvas = await canvas.elementHandle();
+  expect(originalCanvas).not.toBeNull();
+  const earth = solarSystem.entities.find((entity) => entity.id === 'earth')!;
+  const exit = solarInspectionNavigation(earth.renderRadius, 0).exitDistance;
+  const box = (await canvas.boundingBox())!;
+  await expect
+    .poll(() =>
+      canvas.evaluate(
+        (surface, box) =>
+          [0, 0.5, 1].every(
+            (t) =>
+              document.elementFromPoint(
+                box.x + box.width * (0.55 + 0.11 * t),
+                box.y + box.height * (0.4 + 0.05 * t),
+              ) === surface,
+          ),
+        box,
+      ),
+    )
+    .toBe(true);
   await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.4);
   await page.mouse.down({ button: 'right' });
   await page.mouse.move(box.x + box.width * 0.66, box.y + box.height * 0.45, {
@@ -196,15 +275,67 @@ test('@webgl inspection right-drag stays locked; RELEASE restores deliberate dri
   await page.waitForTimeout(1200);
   expectSameOrbit(initial, await pose(page));
   await page.getByRole('button', { name: 'RELEASE', exact: true }).click();
+  await expect(scene(page)).toHaveAttribute('data-solar-focus', '');
+  await expect(scene(page)).toHaveAttribute(
+    'data-inspection-return-candidate',
+    'earth',
+  );
+  await expect(scene(page)).toHaveAttribute(
+    'data-local-zoom-mode',
+    'FREE_DRIFT',
+  );
   await expect(scene(page)).toHaveAttribute('data-solar-pan', 'true');
-  await scene(page).locator('canvas').focus();
+  await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+  const released = await pose(page);
+  expect(separation(released.camera, initial.camera)).toBeLessThan(0.03);
+  expect(separation(released.target, initial.target)).toBeLessThan(0.003);
+  await canvas.focus();
   await page.keyboard.down('s');
-  await page.waitForTimeout(700);
-  await page.keyboard.up('s');
+  try {
+    await page.waitForTimeout(700);
+  } finally {
+    await page.keyboard.up('s');
+  }
   await expect
     .poll(async () => separation((await pose(page)).target, initial.target))
     .toBeGreaterThan(0.5);
-  await page.getByRole('button', { name: 'REFOCUS', exact: true }).click();
+  const drifting = await pose(page);
+  expect(drifting.focus).toBe('');
+  expect(
+    separation(
+      subtract(drifting.camera, released.camera),
+      subtract(drifting.target, released.target),
+    ),
+  ).toBeLessThan(0.03);
+  expect(separation(direction(drifting), direction(initial))).toBeLessThan(
+    0.003,
+  );
+  const physical = separation(drifting.camera, initial.target);
+  expect(physical).toBeGreaterThan(orbitDistance(initial) + 0.5);
+  expect(physical).toBeLessThan(exit);
+  await expect(scene(page)).toHaveAttribute(
+    'data-inspection-return-candidate',
+    'earth',
+  );
+  // RELEASE clears focus immediately and remembers the physical Earth. A
+  // separate, aimed inward gesture should reacquire it without a named trip.
+  await expect(canvas).toBeFocused();
+  await page.keyboard.down('w');
+  try {
+    await expect(scene(page)).toHaveAttribute('data-solar-focus', 'earth');
+  } finally {
+    await page.keyboard.up('w');
+  }
+  await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+  await expect(scene(page)).toHaveAttribute(
+    'data-local-zoom-mode',
+    'ORBIT_DOLLY',
+  );
+  await expect(scene(page)).toHaveAttribute(
+    'data-inspection-return-candidate',
+    '',
+  );
+  await expect(scene(page)).toHaveAttribute('data-scale', 'PLANETARY');
   await expect(scene(page)).toHaveAttribute('data-solar-pan', 'false');
   await expect
     .poll(async () =>
@@ -212,6 +343,16 @@ test('@webgl inspection right-drag stays locked; RELEASE restores deliberate dri
     )
     .toBeLessThan(0.001);
   await depart(page, 'earth');
+  expect(
+    await originalCanvas!.evaluate(
+      (el) =>
+        el.isConnected && el === document.querySelector('.solar-scene canvas'),
+    ),
+  ).toBe(true);
+  console.log(
+    'RIGHT_DRAG_RELEASE_REENTRY',
+    JSON.stringify({ initial, released, drifting, physical, exit }),
+  );
   expect(errors).toEqual([]);
 });
 
@@ -223,7 +364,10 @@ for (const mode of ['aurora', 'interior'] as const) {
     async ({ page }) => {
       const errors = await ready(page, true);
       const original = await approach(page, 'earth');
-      await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
+      await expect(scene(page)).toHaveAttribute(
+        'data-aurora-mode',
+        'ALWAYS_ON',
+      );
       if (mode === 'interior') {
         await page.getByRole('button', { name: /^INTERIOR/ }).click();
         await expect(
@@ -235,9 +379,15 @@ for (const mode of ['aurora', 'interior'] as const) {
       expect(separation(after.camera, original.camera)).toBeGreaterThan(20);
       await expect(page.locator('.interior-inspector')).toHaveCount(0);
       await expect(page.locator('main')).not.toHaveClass(/interior-active/);
-      await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
+      await expect(scene(page)).toHaveAttribute(
+        'data-aurora-mode',
+        'ALWAYS_ON',
+      );
       await approach(page, 'earth');
-      await expect(scene(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
+      await expect(scene(page)).toHaveAttribute(
+        'data-aurora-mode',
+        'ALWAYS_ON',
+      );
       await expect(
         page.getByRole('button', { name: /^INTERIOR/ }),
       ).toHaveAttribute('aria-pressed', 'false');
@@ -252,9 +402,9 @@ test('@webgl narrow reduced-motion wheel keeps its target and releases', async (
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await ready(page, true);
   const initial = await approach(page, 'neptune');
-  const outward = await wheel(page, 600, true);
+  const outward = await wheel(page, orbitNudgePixels, true);
   expectSameOrbit(initial, outward);
-  const inward = await wheel(page, -600, true);
+  const inward = await wheel(page, -orbitNudgePixels, true);
   expectSameOrbit(initial, inward);
   await depart(page, 'neptune');
   expect(errors).toEqual([]);
@@ -271,19 +421,79 @@ test('@webgl narrow asymmetric touch pinch keeps its pivot and releases', async 
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await ready(page, true);
   const initial = await approach(page, 'earth');
+  // An outside pointer first dismisses Info. Close it deliberately before
+  // sending two contacts so the camera receives a real pinch, not a rotation
+  // from the remaining finger.
+  const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+  await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+  await phoneInfo.click();
+  await expect(phoneInfo).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.explore-hud .phone-hub-toggle')).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(page.locator('#solar-overview-information')).toBeHidden();
+  await expect(page.locator('#local-tools')).toBeHidden();
+  await expect
+    .poll(async () => separation((await pose(page)).target, initial.target))
+    .toBeLessThan(0.003);
+  await expect
+    .poll(async () => separation((await pose(page)).camera, initial.camera))
+    .toBeLessThan(0.03);
+  const canvas = scene(page).locator('canvas');
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setTouchEmulationEnabled', {
     enabled: true,
     maxTouchPoints: 2,
   });
   const pinch = async (endLeft: number, endRight: number) => {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [
-        { x: 90, y: 330, id: 0 },
-        { x: 280, y: 330, id: 1 },
-      ],
+    const trajectory = Array.from({ length: 7 }, (_, step) => {
+      const left = 90 + ((endLeft - 90) * step) / 6;
+      const right = 280 + ((endRight - 280) * step) / 6;
+      return [left, right, (left + right) / 2].map((x) => ({ x, y: 330 }));
+    }).flat();
+    await expect
+      .poll(() =>
+        canvas.evaluate(
+          (surface, points) =>
+            points.every(
+              ({ x, y }) => document.elementFromPoint(x, y) === surface,
+            ),
+          trajectory,
+        ),
+      )
+      .toBe(true);
+    // Count only trusted contacts that reached the actual canvas, after
+    // any document-level dismissal handler. Observation never consumes input.
+    const observation = await canvas.evaluateHandle((surface) => {
+      const ids = new Set<number>();
+      const record = (event: Event) => {
+        const pointer = event as PointerEvent;
+        if (pointer.isTrusted && pointer.pointerType === 'touch')
+          ids.add(pointer.pointerId);
+      };
+      surface.addEventListener('pointerdown', record, {
+        capture: true,
+        passive: true,
+      });
+      return {
+        ids,
+        stop: () => surface.removeEventListener('pointerdown', record, true),
+      };
     });
+    try {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [
+          { x: 90, y: 330, id: 0 },
+          { x: 280, y: 330, id: 1 },
+        ],
+      });
+      expect(await observation.evaluate(({ ids }) => ids.size)).toBe(2);
+    } finally {
+      await observation.evaluate(({ stop }) => stop());
+      await observation.dispose();
+    }
     for (let step = 1; step <= 6; step++) {
       await session.send('Input.dispatchTouchEvent', {
         type: 'touchMove',
@@ -313,9 +523,9 @@ test('@webgl narrow asymmetric touch pinch keeps its pivot and releases', async 
   await expect(scene(page)).toHaveAttribute('data-solar-focus', '');
   await expect(page.locator('.object-dock')).toHaveCount(0);
   await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
-  expect(separation((await pose(page)).camera, [0, 57, 122])).toBeGreaterThan(
-    5,
-  );
+  expect(
+    separation((await pose(page)).camera, actualHomeCamera(page)),
+  ).toBeGreaterThan(5);
   await expect(page.locator('canvas')).toHaveCount(1);
   await contextVisible(page);
   await session.detach();

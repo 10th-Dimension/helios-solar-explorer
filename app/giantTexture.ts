@@ -1,5 +1,38 @@
 import * as THREE from 'three';
 
+// Broad cloud belts in degrees north, characteristic half-width and relative
+// shade. These are hand-placed illustration parameters, not measurements.
+// Preserve the faint contrast of Uranus and the slightly bluer Neptune.
+// https://science.nasa.gov/photojournal/saturn-in-color/
+// https://science.nasa.gov/asset/hubble/uranus-and-neptune/
+// https://academic.oup.com/mnras/article/527/4/11521/7511973
+const weatherBelts: Record<string, [number, number, number][]> = {
+  saturn: [
+    [0, 11, -0.36],
+    [14, 3, 0.22],
+    [-17, 5.5, 0.21],
+    [22, 4.6, -0.11],
+    [-24, 2.8, -0.16],
+    [32, 5, 0.22],
+    [-37, 3.5, 0.16],
+    [48, 6, -0.11],
+  ],
+  uranus: [
+    [18, 2.4, -0.17],
+    [42, 6, 0.2],
+    [-29, 9, 0.14],
+    [-48, 7, -0.09],
+  ],
+  neptune: [
+    [2, 10, -0.16],
+    [-13, 6, 0.19],
+    [25, 8, 0.16],
+    [-34, 4, -0.18],
+    [42, 5, -0.12],
+    [-53, 9, 0.16],
+  ],
+};
+
 /**
  * Deterministic illustrative atmospheres, not observation mosaics or current
  * weather. Belt structure, storms, and Saturn's hexagon are visual models.
@@ -35,14 +68,19 @@ export function createGiantTexture(
   const smooth = (x: number) => x * x * (3 - 2 * x);
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
-  const noise = (u: number, v: number, frequency: number) => {
-    const x = (((u * frequency) % fieldWidth) + fieldWidth) % fieldWidth;
+  const noise = (
+    u: number,
+    v: number,
+    frequency: number,
+    period = fieldWidth,
+  ) => {
+    const x = (((u * frequency) % period) + period) % period;
     const y = (((v * frequency) % fieldHeight) + fieldHeight) % fieldHeight;
     const ix = Math.floor(x);
     const iy = Math.floor(y);
     const tx = smooth(x - ix);
     const ty = smooth(y - iy);
-    const nx = (ix + 1) % fieldWidth;
+    const nx = (ix + 1) % period;
     const ny = (iy + 1) % fieldHeight;
     return mix(
       mix(field[iy * fieldWidth + ix], field[iy * fieldWidth + nx], tx),
@@ -65,22 +103,22 @@ export function createGiantTexture(
       contrast: 1,
     },
     saturn: {
-      light: [232, 218, 182],
-      dark: [184, 164, 126],
-      turbulence: 0.005,
-      contrast: 0.5,
+      light: [241, 228, 196],
+      dark: [177, 148, 113],
+      turbulence: 0.003,
+      contrast: 0.34,
     },
     uranus: {
-      light: [162, 200, 201],
-      dark: [137, 179, 188],
+      light: [171, 209, 213],
+      dark: [132, 176, 190],
       turbulence: 0.002,
-      contrast: 0.11,
+      contrast: 0.18,
     },
     neptune: {
-      light: [150, 192, 201],
-      dark: [124, 166, 184],
-      turbulence: 0.005,
-      contrast: 0.22,
+      light: [163, 205, 217],
+      dark: [113, 157, 184],
+      turbulence: 0.004,
+      contrast: 0.28,
     },
   };
   const palette = palettes[id] ?? {
@@ -105,18 +143,49 @@ export function createGiantTexture(
     waveB[x] = Math.sin(angle * 17 + Math.sin(angle * 5) * 1.8);
     waveC[x] = Math.sin(angle * 39 + Math.sin(angle * 11) * 0.5);
   }
+  // Bake the irregular latitude profile once per row. Sample it continuously
+  // at the warped latitude rather than painting rings on exact pixel rows.
+  const belts = weatherBelts[id];
+  const shades = new Float32Array(height);
+  if (belts) {
+    for (let i = 0; i < height; i++) {
+      const degrees = 90 - (i / (height - 1)) * 180;
+      for (const [center, width, amount] of belts)
+        shades[i] += amount * Math.exp(-(((degrees - center) / width) ** 2));
+    }
+  }
   for (let y = 0; y < height; y++) {
     const v = y / (height - 1);
     const latitude = (0.5 - v) * Math.PI;
     const poleDamping = Math.cos(latitude);
+    // A pole is one point: fade longitude detail before the axis.
+    const polarDetail = smooth(clamp(poleDamping * 4));
+    const highLatitude = smooth(clamp((Math.abs(latitude) - 0.55) / 0.88));
+    const shear = Math.sin(v * 67) * 3;
+    const hood = smooth(clamp((0.284 - v) / 0.15));
     for (let x = 0; x < width; x++) {
       const u = x / width;
-      // A pole is one point, not 2048 different longitude samples. Collapse
-      // Saturn's fine field smoothly near the axis instead of radial spokes.
-      const polarDetail = smooth(clamp(poleDamping * 4));
-      const n0 = mix(0.5, noise(u * 4, v * 2, 32), polarDetail);
-      const n1 = mix(0.5, noise(u * 8 + 0.375, v * 5 + 0.21, 16), polarDetail);
-      const n2 = mix(0.5, noise(u * 16 + 0.75, v * 12, 8), polarDetail);
+      // Wind stretches structures along parallels. Use different integer
+      // wrap periods so the fields don't share a grid or break at longitude 0.
+      const n0 = mix(
+        0.5,
+        belts ? noise(u, v * 6, 16, 16) : noise(u * 4, v * 2, 32),
+        polarDetail,
+      );
+      const n1 = mix(
+        0.5,
+        belts
+          ? noise(u * 3 + 0.375, v * 14 + n0 * 0.13, 16, 48)
+          : noise(u * 8 + 0.375, v * 5 + 0.21, 16),
+        polarDetail,
+      );
+      const n2 = mix(
+        0.5,
+        belts
+          ? noise(u * 16 + 0.75, v * 50 + n1 * 0.21, 8)
+          : noise(u * 16 + 0.75, v * 12, 8),
+        polarDetail,
+      );
       let displacement =
         (waveA[x] * 0.46 +
           waveB[x] * 0.22 +
@@ -142,9 +211,7 @@ export function createGiantTexture(
       // Latitude-conditioned filament shear: not isotropic surface noise.
       if (id === 'saturn') {
         displacement +=
-          Math.sin(longitude[x] * 23 + Math.sin(v * 67) * 3 + n1 * 2) *
-          0.0009 *
-          poleDamping;
+          Math.sin(longitude[x] * 23 + shear + n1 * 2) * 0.0009 * poleDamping;
       }
       const warpedV = v + displacement;
       const broad = Math.sin(warpedV * Math.PI * 17 + n0 * 0.9);
@@ -155,6 +222,11 @@ export function createGiantTexture(
       let darkness = clamp(
         0.46 + (broad * 0.29 + narrow * 0.13 + fine * 0.035) * palette.contrast,
       );
+      if (belts) {
+        const row = clamp(warpedV) * (height - 1);
+        const i = Math.min(height - 2, Math.floor(row));
+        darkness = clamp(darkness + mix(shades[i], shades[i + 1], row - i));
+      }
       if (id === 'jupiter') {
         const latDegrees = (Math.abs(latitude) * 180) / Math.PI;
         // Warm main belts flank the pale equatorial zone.
@@ -199,14 +271,16 @@ export function createGiantTexture(
           Math.sin(warpedV * Math.PI * 283 + waveC[x] * 0.5 * poleDamping) *
           0.8 *
           polarDetail;
-        red += filaments;
-        green += filaments;
-        blue += filaments;
-        // Sparse, stretched cloud disturbances, not a second global noisy map.
+        // Honey tones around the equator give way to a cooler polar haze.
+        red += filaments - 39 * highLatitude;
+        green += filaments - 20 * highLatitude;
+        blue += filaments + 4 * highLatitude;
+        // Short, broken streaks swept along the jets.
         for (let i = 0; i < 4; i++) {
+          const dy = (v + displacement * 0.4 - (0.31 + i * 0.093)) / 0.005;
+          if (Math.abs(dy) > 3) continue;
           const dx = periodicDifference(u, 0.13 + i * 0.217) / 0.032;
-          const dy = (v - (0.31 + i * 0.093)) / 0.006;
-          const cloud = Math.exp(-(dx * dx + dy * dy)) * 0.17;
+          const cloud = Math.exp(-(dx * dx + dy * dy)) * (0.09 + 0.21 * n1);
           red = mix(red, 240, cloud);
           green = mix(green, 226, cloud);
           blue = mix(blue, 196, cloud);
@@ -231,38 +305,52 @@ export function createGiantTexture(
           blue = mix(blue, 141, eye * 0.35);
         }
       } else if (id === 'uranus') {
-        const polarHood = smooth(clamp((0.28 - v) / 0.19)) * 0.48;
+        const polarHood = hood * (0.62 + 0.14 * (n0 - 0.5));
         red = mix(red, 199, polarHood);
         green = mix(green, 218, polarHood);
         blue = mix(blue, 214, polarHood);
-        const belt = Math.exp(-Math.pow((v - 0.4) / 0.009, 2)) * 0.06;
-        const cx = periodicDifference(u, 0.38) / 0.025;
-        const cy = (v - 0.27) / 0.009;
-        const cloud = Math.exp(-(cx * cx + cy * cy)) * 0.16;
-        red = mix(red * (1 - belt), 216, cloud);
-        green = mix(green * (1 - belt), 230, cloud);
-        blue = mix(blue * (1 - belt), 226, cloud);
+        if (v > 0.22 && v < 0.32) {
+          const cx = periodicDifference(u, 0.38) / 0.025;
+          const cy = (warpedV - 0.27) / 0.008;
+          const cloud = Math.exp(-(cx * cx + cy * cy)) * (0.2 + 0.3 * n1);
+          red = mix(red, 216, cloud);
+          green = mix(green, 230, cloud);
+          blue = mix(blue, 226, cloud);
+        }
       } else if (id === 'neptune') {
-        const sx = periodicDifference(u, 0.24) / 0.035;
-        const sy = (v - 0.64) / 0.021;
-        const r2 = sx * sx + sy * sy;
-        const darkStorm = Math.exp(-r2 * 1.8) * 0.32;
-        red = mix(red, 64, darkStorm);
-        green = mix(green, 104, darkStorm);
-        blue = mix(blue, 135, darkStorm);
-        const cloudX = periodicDifference(u, 0.29) / 0.024;
-        const cloudY =
-          (v - 0.616 + 0.0012 * Math.sin(longitude[x] * 31)) / 0.004;
-        const cloud = Math.exp(-(cloudX * cloudX + cloudY * cloudY)) * 0.45;
-        red = mix(red, 213, cloud);
-        green = mix(green, 225, cloud);
-        blue = mix(blue, 226, cloud);
-        const cx2 = periodicDifference(u, 0.63) / 0.05;
-        const cy2 = (v - 0.37 + 0.002 * Math.sin(longitude[x] * 13)) / 0.003;
-        const streak = Math.exp(-(cx2 * cx2 + cy2 * cy2)) * 0.24;
-        red = mix(red, 207, streak);
-        green = mix(green, 222, streak);
-        blue = mix(blue, 224, streak);
+        // Faint belts behind an illustrative dark vortex and separate
+        // methane-ice companion clouds. No claim of present-day positions.
+        if (v > 0.55 && v < 0.73) {
+          const sx = periodicDifference(u, 0.24) / 0.034;
+          const sy = (warpedV - 0.64 + 0.003 * sx) / 0.022;
+          const r2 = sx * sx + sy * sy;
+          const darkStorm =
+            (1 - smooth(clamp((r2 - 0.08) / 1.18))) * (0.34 + 0.16 * n0);
+          red = mix(red, 64, darkStorm);
+          green = mix(green, 104, darkStorm);
+          blue = mix(blue, 135, darkStorm);
+        }
+        if (v > 0.32 && v < 0.7) {
+          const companion = v > 0.5;
+          const cx =
+            periodicDifference(u, companion ? 0.275 : 0.63) /
+            (companion ? 0.032 : 0.063);
+          if (Math.abs(cx) < 3) {
+            const cy =
+              (v +
+                displacement * 0.55 -
+                (companion ? 0.617 : 0.37) -
+                (companion ? 0.003 * cx * cx : 0.0015 * waveB[x])) /
+              0.005;
+            const plume = Math.exp(-(cx * cx + cy * cy));
+            const trace = Math.exp(-(cx * cx * 0.6 + (cy + 2) ** 2 * 3)) * 0.45;
+            const cloud =
+              (plume + trace) * (0.24 + 0.7 * n1) * (companion ? 1 : 0.7);
+            red = mix(red, 219, cloud);
+            green = mix(green, 235, cloud);
+            blue = mix(blue, 240, cloud);
+          }
+        }
       }
       // Fine deterministic grain breaks perfect smoothness without noisy pixels.
       const grain =

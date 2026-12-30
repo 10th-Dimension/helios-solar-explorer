@@ -1,5 +1,7 @@
 # Student quick start
 
+> **Archived: four-journey classroom version.** These instructions describe the retired classroom interface. See the [current nine-story Education guide](../../README.md#education-nine-independent-stories).
+
 You do not need an account or an API key. Your teacher may provide a hosted address, or the project can be [run locally](../../README.md#run-locally).
 
 1. At Home, expand **Show info & controls** if needed. Open **EDUCATION** and choose a guided journey. If you open Education from Universe, Helios returns to your saved Solar System or local view.

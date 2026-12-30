@@ -1,4 +1,8 @@
-import { nebulaNavigationRoutes, pickNebulaRoute, visibleNebulaRoutes } from './nebulaNavigation';
+import {
+  nebulaNavigationRoutes,
+  pickNebulaRoute,
+  visibleNebulaRoutes,
+} from './nebulaNavigation';
 import {
   AtlasPickGesture,
   atlasApproachIntent,
@@ -399,6 +403,7 @@ export class GalaxyDomain {
   private pacingRawDeltaMs = 0;
   private pacingClockDeltaMs = 0;
   private lastNow = 0;
+  private catalogHeldAt: number | null = null;
   private arrived = false;
   private reduced = false;
   private pickGesture = new AtlasPickGesture();
@@ -592,17 +597,15 @@ export class GalaxyDomain {
   private pointerCancel = () => this.pickGesture.cancel();
   private pointerUp = (e: PointerEvent) => {
     const click = this.pickGesture.finish(e);
-    if (
-      !this.active ||
-      !click ||
-      this.transit
-    )
-      return;
+    if (!this.active || !click || this.transit) return;
     const rect = this.canvas.getBoundingClientRect();
     if (galaxyById(this.state.view)?.kind === 'nebula') {
       const id = pickNebulaRoute(
         this.projectNebulaRoutes(),
-        e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height,
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+        rect.width,
+        rect.height,
       );
       if (id) this.command({ sequence: 0, action: 'visit', id });
       return;
@@ -667,7 +670,14 @@ export class GalaxyDomain {
       });
   };
   private keyDown = (e: KeyboardEvent) => {
-    if (!this.active || document.querySelector('dialog[open]')) return;
+    if (
+      !this.active ||
+      document.querySelector('dialog[open]') ||
+      document.querySelector('.app-shell.mode-catalog')
+    )
+      return;
+    // Let the focused lesson handle Escape, scrolling and keyboard resizing.
+    if ((e.target as Element | null)?.closest?.('.education-panel')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     // The hidden HUD restore handler owns Escape, regardless of capture order.
     if (e.key === 'Escape' && document.querySelector('.app-shell.minimal-ui'))
@@ -677,6 +687,13 @@ export class GalaxyDomain {
       (document.querySelector(
         '.galaxy-menu, .galaxy-travel-toggle[aria-expanded="true"]',
       ) ||
+        // Let the hub's document listener close it before Back/Cancel.
+        // A reading panel can hide the toggle without clearing hub state.
+        document
+          .querySelector(
+            '.app-shell[data-phone-hub] :is(.phone-hub-toggle, .phone-info-toggle)[aria-expanded="true"]',
+          )
+          ?.getClientRects().length ||
         (e.target as HTMLElement)?.closest(
           '.galaxy-context[data-expanded="true"], .galaxy-disclosure[data-expanded="true"], .camera-guide[data-open="true"], .toolbar-quality select',
         ))
@@ -1938,6 +1955,27 @@ export class GalaxyDomain {
     this.publish();
   }
   update(now: number, paused: boolean, width: number, height: number) {
+    // Retain the current camera and any flight in place while browsing.
+    // Do not change Pause Motion or replay held keys, wheel or drag inertia.
+    if (document.querySelector('.app-shell.galaxy-active.mode-catalog')) {
+      if (this.catalogHeldAt === null) {
+        this.catalogHeldAt = Math.max(
+          this.lastNow || now,
+          this.transit?.started ?? 0,
+        );
+        this.blur();
+        this.controls.cancelPointerGesture();
+        this.controls.enabled = false;
+      }
+      this.pacingRawDeltaMs = this.pacingClockDeltaMs = 0;
+      this.lastNow = now;
+      return;
+    }
+    if (this.catalogHeldAt !== null) {
+      if (this.transit && this.transit.started <= this.catalogHeldAt)
+        this.transit.started += now - this.catalogHeldAt;
+      this.catalogHeldAt = null;
+    }
     const pacingBefore = this.clock;
     this.pacingRawDeltaMs = Math.max(0, now - (this.lastNow || now));
     const dt = Math.min(
@@ -2121,6 +2159,7 @@ export class GalaxyDomain {
         !t.localScale &&
         !t.nucleusScale &&
         !t.nebulaScale &&
+        !(t.returnAction === 'wider' && t.to.view === 'atlas') &&
         t.from.view !== t.to.view
       )
         this.camera.position.y +=
@@ -2635,7 +2674,7 @@ export class GalaxyDomain {
   private projectNebulaRoutes() {
     this.camera.updateMatrixWorld();
     return nebulaNavigationRoutes(this.state.view).map((route) => {
-      const {x, y, z} = this.pose(route.id).target.project(this.camera);
+      const { x, y, z } = this.pose(route.id).target.project(this.camera);
       return { ...route, x, y, z };
     });
   }
@@ -2678,7 +2717,9 @@ export class GalaxyDomain {
         });
       }
       if (galaxyById(this.state.view)?.kind === 'nebula') {
-        for (const {id, name, x, y} of visibleNebulaRoutes(this.projectNebulaRoutes())) {
+        for (const { id, name, x, y } of visibleNebulaRoutes(
+          this.projectNebulaRoutes(),
+        )) {
           labels.push({ id, name, x: (x + 1) * 50, y: (1 - y) * 50 });
         }
       }
@@ -2814,6 +2855,7 @@ export class GalaxyDomain {
       {
         ...this.state,
         quality: this.quality,
+        handoffToLocal: this.transit?.handoffToLocal,
         flightReadout:
           this.transit?.flightReadout ?? this.completedFlightReadout,
       },
@@ -2829,7 +2871,8 @@ export class GalaxyDomain {
       animationClockSeconds: this.clock,
       animationClockDeltaMs: this.pacingClockDeltaMs,
       animationRawDeltaMs: this.pacingRawDeltaMs,
-      animationActive: !this.reduced && !document.hidden,
+      animationActive:
+        this.catalogHeldAt === null && !this.reduced && !document.hidden,
       view: this.state.view,
       navigationMode: this.controls.freeLook ? 'FREE_ROAM' : 'ORBIT',
       projectionOffsetWeight: this.projectionOffsetWeight,

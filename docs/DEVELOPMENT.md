@@ -16,7 +16,7 @@ npm run build
 git diff --check
 ```
 
-The npm test script covers the Solar System and nearby stars, input and accessibility, guided lessons, atlas travel, galaxy portraits, black-hole rendering contracts, nebulae and image provenance. The [package scripts](../package.json) list each suite. These checks exercise data, geometry and controller logic. They do not establish GPU quality or browser behaviour. For separate interaction checks see [Browser testing](BROWSER_TESTING.md).
+The npm test script covers the Solar System and nearby stars, input and accessibility, the reading library, atlas travel, galaxy portraits, black-hole rendering contracts, nebulae and image provenance. The [package scripts](../package.json) list each suite. These checks exercise data, geometry and controller logic. They do not establish GPU quality or browser behaviour. For separate interaction checks see [Browser testing](BROWSER_TESTING.md).
 
 `audit:public` scans tracked files for forbidden packaging and common disclosure patterns. It does not inspect untracked files or prove the absence of every secret. CI additionally scans reachable Git history with Gitleaks.
 

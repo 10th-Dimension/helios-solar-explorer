@@ -18,7 +18,12 @@ import { catalogPage } from './catalogWindow';
 import { ScienceTools } from './ScienceTools';
 import { ScenePopover } from './ScenePopover';
 import GalaxyNavigator from './GalaxyNavigator';
-import { galaxyHome, type GalaxyCommand, type UniverseView } from './galaxies';
+import {
+  galaxyById,
+  galaxyHome,
+  type GalaxyCommand,
+  type UniverseView,
+} from './galaxies';
 import type { GalaxyLabel } from './GalaxyDomain';
 import { checkedStellarEpoch } from './epochPolicy';
 import { getDestinationSystemByAnchor } from './destinationSystems';
@@ -31,7 +36,9 @@ import {
   localStellarObjects,
   distanceLightYears,
   getStellarObject,
+  stellarObjects,
   stellarSourceRecordHref,
+  type StellarObjectRecord,
   getStellarSystem,
   separationLightYears,
   STELLAR_EPOCH_POLICY,
@@ -51,6 +58,7 @@ import { getBodyOrientation } from './bodyOrientation';
 import { confidenceCopy, worlds, type Confidence, type World } from './worlds';
 import { AccessibleDialog } from './AccessibleDialog';
 import { SourceInspector } from './SourceInspector';
+import { StellarSnapshot } from './source-record/StellarSnapshot';
 import { claimsForContext } from './science';
 import { EducationPanel } from './EducationPanel';
 import type { EducationTarget } from './education';
@@ -522,7 +530,15 @@ function CatalogPanel({
         : null;
     panelRef.current?.focus();
     return () => {
-      if (previous?.isConnected) previous.focus();
+      // The compact Catalog trigger is hidden once its menu closes.
+      // Resolve the active header now, after any resize or explicit trip.
+      const trigger =
+        document.querySelector<HTMLButtonElement>('.phone-hub-toggle') ??
+        document.querySelector<HTMLButtonElement>(
+          '[aria-controls="object-catalog"]',
+        ) ??
+        previous;
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [open]);
   const [query, setQuery] = useState('');
@@ -531,7 +547,9 @@ function CatalogPanel({
   const [spectral, setSpectral] = useState('ALL');
   const [catalogPageIndex, setCatalogPageIndex] = useState(0);
   const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+    const searchText = (value: string) =>
+      value.toLowerCase().replace(/[‘’]/g, "'");
+    const normalized = searchText(query.trim());
     return catalogObjects.filter(
       (object) =>
         (category === 'ALL' ||
@@ -543,9 +561,9 @@ function CatalogPanel({
         object.distanceLightYears <= distanceLimit &&
         (spectral === 'ALL' || object.spectralGroup === spectral) &&
         (!normalized ||
-          `${object.name} ${object.designation} ${object.type}`
-            .toLowerCase()
-            .includes(normalized)),
+          searchText(
+            `${object.name} ${object.designation} ${object.type}`,
+          ).includes(normalized)),
     );
   }, [category, query, distanceLimit, spectral]);
   const page = catalogPage(filtered, catalogPageIndex);
@@ -555,6 +573,7 @@ function CatalogPanel({
   return (
     <aside
       ref={panelRef}
+      id="object-catalog"
       className={`catalog-panel ${open ? 'open' : ''}`}
       aria-hidden={!open}
       inert={!open}
@@ -837,7 +856,11 @@ export default function Home() {
   const [mapOpen, setMapOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
+  const [sourceRecord, setSourceRecord] = useState<StellarObjectRecord | null>(
+    null,
+  );
   const [galaxyState, setGalaxyState] = useState(galaxyHome);
+  const [galaxySourcesOpen, setGalaxySourcesOpen] = useState(false);
   const wasGalaxyActive = useRef(false);
   const restoreUniverseFocus = useRef(true);
   const universeEntryButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -908,41 +931,33 @@ export default function Home() {
   useLayoutEffect(() => {
     const hud = hudRef.current;
     if (!hud) return;
-    let hints: HTMLElement | null = null;
     const measure = () => {
-      const hudBottom = hud.getBoundingClientRect().bottom;
-      setHudClearance(Math.ceil(hudBottom) + 10);
-      setLocalContextClearance(
-        Math.ceil(
-          Math.max(hudBottom, hints?.getBoundingClientRect().bottom ?? 0),
-        ) + 12,
-      );
+      const hudBottom = Math.ceil(hud.getBoundingClientRect().bottom);
+      setHudClearance(hudBottom + 10);
+      setLocalContextClearance(hudBottom + 8);
     };
-    const observer = new ResizeObserver(measure);
+    // Commit HUD clearance outside the ResizeObserver delivery cycle.
+    let pendingMeasure: number | null = null;
+    const observer = new ResizeObserver(() => {
+      if (pendingMeasure !== null) return;
+      pendingMeasure = window.requestAnimationFrame(() => {
+        pendingMeasure = null;
+        measure();
+      });
+    });
     observer.observe(hud);
-    // The scene loads dynamically. Observe its existing guidance once it is
-    // mounted, then keep a real gap even when viewport/text wrapping changes.
-    const findHints = () => {
-      const next = document.querySelector<HTMLElement>('.scene-instructions');
-      if (next === hints) return;
-      if (hints) observer.unobserve(hints);
-      hints = next;
-      if (hints) observer.observe(hints);
-      measure();
-    };
-    const mounted = new MutationObserver(findHints);
-    const stage = document.querySelector('.space-stage');
-    if (stage) mounted.observe(stage, { childList: true, subtree: true });
-    findHints();
     measure();
     window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();
-      mounted.disconnect();
+      if (pendingMeasure !== null) window.cancelAnimationFrame(pendingMeasure);
       window.removeEventListener('resize', measure);
     };
-  }, [hudClearance]);
+  }, []);
   const [educationOpen, setEducationOpen] = useState(false);
+  const [pendingReadingDestination, setPendingReadingDestination] =
+    useState<EducationTarget | null>(null);
+  const educationButtonRef = useRef<HTMLButtonElement>(null);
   // A quiz preview does not count as a learner visiting the scene, including
   // after closing and reopening the lesson at the same camera position.
   const [educationQuizCamera, setEducationQuizCamera] = useState(false);
@@ -1017,6 +1032,7 @@ export default function Home() {
       window.getComputedStyle(trigger).visibility === 'visible'
     )
       trigger.focus({ preventScroll: true });
+    else hubButton.current?.focus({ preventScroll: true });
   }, []);
   const [spatialScale, setSpatialScale] = useState<CosmicScale>('SYSTEM');
   const [neighborhoodRequest, setNeighborhoodRequest] = useState(0);
@@ -1045,6 +1061,7 @@ export default function Home() {
   } | null>(null);
   const interiorNoteRef = useRef<HTMLElement>(null);
   const interiorInspectorRef = useRef<HTMLElement>(null);
+  const informationHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousInteriorModeRef = useRef(interiorMode);
   const quizOwnsInteriorFocusRef = useRef(false);
   useLayoutEffect(() => {
@@ -1061,10 +1078,13 @@ export default function Home() {
       if (!quizOwnsInteriorFocusRef.current)
         interiorInspectorRef.current?.focus();
     } else if (!quizOwnsInteriorFocusRef.current) {
-      const trigger = destinationInfoToggleRef.current;
+      // I can switch straight from the cutaway to the information drawer.
+      const trigger = detailOpen
+        ? informationHeadingRef.current
+        : destinationInfoToggleRef.current;
       if (trigger && !trigger.closest('[hidden], [inert]')) trigger.focus();
     }
-  }, [interiorMode]);
+  }, [interiorMode, detailOpen]);
 
   const worldInfoButtonRef = useRef<HTMLButtonElement>(null);
   const closeWorldInformation = useCallback(() => {
@@ -1080,7 +1100,6 @@ export default function Home() {
     )
       trigger.focus({ preventScroll: true });
   }, []);
-  const informationHeadingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (
       sceneUnavailable &&
@@ -1750,6 +1769,8 @@ export default function Home() {
     (nextQuestionTarget?: EducationTarget) => {
       if (nextQuestionTarget && continuePendingQuizWorld(nextQuestionTarget))
         return;
+      // Superseding, closing or changing a story must never revive an old pending trip.
+      setPendingReadingDestination(null);
       educationNavigationRevision.current += 1;
       const target = educationNavigationRef.current;
       educationNavigationRef.current = null;
@@ -1944,6 +1965,20 @@ export default function Home() {
       sceneUnavailable,
     ],
   );
+  useEffect(() => {
+    if (!educationOpen || galaxyState.active || !pendingReadingDestination)
+      return;
+    // The request is consumed only after the universe exit completes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPendingReadingDestination(null);
+    navigateEducation(pendingReadingDestination);
+  }, [
+    educationOpen,
+    galaxyState.active,
+    navigateEducation,
+    pendingReadingDestination,
+  ]);
+
   const presentEducationQuestionTarget = useCallback(
     (target: EducationTarget) => {
       if (!educationOpen || sceneUnavailable) return;
@@ -2048,8 +2083,24 @@ export default function Home() {
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || document.querySelector('.galaxy-interface'))
+      if (event.defaultPrevented) return;
+      // Catalog handles its own keys. A click in the inert backdrop can leave
+      // focus on the document; Escape there must still dismiss just Catalog.
+      if (document.querySelector('.galaxy-interface')) {
+        if (
+          experienceMode === 'CATALOG' &&
+          event.key === 'Escape' &&
+          !event.isComposing &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          !event.metaKey &&
+          !document.querySelector('dialog[open]')
+        ) {
+          event.preventDefault();
+          setExperienceMode('EXPLORE');
+        }
         return;
+      }
       const target = event.target;
       if (
         event.key === 'Escape' &&
@@ -2173,6 +2224,7 @@ export default function Home() {
         }
       }
       if (event.key.toLowerCase() === 'i' && canReadWorld) {
+        if (interiorMode) setInteriorMode(false);
         setDetailOpen((open) => !open);
         return;
       }
@@ -2289,43 +2341,109 @@ export default function Home() {
       : 'Scale compressed';
 
   const inUniverse = galaxyState.active;
-  // Use the physical screen in CSS pixels, not a split tablet window.
+  // Universe keeps a saved local selection; it isn't the view being inspected.
+  const scienceWorldId =
+    inUniverse ||
+    selectedExoplanetId ||
+    selectedSystemObjectId ||
+    selectedStellarId
+      ? null
+      : focusedId;
+  // Use the compact header in narrow windows and on phones in either orientation.
   const [phone, setPhone] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const hubButton = useRef<HTMLButtonElement>(null);
+  const focusHubOnLocalReturn = useRef(false);
+  useEffect(() => {
+    // The local header mounts after Science closes or the Sun approach ends.
+    if (!focusHubOnLocalReturn.current || dataOpen || galaxyState.active)
+      return;
+    focusHubOnLocalReturn.current = false;
+    hubButton.current?.focus({ preventScroll: true });
+  }, [dataOpen, galaxyState.active]);
+
+  const leaveScienceForScene = () => {
+    if (galaxyState.active) sendGalaxyCommand('exit');
+    setDataOpen(false);
+    if (!phone) return;
+    setHubOpen(false);
+    if (galaxyState.active) restoreUniverseFocus.current = false;
+    // Without WebGL the written world drawer takes focus instead.
+    focusHubOnLocalReturn.current = !sceneUnavailable;
+  };
+
   useLayoutEffect(() => {
     const touch = window.matchMedia('(pointer: coarse)');
+    const narrow = window.matchMedia('(max-width: 550px)');
     const update = () => {
-      const small = touch.matches &&
-        Math.min(window.screen.width, window.screen.height) <= 550;
+      // Narrow windows use the phone row too. Keep it in landscape on phones.
+      const small =
+        narrow.matches ||
+        (touch.matches &&
+          Math.min(window.screen.width, window.screen.height) <= 550);
       setPhone(small);
       if (!small) setHubOpen(false);
     };
     update();
     touch.addEventListener('change', update);
+    // A browser can notify resize before the width query's matches value changes.
+    narrow.addEventListener('change', update);
     window.addEventListener('resize', update);
     return () => {
       touch.removeEventListener('change', update);
+      narrow.removeEventListener('change', update);
       window.removeEventListener('resize', update);
     };
   }, []);
 
   useEffect(() => {
-    if (!phone || !hubOpen) return;
+    if (
+      !phone ||
+      minimalUi ||
+      experienceMode === 'CATALOG' ||
+      (!hubOpen && !scienceControlsOpen && !toolbarMenu)
+    )
+      return;
     const dismiss = (event: PointerEvent) => {
       if (event.target instanceof Element && event.target.closest('canvas')) {
+        // The first canvas press dismisses the disclosure; it is not a scene gesture.
+        // Consume it before either renderer records a press for picking.
+        event.preventDefault();
+        event.stopPropagation();
         setHubOpen(false);
         setScienceControlsOpen(false);
         setToolbarMenu(null);
       }
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || toolbarMenu ||
-          document.querySelector('dialog[open], .galaxy-menu, .galaxy-travel-toggle[aria-expanded=true]')) return;
+      if (
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        document.querySelector(
+          'dialog[open], .galaxy-menu, .galaxy-travel-toggle[aria-expanded=true]',
+        ) ||
+        (event.target instanceof Element &&
+          event.target.closest('select, .education-panel'))
+      )
+        return;
+      const active = document.querySelector<HTMLButtonElement>(
+        '[data-phone-hub] :is(.explore-hud, .galaxy-header) .scene-popover > button[aria-expanded="true"]:not([hidden])',
+      );
+      const trigger =
+        active ?? (hubOpen ? hubButton : destinationInfoToggleRef).current;
+      if (!trigger?.getClientRects().length || trigger.matches(':disabled'))
+        return;
       event.preventDefault();
-      setHubOpen(false);
-      setScienceControlsOpen(false);
-      hubButton.current?.focus();
+      if (active) setToolbarMenu(null);
+      else {
+        setHubOpen(false);
+        setScienceControlsOpen(false);
+      }
+      trigger.focus({ preventScroll: true });
     };
     document.addEventListener('pointerdown', dismiss, true);
     document.addEventListener('keydown', escape);
@@ -2333,7 +2451,14 @@ export default function Home() {
       document.removeEventListener('pointerdown', dismiss, true);
       document.removeEventListener('keydown', escape);
     };
-  }, [phone, hubOpen, toolbarMenu]);
+  }, [
+    phone,
+    hubOpen,
+    toolbarMenu,
+    scienceControlsOpen,
+    minimalUi,
+    experienceMode,
+  ]);
 
   const controlsMenu = inUniverse ? 'universe-controls' : 'local-controls';
   const cameraReady =
@@ -2436,7 +2561,7 @@ export default function Home() {
           pan. Use the Camera mode control to switch between Orbit and Free
           Roam. Wheel / middle-drag / pinch to approach or back away. Tab to the
           3D view for arrow keys and + / - zoom. In Free Roam,{' '}
-          <kbd>W A S D</kbd> move, <kbd>Q E</kbd> move vertically and
+          <kbd>W A S D</kbd> move, <kbd>Q E</kbd> move vertically and{' '}
           <kbd>Shift</kbd> accelerates. <kbd>Esc</kbd> closes this panel when
           focused here.
         </p>
@@ -2483,10 +2608,10 @@ export default function Home() {
         aria-label="Explorer tools"
       >
         <button
+          ref={educationButtonRef}
           className={educationOpen ? 'active' : ''}
           aria-expanded={educationOpen}
           onClick={() => {
-            if (galaxyState.active) sendGalaxyCommand('exit');
             if (educationOpen) closeEducation();
             else setEducationOpen(true);
             if (phone) {
@@ -2511,6 +2636,7 @@ export default function Home() {
             ref={quickTravelButtonRef}
             onClick={() => {
               closeEducation();
+              if (phone) setHubOpen(false);
               setQuickTravelOpen((open) => !open);
             }}
           >
@@ -2529,16 +2655,125 @@ export default function Home() {
           </button>
         )}
       </div>
-      {galaxyState.active && (
-        <p className="scene-tool-scope">
-          Education opens in your saved Solar or local view.
-        </p>
-      )}
     </section>
   );
 
+  const homeButton = (
+    <button
+      className="brand"
+      onClick={() => {
+        if (phone) setHubOpen(false);
+        returnToOrdinaryHome();
+      }}
+    >
+      <i />
+      HELIOS <span>LIVE COSMIC ATLAS</span>
+    </button>
+  );
+  const localTools = (
+    <>
+      {!inUniverse && cameraControls}
+      {!inUniverse && !sceneUnavailable && (
+        <CameraModeSwitch
+          scope="solar-local"
+          mode={localCameraMode?.mode}
+          unavailable={localCameraModeBlocked}
+          onChange={(mode) => {
+            setCameraModeRequest((current) => ({
+              sequence: (current?.sequence ?? 0) + 1,
+              mode,
+            }));
+          }}
+        />
+      )}
+      {!inUniverse && qualityControl}
+      <button
+        aria-controls={inUniverse ? undefined : 'object-catalog'}
+        className={experienceMode === 'CATALOG' ? 'active' : ''}
+        onClick={() => {
+          setToolbarMenu(null);
+          if (phone) setHubOpen(false);
+          closeEducation();
+          setExperienceMode('CATALOG');
+        }}
+      >
+        CATALOG
+      </button>
+      {!inUniverse && hideHudControl}
+    </>
+  );
+
+  // Keep these two disclosures next to the existing Travel trigger in the
+  // active header. The original tools mount in exactly one place per domain.
+  const phoneActions = phone ? (
+    <>
+      <button
+        ref={(node) => {
+          destinationInfoToggleRef.current = node;
+        }}
+        type="button"
+        className="phone-info-toggle"
+        disabled={!inUniverse && (interiorMode || educationOpen)}
+        aria-expanded={scienceControlsOpen}
+        aria-controls={
+          inUniverse ? 'galaxy-context-details' : 'solar-overview-information'
+        }
+        onClick={() => {
+          setHubOpen(false);
+          setQuickTravelOpen(false);
+          setToolbarMenu(null);
+          setScienceControlsOpen(!scienceControlsOpen);
+        }}
+      >
+        {scienceControlsOpen ? 'Hide Info' : 'Show Info'}
+      </button>
+      <button
+        ref={hubButton}
+        type="button"
+        className="phone-hub-toggle"
+        aria-expanded={hubOpen}
+        aria-controls={inUniverse ? 'atlas-tools' : 'local-tools'}
+        onClick={() => {
+          setToolbarMenu(null);
+          setQuickTravelOpen(false);
+          setScienceControlsOpen(false);
+          setHubOpen(!hubOpen);
+        }}
+      >
+        {hubOpen ? 'Close Controls' : 'All Controls'}
+      </button>
+    </>
+  ) : null;
+
   return (
     <main
+      onClick={(event) => {
+        // Read local references over the current scene. Keep the real links
+        // available for explicit new tabs, copying and standalone visits.
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          !(event.target instanceof Element)
+        )
+          return;
+        const link = event.target.closest<HTMLAnchorElement>(
+          'a[href^="/source-record/"]:not([download])',
+        );
+        if (!link) return;
+        const href = link.getAttribute('href');
+        const star = stellarObjects.find(
+          (item) =>
+            item.astrometry && stellarSourceRecordHref(item.id) === href,
+        );
+        if (!star) return;
+        event.preventDefault();
+        link.focus({ preventScroll: true });
+        setSourceRecord(star);
+      }}
       data-phone-hub={phone ? (hubOpen ? 'open' : 'closed') : undefined}
       className={`app-shell mode-${experienceMode.toLowerCase()} world-${world.id} ${galaxyState.active ? 'galaxy-active' : ''} ${minimalUi ? 'minimal-ui' : ''} ${educationOpen ? 'education-active' : ''} ${interiorMode ? 'interior-active' : ''} ${stellarTravel?.status === 'traveling' ? 'interstellar-active' : ''}`}
       style={
@@ -2553,25 +2788,6 @@ export default function Home() {
         } as React.CSSProperties
       }
     >
-      {phone && !minimalUi && experienceMode !== 'CATALOG' && (
-        <button
-          ref={hubButton}
-          className="phone-hub-toggle"
-          aria-label={hubOpen ? 'Close control hub' : 'Open HELIOS control hub'}
-          aria-expanded={hubOpen}
-          aria-controls={inUniverse ? 'atlas-hub' : 'local-hub'}
-          onClick={() => {
-            setToolbarMenu(null);
-            setScienceControlsOpen(false);
-            setHubOpen(!hubOpen);
-          }}
-        >
-          {hubOpen ? 'Close hub' : 'HELIOS'}
-          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-        </button>
-      )}
       <header
         id="local-hub"
         className="explore-hud"
@@ -2579,10 +2795,7 @@ export default function Home() {
         aria-hidden={minimalUi || inUniverse || experienceMode === 'CATALOG'}
         inert={minimalUi || inUniverse || experienceMode === 'CATALOG'}
       >
-        <button className="brand" onClick={returnToOrdinaryHome}>
-          <i />
-          HELIOS <span>LIVE COSMIC ATLAS</span>
-        </button>
+        {!phone && homeButton}
         <div className="explore-location">
           <span>
             {sceneUnavailable
@@ -2595,16 +2808,22 @@ export default function Home() {
             {selectedSystemObject?.name ??
               selectedExoplanet?.name ??
               arrivedStellarObject?.name ??
-              selectedStellarObject?.name ??
-              (canReadWorld ? world.name : 'Home [Our Sun]')}
+              contextName}
           </strong>
         </div>
         <nav aria-label="Explorer controls" className="scene-first-toolbar">
           <ScenePopover
             label="Travel"
-            inline={!compactScaleRoutes}
+            inline={!phone && !compactScaleRoutes}
             open={toolbarMenu === 'travel'}
-            onOpenChange={(open) => setToolbarMenu(open ? 'travel' : null)}
+            onOpenChange={(open) => {
+              if (open && phone) {
+                setQuickTravelOpen(false);
+                setHubOpen(false);
+                setScienceControlsOpen(false);
+              }
+              setToolbarMenu(open ? 'travel' : null);
+            }}
           >
             <div
               className="scale-route-controls"
@@ -2661,32 +2880,18 @@ export default function Home() {
               ))}
             </div>
           </ScenePopover>
-          {!inUniverse && cameraControls}
-          {!inUniverse && !sceneUnavailable && (
-            <CameraModeSwitch
-              scope="solar-local"
-              mode={localCameraMode?.mode}
-              unavailable={localCameraModeBlocked}
-              onChange={(mode) => {
-                setCameraModeRequest((current) => ({
-                  sequence: (current?.sequence ?? 0) + 1,
-                  mode,
-                }));
-              }}
-            />
+          {phone && !inUniverse ? (
+            <>
+              {phoneActions}
+              <div id="local-tools" className="phone-tools" hidden={!hubOpen}>
+                {localTools}
+                {homeButton}
+                {commonControls}
+              </div>
+            </>
+          ) : (
+            localTools
           )}
-          {!inUniverse && qualityControl}
-          <button
-            className={experienceMode === 'CATALOG' ? 'active' : ''}
-            onClick={() => {
-              setToolbarMenu(null);
-              closeEducation();
-              setExperienceMode('CATALOG');
-            }}
-          >
-            CATALOG
-          </button>
-          {!inUniverse && hideHudControl}
         </nav>
       </header>
 
@@ -2720,6 +2925,7 @@ export default function Home() {
       <section
         className={`space-stage ${detailOpen ? 'detail-active' : ''}`}
         data-solar-overview={showSolarOverview}
+        inert={inUniverse && experienceMode === 'CATALOG'}
       >
         <SolarSystemScene
           galaxyCommand={galaxyRequest}
@@ -2738,11 +2944,20 @@ export default function Home() {
             experienceMode === 'EXPLORE'
           }
           onNeighborhoodReturn={() => {
+            // Only transfer focus if it was still on the departing phone hub.
+            if (
+              phone &&
+              galaxyRequest?.action === 'sun' &&
+              !hubOpen &&
+              document.activeElement === hubButton.current
+            )
+              focusHubOnLocalReturn.current = true;
             restoreUniverseFocus.current = false;
             returnToNeighborhood();
           }}
           onGalaxyState={(state, labels) => {
             if (state.active) setGalaxyDeparture(false);
+            else setGalaxySourcesOpen(false);
             setGalaxyState(state);
             setGalaxyLabels(labels);
           }}
@@ -2822,19 +3037,19 @@ export default function Home() {
               event.preventDefault();
               event.stopPropagation();
               setScienceControlsOpen(false);
-              event.currentTarget.querySelector('summary')?.focus();
+              destinationInfoToggleRef.current?.focus();
             } else event.stopPropagation();
           }}
         >
           <summary
-            ref={destinationInfoToggleRef}
+            ref={phone ? undefined : destinationInfoToggleRef}
+            hidden={phone}
             className="destination-name-trigger"
-            aria-label={`${contextName}: ${scienceControlsOpen ? 'Hide' : 'Show'} info & controls`}
+            aria-label={`${scienceControlsOpen ? 'Hide' : 'Show'} Info: ${contextName}`}
             aria-controls="solar-overview-information"
           >
-            <span className="destination-name">{contextName}</span>
             <span className="destination-disclosure-action">
-              {scienceControlsOpen ? 'Hide' : 'Show'} info &amp; controls
+              {scienceControlsOpen ? 'Hide' : 'Show'} Info
               <svg
                 className="destination-name-chevron"
                 viewBox="0 0 12 12"
@@ -2851,7 +3066,10 @@ export default function Home() {
           >
             <h2 className="scene-disclosure-title">Science and Controls</h2>
             <p className="scene-context-qualifier">{contextQualifier}</p>
-            {!galaxyState.active && !starControlsFirst && commonControls}
+            {!phone &&
+              !galaxyState.active &&
+              !starControlsFirst &&
+              commonControls}
             {showSolarOverview && (
               <>
                 <p className="solar-overview-kicker">
@@ -3257,16 +3475,19 @@ export default function Home() {
                       : world.id === 'sun'
                         ? 'ENHANCED SOLAR COMPOSITE · RED FALSE-COLOR ACTIVITY VIEW · ILLUSTRATIVE, NOT LIVE'
                         : localCameraMode?.mode === 'free-roam'
-                            ? 'FREE ROAM · WASD to move · Q/E vertical · Shift accelerates'
-                            : localCameraMode?.mode === 'orbit'
-                              ? 'ORBIT · drag to circle · use Camera mode to switch'
-                              : 'CAMERA MODE UNAVAILABLE DURING TRAVEL'}
+                          ? 'FREE ROAM · WASD to move · Q/E vertical · Shift accelerates'
+                          : localCameraMode?.mode === 'orbit'
+                            ? 'ORBIT · drag to circle · use Camera mode to switch'
+                            : 'CAMERA MODE UNAVAILABLE DURING TRAVEL'}
                   </p>
                 </div>
               </section>
             )}
 
-            {!galaxyState.active && starControlsFirst && commonControls}
+            {!phone &&
+              !galaxyState.active &&
+              starControlsFirst &&
+              commonControls}
           </div>
         </details>
 
@@ -3312,7 +3533,27 @@ export default function Home() {
                       : 'Rotate to explore a volumetric quarter-cut. Layer thicknesses and colors are schematic; thin outer regions are widened for clarity. Select a layer without resetting your view.'}
               </p>
             </div>
-            <div className="interior-layer-buttons">
+            <div
+              className="interior-layer-buttons"
+              onKeyDown={(event) => {
+                // Layer buttons keep focus after selection. Evidence is a
+                // separate disclosure and retains its own Escape sequence.
+                if (
+                  event.key !== 'Escape' ||
+                  event.defaultPrevented ||
+                  event.nativeEvent.isComposing ||
+                  event.ctrlKey ||
+                  event.altKey ||
+                  event.metaKey ||
+                  event.shiftKey ||
+                  document.querySelector('dialog[open]')
+                )
+                  return;
+                event.preventDefault();
+                event.stopPropagation();
+                setInteriorMode(false);
+              }}
+            >
               {world.layers.map((layer, index) => (
                 <button
                   key={layer.name}
@@ -3501,6 +3742,20 @@ export default function Home() {
           onClose={() => {
             closeEducation();
             requestAnimationFrame(() => {
+              // Return to the current scene, even after explicit lesson travel.
+              if (phone && !hubOpen && (galaxyState.active || !interiorMode)) {
+                hubButton.current?.focus({ preventScroll: true });
+                return;
+              }
+              if (galaxyState.active) {
+                const trigger = scienceControlsOpen
+                  ? educationButtonRef.current
+                  : document.querySelector<HTMLButtonElement>(
+                      'button[aria-controls="galaxy-context-details"]',
+                    );
+                trigger?.focus({ preventScroll: true });
+                return;
+              }
               const unavailable = '[hidden], [inert], [aria-hidden="true"]';
               const summary = destinationInfoToggleRef.current;
               if (summary?.isConnected && !summary.closest(unavailable)) {
@@ -3518,9 +3773,27 @@ export default function Home() {
                 inspector.focus({ preventScroll: true });
             });
           }}
-          onNavigate={navigateEducation}
+          onNavigate={(target) => {
+            if (!galaxyState.active) {
+              navigateEducation(target);
+              return;
+            }
+            restoreUniverseFocus.current = false;
+            setPendingReadingDestination(target);
+            sendGalaxyCommand('exit');
+          }}
+          onVisitGalaxy={(id) => {
+            cancelEducationNavigation();
+            setEducationTarget(null);
+            setEducationQuizCamera(false);
+            setMinimalUi(false);
+            sendGalaxyCommand('visit', id);
+          }}
           onPresentQuestionTarget={presentEducationQuestionTarget}
-          onCancelNavigation={cancelEducationNavigation}
+          onCancelNavigation={() => {
+            setPendingReadingDestination(null);
+            cancelEducationNavigation();
+          }}
           observed={
             sceneUnavailable || educationQuizCamera
               ? undefined
@@ -3541,7 +3814,19 @@ export default function Home() {
         open={experienceMode === 'CATALOG'}
         selectedId={selectedCatalogId}
         onSelect={setSelectedCatalogId}
-        onTravel={handleCatalogTravel}
+        onTravel={(object) => {
+          // Only a deliberate travel action leaves the Universe. The scene's
+          // exit handler runs before its local flight effects; Home owns its exit.
+          if (inUniverse) {
+            restoreUniverseFocus.current = false;
+            if (object.id !== 'sol') {
+              sendGalaxyCommand('exit');
+              setGalaxyState({ ...galaxyHome });
+              setTravelTo(null); // A stellar route supersedes any suspended Solar flight.
+            }
+          }
+          handleCatalogTravel(object);
+        }}
         onClose={() => setExperienceMode('EXPLORE')}
       />
       {travelTo && (
@@ -3569,9 +3854,20 @@ export default function Home() {
       {galaxyState.active && (
         <GalaxyNavigator
           state={galaxyState}
+          info={galaxySourcesOpen}
+          setInfo={setGalaxySourcesOpen}
           phoneCollapsed={phone && !hubOpen}
-          onPhoneNavigate={phone ? () => setHubOpen(false) : undefined}
-          minimalUi={minimalUi}
+          phoneActions={phoneActions}
+          onPhoneNavigate={
+            phone
+              ? () => {
+                  setHubOpen(false);
+                  setToolbarMenu(null);
+                  setScienceControlsOpen(false);
+                }
+              : undefined
+          }
+          minimalUi={minimalUi || experienceMode === 'CATALOG'}
           scienceControlsOpen={scienceControlsOpen}
           onScienceControlsOpenChange={setScienceControlsOpen}
           commonControls={commonControls}
@@ -3579,12 +3875,23 @@ export default function Home() {
           qualityControl={qualityControl}
           hideHudControl={hideHudControl}
           onCatalog={() => {
-            sendGalaxyCommand('exit');
+            if (phone) setHubOpen(false);
+            setToolbarMenu(null);
             setExperienceMode('CATALOG');
           }}
           labels={galaxyLabels}
           sceneUnavailable={sceneUnavailable}
-          command={sendGalaxyCommand}
+          command={(action, id) => {
+            if (
+              phone &&
+              (action === 'sun' ||
+                (action === 'cancel' && galaxyRequest?.action === 'sun'))
+            ) {
+              setHubOpen(false);
+              hubButton.current?.focus({ preventScroll: true });
+            }
+            sendGalaxyCommand(action, id);
+          }}
           onHome={() => navigateScale('solar-system')}
           onEarth={() => navigateScale('earth')}
           onSun={() => navigateScale('sun')}
@@ -3604,26 +3911,33 @@ export default function Home() {
           </button>
           <span className="science-kicker">EPISTEMIC KEY</span>
           <p className="science-lead">
-            {focusedId
+            {scienceWorldId
               ? `${world.name}: J2000 pole, ${getBodyOrientation(world.id)?.obliquityDeg}° obliquity; visual spin accelerated 1080×. Phase and cutaway geometry are illustrative.`
               : 'Scientific positions and distances remain separate from compressed display spacing and exaggerated sizes.'}
           </p>
-          {focusedId === 'earth' ? (
-            <p className="science-lead">Earth’s aurora is illustrative and stays visible without changing the camera.</p>
+          {scienceWorldId === 'earth' ? (
+            <p className="science-lead">
+              Earth’s aurora is illustrative and stays visible without changing
+              the camera.
+            </p>
+          ) : sceneUnavailable ? (
+            <p className="science-lead">
+              The illustrative solar activity preview is unavailable without 3D
+              graphics.
+            </p>
           ) : (
             <button
               className="science-preview"
               onClick={() => {
-                if (galaxyState.active) sendGalaxyCommand('exit');
+                leaveScienceForScene();
                 setEventPreview((n) => n + 1);
-                setDataOpen(false);
               }}
             >
               {galaxyState.active && 'RETURN TO SAVED VIEW AND '}
               PREVIEW ILLUSTRATIVE SOLAR ACTIVITY
             </button>
           )}
-          {focusedId === 'saturn' && (
+          {scienceWorldId === 'saturn' && (
             <p className="science-lead">
               Ring-to-globe intersections use the displayed ring geometry. Ring
               opacity and color are appearance approximations, not a fit to
@@ -3647,13 +3961,11 @@ export default function Home() {
               setStellarEpoch(checkedStellarEpoch(value));
             }}
             onWorld={(id) => {
-              if (galaxyState.active) sendGalaxyCommand('exit');
-              setDataOpen(false);
+              leaveScienceForScene();
               travelToWorld(id);
             }}
             onStar={(id) => {
-              if (galaxyState.active) sendGalaxyCommand('exit');
-              setDataOpen(false);
+              leaveScienceForScene();
               travelToStellarObject(id);
             }}
           />
@@ -3678,16 +3990,33 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <SourceInspector
-            context={
-              selectedExoplanetId
-                ? { kind: 'exoplanet', id: selectedExoplanetId }
-                : selectedStellarId
-                  ? { kind: 'stellar', id: selectedStellarId }
-                  : { kind: 'world', id: world.id }
-            }
-            label="Evidence for the selected object"
-          />
+          {inUniverse ? (
+            <div className="source-inspector">
+              <button
+                type="button"
+                className="source-inspector-summary"
+                aria-haspopup="dialog"
+                onClick={() => setGalaxySourcesOpen(true)}
+              >
+                Science &amp; sources:{' '}
+                {galaxyById(galaxyState.target ?? galaxyState.view)?.name ??
+                  'Intergalactic atlas'}
+              </button>
+            </div>
+          ) : (
+            <SourceInspector
+              context={
+                selectedExoplanetId
+                  ? { kind: 'exoplanet', id: selectedExoplanetId }
+                  : selectedSystemObjectId
+                    ? { kind: 'stellar', id: selectedSystemObjectId }
+                    : selectedStellarId
+                      ? { kind: 'stellar', id: selectedStellarId }
+                      : { kind: 'world', id: world.id }
+              }
+              label="Evidence for the selected object"
+            />
+          )}
           <div className="sources">
             <h3>PRIMARY REFERENCES</h3>
             <a
@@ -3749,6 +4078,22 @@ export default function Home() {
               comprehension, and time-sensitive catalogs may change.
             </p>
           </div>
+        </AccessibleDialog>
+      )}
+      {sourceRecord && (
+        <AccessibleDialog
+          className="helios-source-record helios-source-dialog"
+          label={`${sourceRecord.name} source record`}
+          onClose={() => setSourceRecord(null)}
+        >
+          <button
+            type="button"
+            className="source-record-close"
+            onClick={() => setSourceRecord(null)}
+          >
+            Close <span aria-hidden="true">×</span>
+          </button>
+          <StellarSnapshot star={sourceRecord} />
         </AccessibleDialog>
       )}
     </main>

@@ -1,5 +1,7 @@
 # Education feature guide
 
+> **Archived: four-journey classroom version.** These instructions describe the retired classroom interface. See the [current nine-story Education guide](../../README.md#education-nine-independent-stories).
+
 ## A companion to exploration
 
 At Home, expand **Show info & controls** if needed and choose **EDUCATION**. From Universe, opening Education returns you to your saved Solar System or local view. The lesson library explains the four journeys and their learning objectives. Starting a lesson opens a compact panel alongside the existing scene; it does not create another renderer or replace the universe.

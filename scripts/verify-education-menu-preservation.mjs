@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import postcss from 'postcss';
 import * as jsx from 'react/jsx-runtime';
 import * as education from '../app/education.ts';
 import * as science from '../app/science.ts';
+import * as library from '../app/readingLibrary.ts';
 
 const root = resolve(process.env.HELIOS_SUBJECT_ROOT ?? '.');
 const read = (name) => readFileSync(resolve(root, 'app', name), 'utf8');
-const referenceLabel = 'Scientific evidence for this stage';
+const referenceLabel = 'Scientific evidence for this selection';
 const list = (tree) =>
   !tree || typeof tree !== 'object'
     ? []
@@ -29,7 +31,7 @@ const cssClass = (tree, name) =>
   list(tree).find((n) => n.props?.className === name);
 const button = (tree, label) =>
   list(tree).find((n) => n.type === 'button' && text(n).trim() === label);
-const exportsOf = (file, hooks, extras = {}) => {
+const exportsOf = (file, hooks, extras = {}, modules = {}) => {
   const source = read(file),
     exports = {};
   const compiled = ts.transpileModule(source, {
@@ -43,12 +45,9 @@ const exportsOf = (file, hooks, extras = {}) => {
     require(name) {
       if (name === 'react') return hooks;
       if (name === 'react/jsx-runtime') return jsx;
-      if (name === './education') return education;
       if (name === './science') return science;
       if (name.endsWith('.css')) return {};
-      if (name === './SourceInspector') return { SourceInspector() {} };
-      if (name === './EducationResizeHandle')
-        return { EducationResizeHandle() {} };
+      if (Object.hasOwn(modules, name)) return modules[name];
       assert.fail(name);
     },
     exports,
@@ -57,442 +56,340 @@ const exportsOf = (file, hooks, extras = {}) => {
   return exports;
 };
 
-const lesson = education.lessons.find((l) => l.stages.some((s) => s.question));
-const stage = lesson.stages.find((s) => s.question);
-let initial = education.educationReducer(education.initialEducationSession(), {
-  type: 'start',
-  lessonId: lesson.id,
-});
-initial = education.educationReducer(initial, {
-  type: 'select-stage',
-  stageId: stage.id,
-});
-initial = education.educationReducer(initial, { type: 'alternative' });
-initial = education.educationReducer(initial, {
-  type: 'answer',
-  optionId: stage.question.options[0].id,
-});
+// The live UI is read-through, not the retired classroom stage machine. Test
+// the production library, panel and article callbacks; no simulated arrival
+// counts as a browser test. The separate legacy reducer tests still exercise
+// saved stages, explicit participation, correct-only advances and retries.
+const lessons = library.readingTopics.flatMap((topic) => topic.lessons);
+const expectedTrips = [
+  'world:jupiter', 'world:venus', 'world:mars', 'world:jupiter', 'world:sun:2',
+  'stellar:proxima-centauri', 'exoplanet:proxima-centauri-b',
+  'galaxy:pillars-of-creation', 'galaxy:cosmic-cliffs', 'galaxy:m31',
+  'galaxy:sgr-a', 'galaxy:m87-bh',
+];
+const tripId = (target) =>
+  [target.kind, target.id, target.layerIndex].filter((v) => v !== undefined).join(':');
 
-function educationHarness(sceneUnavailable, shortScreen = false) {
-  let panelOwnsScroll = shortScreen;
-  const slots = new Map(),
-    namedRefs = new Map();
-  const src = ts.createSourceFile(
-    'EducationPanel.tsx',
-    read('EducationPanel.tsx'),
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
-  const panel = src.statements.find(
-    (s) => ts.isFunctionDeclaration(s) && s.name?.text === 'EducationPanel',
-  );
-  const declarationNames = (hook) =>
-    panel.body.statements
-      .filter(ts.isVariableStatement)
-      .flatMap((s) => [...s.declarationList.declarations])
-      .filter(
-        (d) =>
-          ts.isCallExpression(d.initializer) &&
-          d.initializer.expression.getText(src) === hook,
-      )
-      .map((d) =>
-        ts.isArrayBindingPattern(d.name)
-          ? d.name.elements[0].name.getText(src)
-          : d.name.getText(src),
-      );
-  const stateNames = declarationNames('useState'),
-    refNames = declarationNames('useRef');
-  slots.set('loaded', true);
-  slots.set('session', initial);
-  let s = 0,
-    r = 0,
-    layout,
-    frame,
-    paused,
-    closeCalls = 0,
-    cancelCalls = 0,
-    observed,
-    effects = [];
-  const presentations = [], learners = [];
+function educationHarness(sceneUnavailable, compact) {
+  let index, slots, effects, articleKey, articleSlots;
+  const panelSlots = [];
   const hooks = {
-    useState(defaultValue) {
-      const name = stateNames[s++];
-      assert.ok(name);
-      if (!slots.has(name))
-        slots.set(
-          name,
-          typeof defaultValue === 'function' ? defaultValue() : defaultValue,
-        );
-      return [
-        slots.get(name),
-        (value) => {
-          slots.set(
-            name,
-            typeof value === 'function' ? value(slots.get(name)) : value,
-          );
-        },
-      ];
+    useState(initial) {
+      const storage = slots, i = index++;
+      if (!(i in storage)) storage[i] = typeof initial === 'function' ? initial() : initial;
+      return [storage[i], (value) => {
+        storage[i] = typeof value === 'function' ? value(storage[i]) : value;
+      }];
     },
-    useRef(initialValue) {
-      const name = refNames[r++];
-      assert.ok(name);
-      if (!namedRefs.has(name)) namedRefs.set(name, { current: initialValue });
-      return namedRefs.get(name);
+    useRef(initial) {
+      const i = index++;
+      return slots[i] ??= { current: initial };
     },
-    useCallback: (fn) => fn,
-    useEffect(fn) { effects.push(fn); },
-    useLayoutEffect(fn) {
-      layout = fn;
+    useLayoutEffect(fn, deps) {
+      const i = index++, last = slots[i];
+      if (!last || !deps || deps.length !== last.length ||
+          deps.some((d, k) => !Object.is(d, last[k]))) effects.push(fn);
+      slots[i] = deps;
     },
   };
-  const e = exportsOf('EducationPanel.tsx', hooks, {
+  const old = education.educationReducer(education.initialEducationSession(), {
+    type: 'start', lessonId: education.lessons[0].id,
+  });
+  const saved = JSON.stringify(education.educationReducer(old, { type: 'alternative' }));
+  const storage = {
+    getItem: (key) => key === education.EDUCATION_STORAGE_KEY ? saved : null,
+    setItem() { assert.fail('Do not overwrite saved classroom history'); },
+    removeItem() { assert.fail('Do not delete saved classroom history'); },
+  };
+  const revisits = [], focus = [], trips = [];
+  let cancels = 0, closed = 0, slides = 0;
+  let panel, article, workspace, heading;
+  const dom = {
+    localStorage: storage,
     window: {
-      localStorage: {
-        setItem(key, raw) {
-          assert.equal(key, education.EDUCATION_STORAGE_KEY);
-          paused = JSON.parse(raw);
-        },
+      localStorage: storage,
+      matchMedia(query) {
+        assert.equal(query, '(max-width: 900px)');
+        return { matches: compact };
       },
-      matchMedia: () => ({ matches: false }),
-      getComputedStyle: () => ({ overflowY: panelOwnsScroll ? 'visible' : 'auto' }),
     },
-    requestAnimationFrame(fn) {
-      frame = fn;
-      return 1;
-    },
-    cancelAnimationFrame() {},
-    queueMicrotask(fn) {
-      fn();
-    },
-  });
-  const render = () => {
-    s = 0;
-    r = 0;
-    effects = [];
-    return e.EducationPanel({
-      sceneUnavailable,
-      observed,
-      onPresentQuestionTarget(target) { presentations.push(target); },
-      onClose() {
-        closeCalls++;
+    document: {
+      getElementById(id) {
+        const heading = list(article).find((n) => n.type === 'h3' && n.props.id === id);
+        assert.equal(heading?.props.tabIndex, -1, 'Revisit must target a focusable lesson heading');
+        return {
+          scrollIntoView(options) { assert.equal(options.block, 'start'); slides++; },
+          focus(options) { assert.ok(options.preventScroll); revisits.push(id); },
+        };
       },
-      onCancelNavigation() {
-        cancelCalls++;
-      },
-      onNavigate(target) { learners.push(target); },
-      onResize() {},
-    });
+    },
   };
-  let tree = render();
+  const illustrations = exportsOf('NebulaLessonIllustrations.tsx', hooks);
+  const readThrough = exportsOf('ReadThroughLesson.tsx', hooks, dom, {
+    './readingLibrary': library,
+    './NebulaLessonIllustrations': illustrations,
+  });
+  function EducationResizeHandle() {}
+  const { EducationPanel } = exportsOf('EducationPanel.tsx', hooks, dom, {
+    './ReadThroughLesson': readThrough,
+    './EducationResizeHandle': { EducationResizeHandle },
+  });
+  const aside = { scrollTop: 0 };
   const reading = {
-    scrollTop: panelOwnsScroll ? 0 : 231,
-    getBoundingClientRect: () => ({ top: 200 - aside.scrollTop }),
-    scrollTo({ top }) {
-      this.scrollTop = top;
+    scrollTop: 0,
+    querySelectorAll(selector) {
+      assert.equal(selector, '[data-reading-id]');
+      return list(article).filter((n) => n.props?.['data-reading-id']).map((n) => ({
+        dataset: { readingId: n.props['data-reading-id'] },
+        focus() { focus.push(n.props['data-reading-id']); },
+      }));
     },
   };
-  const aside = {
-    scrollTop: panelOwnsScroll ? 247 : 0,
-    clientTop: 1,
-    getBoundingClientRect: () => ({ top: 100 }),
-    scrollTo({ top }) {
-      this.scrollTop = top;
-    },
+  const props = {
+    onClose() { closed++; },
+    onCancelNavigation() { cancels++; },
+    onPresentQuestionTarget() { assert.fail('Questions must never move the camera'); },
+    onNavigate(target) { assert.notEqual(target.kind, 'galaxy'); trips.push(tripId(target)); },
+    onVisitGalaxy(id) { trips.push('galaxy:' + id); },
+    onResize() {},
   };
-  let focus = 0,
-    focusSummary = 0,
-    scroll = 0;
-  const readDetails = {
-    open: false,
-    scrollIntoView() {
-      scroll++;
-    },
-    querySelector(s) {
-      assert.equal(s, 'summary');
-      return {
-        focus() {
-          focusSummary++;
-        },
-      };
-    },
+  const render = (unavailable = sceneUnavailable) => {
+    index = 0;
+    slots = panelSlots;
+    effects = [];
+    panel = EducationPanel({ ...props, sceneUnavailable: unavailable });
+    panel.props.ref.current = aside;
+    workspace = cssClass(panel, 'education-reading');
+    workspace.props.ref.current = reading;
+    heading = list(panel).find((n) => n.type === 'h2');
+    heading.props.ref.current = { focus() { focus.push('heading'); } };
+    for (const n of list(panel).filter((n) => n.type === 'button' && n.props.ref)) {
+      n.props.ref.current = { focus() { focus.push(text(n)); } };
+    }
+    const component = workspace.props.children;
+    if (component.key !== articleKey) {
+      articleKey = component.key;
+      articleSlots = [];
+    }
+    index = 0;
+    slots = articleSlots;
+    article = component.type(component.props);
+    for (const fn of effects) fn();
   };
-  namedRefs.get('readingRef').current = reading;
-  namedRefs.get('panelRef').current = aside;
-  namedRefs.get('readRef').current = readDetails;
-  const minimize = button(tree, 'Minimize');
-  assert.ok(minimize, 'Education has a non-pausing Minimize action');
-  namedRefs.get('minimizeToggleRef').current = {
-    focus() {
-      focus++;
-    },
+  const escape = () => {
+    let prevented = false, stopped = false;
+    panel.props.onKeyDown({
+      key: 'Escape',
+      preventDefault() { prevented = true; },
+      stopPropagation() { stopped = true; },
+    });
+    assert.ok(prevented && stopped, 'Escape belongs to Education, not the camera');
+    render();
   };
-  const readingNode = () =>
-    list(tree).find((n) => n.props?.id === 'education-reading');
-
-  assert.equal(readingNode().props.tabIndex, 0, 'Visible lesson workspace is keyboard-scrollable');
-  assert.equal(readingNode().props['aria-label'], 'Lesson workspace');
-  const readingNodes = list(readingNode());
-  const regions = ['education-workspace-nav','education-flow','education-stage','education-check-section','education-footer','education-teacher-tools'];
-  const positions = regions.map((name) =>
-    readingNodes.findIndex((n) => n.props?.className?.split(' ').includes(name)));
-  assert.ok(positions.every((p,i) => p >= 0 && (i === 0 || p > positions[i - 1])),
-    'One reading surface owns section navigation, Check, progression and then optional teacher tools');
-  assert.equal(cssClass(readingNode(),'education-stage-map').props.hidden,true,'Stage Map remains opt-in');
-  assert.equal(cssClass(readingNode(),'education-resize-handle'),undefined,'Desktop resize stays outside scrolling lesson');
-  const expectAnswered = () =>
-    assert.equal(
-      list(readingNode()).find(
-        (n) =>
-          n.type === 'input' && n.props.value === initial.answers[stage.id],
-      ).props.checked,
-      true,
-    );
-  minimize.props.onClick();
-  tree = render();
-  layout();
-  assert.equal(tree.props['data-view'], 'minimized');
-  assert.equal(readingNode().props.hidden, true);
-  assert.equal(readingNode().props.inert, true);
-  assert.equal(cssClass(tree, 'education-footer'), undefined);
-  assert.equal(button(tree, 'Expand education').props['aria-expanded'], false);
-  assert.equal(slots.get('session'), initial);
-  assert.equal(
-    cancelCalls,
-    0,
-    'Minimize does not cancel an owned stage action',
-  );
-  expectAnswered();
-  reading.scrollTop = 0;
-  aside.scrollTop = 0;
-  let prevented = 0;
-  tree.props.onKeyDown({
-    key: 'Escape',
-    stopPropagation() {},
-    preventDefault() {
-      prevented++;
-    },
-  });
-  tree = render();
-  layout();
-  assert.equal(prevented, 1);
-  assert.equal(focus, 1);
-  assert.equal(tree.props['data-view'], 'lesson');
-  assert.equal(readingNode().props.inert, false);
-  assert.deepEqual([reading.scrollTop, aside.scrollTop], shortScreen ? [0, 247] : [231, 0]);
-  assert.equal(closeCalls, 0);
-  assert.equal(paused, undefined);
-  expectAnswered();
-  if (!sceneUnavailable) {
-    button(tree, 'View scene').props.onClick();
-    tree = render();
-    layout();
-    assert.equal(tree.props['data-view'], 'scene');
-    reading.scrollTop = 0;
-    aside.scrollTop = 0;
-    panelOwnsScroll = !shortScreen; // Rotate or zoom while the scene is shown.
-    button(tree, 'Read lesson').props.onClick();
-    tree = render();
-    layout();
-    assert.equal(tree.props['data-view'], 'lesson');
-    assert.deepEqual([reading.scrollTop, aside.scrollTop], shortScreen ? [148, 0] : [0, 330]);
-    expectAnswered();
+  const exit = () => list(panel).find((n) => n.props?.['aria-label'] === 'Exit education');
+  const view = (expected) => {
+    assert.equal(panel.props['data-view'], expected);
+    const hidden = expected === 'minimized' || expected === 'scene';
+    assert.equal(workspace.props.hidden, hidden);
+    assert.equal(workspace.props.inert, hidden);
+    assert.ok(exit(), 'A visible Exit stays in the header');
+    assert.ok(list(cssClass(panel, 'education-header')).includes(exit()));
+    assert.equal(workspace.props.tabIndex, expected === 'lesson' ? 0 : undefined);
+    assert.equal(list(panel).filter((n) => n.type === EducationResizeHandle).length,
+      expected === 'lesson' ? 1 : 0, 'Resize control is outside the scroll owner, only when reading');
+    assert.ok(!list(article).some((n) => n.type === EducationResizeHandle));
+  };
+  const resetScroll = () => { aside.scrollTop = reading.scrollTop = 0; };
+  const checkScroll = () => assert.deepEqual([aside.scrollTop, reading.scrollTop], [0, 231]);
+  const cards = () => list(article).filter((n) => n.props?.['data-reading-id']);
+  const questions = () => list(article).filter((n) => n.type === 'fieldset');
+  const answers = () => list(article).filter((n) => n.type === 'input' && n.props.checked)
+    .map((n) => [n.props.name, n.props.value]);
+  const choose = (id) => {
+    const card = cards().find((n) => n.props['data-reading-id'] === id);
+    assert.equal(card.type, 'button');
+    assert.ok(!card.props.disabled);
+    card.props.onClick();
+    render();
+  };
+  render();
+  view('library');
+  assert.equal(lessons.length, 9);
+  assert.deepEqual(cards().map((n) => n.props['aria-label']), lessons.map((l) => l.title));
+  assert.doesNotMatch(text(article), /Guided activities|Resume classroom/i);
+  let attemptCount = 0;
+  for (const [i, lesson] of lessons.entries()) {
+    const previousTrips = trips.length, previousCancels = cancels;
+    choose(lesson.id);
+    view('lesson');
+    assert.equal(focus.at(-1), 'heading');
+    assert.equal(text(heading), lesson.title);
+    assert.equal(workspace.props['aria-label'], 'Lesson workspace');
+    assert.equal(aside.scrollTop, 0);
+    assert.equal(reading.scrollTop, 0);
+    assert.equal(text(cssClass(article, 'reading-intro')), lesson.introduction);
+    assert.equal(Boolean(button(panel, 'Show current view')), !sceneUnavailable);
+    const sections = list(article).filter((n) => n.type === 'section');
+    assert.equal(sections.length, lesson.sections.length + 1);
+    assert.equal(sections.at(-1), cssClass(article, 'reading-practice'),
+      'Complete lesson and citations precede questions');
+    for (const [j, section] of lesson.sections.entries()) {
+      const ui = sections[j];
+      assert.equal(ui.props['aria-labelledby'], 'reading-' + lesson.id + '-' + section.id);
+      assert.equal(text(list(ui).find((n) => n.type === 'h3')), section.title);
+      assert.deepEqual(list(ui).filter((n) => n.type === 'p').map(text), section.paragraphs);
+      const links = list(cssClass(ui, 'reading-sources')).filter((n) => n.type === 'a');
+      assert.ok(links.length);
+      assert.equal(links.length, section.sources.length);
+      for (const [k, link] of links.entries()) {
+        assert.equal(link.props.href, section.sources[k].href);
+        assert.equal(new URL(link.props.href).protocol, 'https:');
+        assert.ok(text(link).includes(section.sources[k].label));
+        assert.equal(link.props.rel, 'noopener noreferrer');
+        assert.equal(link.props.target, '_blank');
+      }
+    }
+    assert.equal(questions().length, 3);
+    assert.deepEqual(lesson.questions.map((q) => q.tier), ['Foundation', 'Application', 'Challenge']);
+    assert.deepEqual(answers(), []);
+    for (const [j, q] of lesson.questions.entries()) {
+      assert.ok(text(questions()[j]).includes(q.prompt));
+      assert.equal(q.options.filter((o) => o.id === q.correct).length, 1);
+      assert.equal(q.options.length, 3);
+      for (const option of q.options) {
+        const item = list(questions()[j]).find((n) => n.type === 'input' && n.props.value === option.id);
+        assert.equal(item.props.type, 'radio');
+        assert.ok(!item.props.disabled);
+        item.props.onChange();
+        render();
+        const field = questions()[j];
+        const selected = list(field).filter((n) => n.type === 'input' && n.props.checked);
+        assert.equal(selected.length, 1);
+        assert.equal(selected[0].props.value, option.id);
+        const feedback = cssClass(field, option.id === q.correct ? 'reading-right' : 'reading-rethink');
+        assert.ok(feedback && option.feedback && text(feedback).includes(option.feedback));
+        assert.match(text(feedback), option.id === q.correct ? /^Correct\./ : /^Not quite\./);
+        const source = lesson.sections.find((s) => s.id === q.sectionId);
+        button(field, 'Revisit: ' + source.title).props.onClick();
+        assert.equal(revisits.at(-1), 'reading-' + lesson.id + '-' + source.id);
+        attemptCount++;
+      }
+    }
+    const before = answers();
+    assert.equal(before.length, 3);
+    reading.scrollTop = 231;
+    button(panel, 'Minimize').props.onClick();
+    render();
+    view('minimized');
+    assert.equal(button(panel, 'Expand education').props['aria-expanded'], false);
+    resetScroll();
+    escape();
+    view('lesson');
+    assert.equal(focus.at(-1), 'Expand education');
+    checkScroll();
+    assert.deepEqual(answers(), before);
+    button(panel, 'Minimize').props.onClick();
+    render();
+    button(panel, 'Expand education').props.onClick();
+    render();
+    view('lesson');
+    if (!sceneUnavailable) {
+      button(panel, 'Show current view').props.onClick();
+      render();
+      view('scene');
+      resetScroll();
+      escape();
+      assert.equal(focus.at(-1), 'Read lesson');
+      view('lesson');
+      checkScroll();
+    } else {
+      // Losing the renderer while the scene is visible must reveal the same text.
+      render(false);
+      button(panel, 'Show current view').props.onClick();
+      render(false);
+      view('scene');
+      resetScroll();
+      render(true);
+      view('lesson');
+      assert.equal(button(panel, 'Show current view'), undefined);
+      checkScroll();
+    }
+    assert.deepEqual(answers(), before);
+    assert.equal(closed, 0);
+    assert.equal(cancels, previousCancels);
+    assert.equal(trips.length, previousTrips, 'Only explicit travel may move the camera');
+    for (const section of lesson.sections) {
+      const block = list(article).find((n) =>
+        n.props?.['aria-labelledby'] === 'reading-' + lesson.id + '-' + section.id);
+      const travel = cssClass(block, 'reading-scene');
+      if (sceneUnavailable || !section.scene) {
+        assert.equal(travel, undefined);
+        if (section.scene) {
+          workspace.props.children.props.onExplore(section.scene.target);
+          assert.equal(trips.length, previousTrips, 'No stale navigation while 3D is unavailable');
+        }
+        continue;
+      }
+      assert.equal(travel.props.title, section.scene.label);
+      assert.match(text(travel), /^Take me there/);
+      const n = trips.length;
+      travel.props.onClick();
+      render();
+      assert.equal(trips.length, n + 1);
+      assert.equal(trips.at(-1), tripId(section.scene.target));
+      if (compact || section.scene.target.kind === 'galaxy') {
+        view('scene');
+        resetScroll();
+        button(panel, 'Read lesson').props.onClick();
+        render();
+      }
+      view('lesson');
+      checkScroll();
+      assert.deepEqual(answers(), before);
+    }
+    const back = i % 2 === 0 ? button(article, '← All lessons') :
+      button(article, 'Back to the lesson library');
+    assert.ok(back && !back.props.disabled);
+    back.props.onClick();
+    render();
+    view('library');
+    assert.equal(focus.at(-1), lesson.id);
+    assert.equal(cancels, previousCancels + 1);
   }
-
-  let questionScrolls = 0, questionFocuses = 0;
-  namedRefs.get('checkRef').current = { scrollIntoView({block}) { assert.equal(block,'start'); questionScrolls++; } };
-  namedRefs.get('questionRef').current = {
-    querySelector() { return { focus(options) { assert.equal(options,undefined,'Allow browser to reveal newly focused answer'); questionFocuses++; } }; },
-  };
-  const checkNavigation = list(cssClass(tree,'education-flow')).find((n) => n.type==='button'&&text(n).includes('Check'));
-  checkNavigation.props.onClick();
-  tree=render();frame();
-  assert.equal(questionScrolls,1);assert.equal(questionFocuses,1);
-  button(tree,'Retry question').props.onClick();
-  assert.equal(questionFocuses,2);
-  slots.set('session',initial);
-  tree=render();
-  const readNavigation = list(tree).find(
-    (n) => n.type === 'button' && text(n).trim() === '02 Read',
-  );
-  assert.ok(readNavigation);
-  readNavigation.props.onClick();
-  tree = render();
-  frame();
-  assert.equal(readDetails.open, true);
-  assert.equal(focusSummary, 1);
-  assert.equal(scroll, 1);
-  const explanation = cssClass(tree, 'education-read-section');
-  assert.equal(explanation.type, 'details');
-  assert(text(explanation).includes(stage.explanation));
-  explanation.props.onKeyDown({
-    key: 'Escape',
-    currentTarget: readDetails,
-    preventDefault() {},
-    stopPropagation() {},
-  });
-  assert.equal(readDetails.open, false);
-  assert.equal(focusSummary, 2);
-  button(tree, 'Pause lesson').props.onClick();
-  tree = render();
-  assert.equal(slots.get('session').status, 'paused');
-  button(tree, 'Resume lesson').props.onClick();
-  tree = render();
-  expectAnswered();
-  assert.equal(slots.get('session').stageIndex, initial.stageIndex);
-  const progress = list(tree).filter((node) => node.type === 'progress');
-  assert.equal(progress.length, 1);
-  assert.equal(progress[0].props.max, lesson.stages.length);
-  assert.equal(progress[0].props.value, 1);
-  const back = cssClass(tree, 'education-back-link');
-  assert.ok(back && button(tree, 'Lesson library'), 'Both library routes work');
-  back.props.onClick();
-  tree = render();
-  assert.equal(tree.props['data-view'], 'library');
-  assert.equal(slots.get('session').stageIndex, initial.stageIndex);
-  assert.deepEqual(slots.get('session').answers, initial.answers);
-  const cards = list(tree).filter((n) => n.props?.className === 'education-lesson-card');
-  assert.equal(cards.length, education.lessons.length);
-  const guide = cssClass(tree, 'education-teacher-guide');
-  assert.equal(guide.type, 'details');
-  for (const title of ['Before class', 'During class', 'After class'])
-    assert(text(guide).includes(title));
-  for (const name of ['TEACHER_GUIDE.md', 'STUDENT_GUIDE.md']) {
-    const link = list(guide).find((n) => n.type === 'a' &&
-      n.props.href === 'https://github.com/10th-Dimension/helios-solar-explorer/blob/main/docs/education/' + name);
-    assert.equal(link?.props.target, '_blank');
-    assert.equal(link.props.rel, 'noreferrer');
-  }
-  let guideFocus = 0, guideStop = 0;
-  const openGuide = { open: true, querySelector: () => ({ focus() { guideFocus++; } }) };
-  guide.props.onKeyDown({ key: 'Escape', currentTarget: openGuide, preventDefault() {}, stopPropagation() { guideStop++; } });
-  assert.equal(openGuide.open, false);
-  assert.equal(guideFocus, 1);
-  assert.equal(guideStop, 1);
-  assert.equal(closeCalls, 0, 'Escape in guide does not exit Education');
-  const resume = cssClass(tree, 'education-resume');
-  assert.equal(
-    resume.props['aria-label'],
-    'Continue ' + lesson.title + ', stage ' + (initial.stageIndex + 1) + ' of ' + lesson.stages.length,
-  );
-  assert.ok(text(resume).includes('Stage ' + (initial.stageIndex + 1) + ' of ' + lesson.stages.length));
-  resume.props.onClick();
-  tree = render();
-  expectAnswered();
-  assert.equal(slots.get('session').stageIndex, initial.stageIndex);
-  const exit = list(tree).find(
-    (n) =>
-      n.props?.['aria-label'] ===
-      'Pause education and return to free exploration',
-  );
-  exit.props.onClick();
-  assert.equal(closeCalls, 1);
-  assert.equal(paused.status, 'paused');
-  assert.deepEqual(paused.answers, initial.answers);
-
-
-  // Exercise the real Check radio and footer for the reported Planets case.
-  const planets = education.getEducationLesson('inside-the-planets');
-  const mantle = planets.stages[0];
-  slots.set('session',education.educationReducer(education.initialEducationSession(),{type:'start',lessonId:planets.id}));
-  tree=render();
-  const next = () => cssClass(tree,'education-next');
-  const pick = (id) => list(tree).find((n) => n.type==='input'&&n.props.value===id).props.onChange();
-  assert.equal(next().props.disabled,true);
-  const wrong=mantle.question.options.find((o)=>o.id!==mantle.question.correctOptionId);
-  pick(wrong.id);tree=render();
-  assert.equal(next().props.disabled,true,'Wrong without Explore remains explicitly incomplete');
-  pick(mantle.question.correctOptionId);tree=render();
-  assert.equal(next().props.disabled,false,'Correct seismic-waves answer alone enables the visible Next button');
-  assert.ok(text(cssClass(tree,'education-feedback correct')).includes('You can continue'));
-  const explore = list(cssClass(tree,'education-flow')).find((n)=>n.type==='button'&&text(n).includes('Explore'));
-  assert.match(text(explore),/scene or written alternative/);
-  assert.doesNotMatch(text(explore),/recorded/);
-  assert.deepEqual(slots.get('session').observedStageIds,[]);
-  assert.deepEqual(slots.get('session').alternativeStageIds,[]);
-  next().props.onClick();tree=render();
-  assert.equal(slots.get('session').stageIndex,1);
-  let finish=education.educationReducer(education.initialEducationSession(),{type:'start',lessonId:planets.id});
-  for (const item of planets.stages) {
-    finish=education.educationReducer(finish,{type:'answer',optionId:item.question.correctOptionId});
-    if(item!==planets.stages.at(-1)) finish=education.educationReducer(finish,{type:'next'});
-  }
-  slots.set('session',finish);tree=render();
-  assert.equal(next().props.disabled,false);
-  assert.equal(text(next()).trim(),'Complete lesson');
-  next().props.onClick();tree=render();
-  assert.equal(slots.get('session').attemptCompleted,true);
-  const completion=cssClass(tree,'education-complete');
-  assert.match(text(completion),/Scene observations recorded: 0. Written alternatives used: 0./);
-  assert.match(text(completion),/Questions correct:\s*4 of 4/);
-
-  const clickCheck = () => list(cssClass(tree,'education-flow')).find((n)=>n.type==='button'&&text(n).includes('Check')).props.onClick();
-  const runObserved = () => {
-    const effect = effects.find((fn) => /type: ['"]observe['"]/.test(String(fn)));
-    assert.ok(effect,'Prefer the actual passive observation hook');
-    effect();
-  };
-  // Re-enter the exact reported quiz at stage one with no prior scene visit.
-  slots.set('session',education.educationReducer(education.initialEducationSession(),{type:'start',lessonId:planets.id}));
-  tree=render();
-  presentations.length=0;
-  clickCheck();tree=render();layout();frame();
-  assert.deepEqual(presentations,sceneUnavailable?[]:[mantle.target]);
-  clickCheck();tree=render();layout();frame();
-  assert.deepEqual(presentations,sceneUnavailable?[]:[mantle.target],'Repeating the same Check does not retrigger');
-  if(!sceneUnavailable){
-    observed={worldId:'earth',layerIndex:2,interiorMode:true};
-    tree=render();layout();runObserved();
-    assert.deepEqual(slots.get('session').observedStageIds,[],'Automatic exact arrival cannot earn Explore credit');
-  }
-  pick(mantle.question.correctOptionId);tree=render();layout();
-  assert.deepEqual(presentations,sceneUnavailable?[]:[mantle.target],'Answering cannot retrigger a camera');
-  button(tree,'Minimize').props.onClick();tree=render();layout();
-  button(tree,'Expand education').props.onClick();tree=render();layout();
-  assert.deepEqual(presentations,sceneUnavailable?[]:[mantle.target],'Minimize/Expand never restarts the camera');
-  next().props.onClick();tree=render();layout();
-  assert.deepEqual(presentations,sceneUnavailable?[]:[mantle.target,planets.stages[1].target],'Next in Check presents the next exact question');
-  button(tree,'Previous').props.onClick();tree=render();layout();
-  if(!sceneUnavailable){
-    assert.deepEqual(presentations,[mantle.target,planets.stages[1].target,mantle.target],'Previous in Check presents the prior exact question once');
-    const visit=cssClass(tree,'education-travel');assert.ok(visit);
-    visit.props.onClick();tree=render();layout();runObserved();
-    assert.deepEqual(learners,[mantle.target]);
-    assert.deepEqual(slots.get('session').observedStageIds,[mantle.id],'Explicit Explore can acknowledge an already settled exact target');
-    assert.equal(presentations.length,3,'Explicit Explore is not an automatic camera action');
-    next().props.onClick();tree=render();layout();
-    assert.equal(presentations.length,3,'After Explore, next is ordinary lesson browsing until Check is selected again');
-    // Pausing or browsing the map revokes ownership before an arrival.
-    observed=undefined;
-    clickCheck();tree=render();layout();
-    const launched=presentations.length;
-    const cancels=cancelCalls;
-    button(tree,'Pause lesson').props.onClick();tree=render();layout();
-    assert.ok(cancelCalls>cancels,'Pause cancels the previous flight');
-    button(tree,'Resume lesson').props.onClick();tree=render();layout();
-    assert.equal(presentations.length,launched,'Resume must not auto-relaunch');
-    clickCheck();tree=render();layout();
-    assert.equal(presentations.length,launched+1,'Explicit Check reacquires the canceled request');
-    clickCheck();tree=render();layout();
-    assert.equal(presentations.length,launched+1,'Same live Check does not start another request');
-    const mapButton=(index)=>{
-      cssClass(tree,'education-outline-toggle').props.onClick();tree=render();layout();
-      const map=cssClass(tree,'education-stage-map');
-      list(map).filter((n)=>n.type==='button')[index].props.onClick();tree=render();layout();
-    };
-    mapButton(0);mapButton(1);
-    assert.equal(presentations.length,launched+1,'Browsing topics does not issue automatic checks');
-    clickCheck();tree=render();layout();
-    assert.equal(presentations.length,launched+2,'Reenter Check after visiting the map reacquires the interrupted target');
-    assert.deepEqual(slots.get('session').observedStageIds,[mantle.id],'Reacquisition retains legitimate original evidence only');
-  }
+  assert.equal(attemptCount, 81);
+  assert.equal(slides, attemptCount);
+  assert.equal(revisits.length, attemptCount);
+  assert.deepEqual(trips, sceneUnavailable ? [] : expectedTrips);
+  choose(lessons[0].id);
+  assert.deepEqual(answers(), [], 'Reopening a lesson starts a fresh, optional exercise');
+  const beforeExit = cancels;
+  escape();
+  assert.equal(closed, 1);
+  assert.equal(cancels, beforeExit + 1);
+  exit().props.onClick();
+  assert.equal(closed, 2);
+  assert.equal(cancels, beforeExit + 2);
 }
 
-educationHarness(false);
-educationHarness(true);
-educationHarness(false, true);
-educationHarness(true, true);
+export function verifyReadingMenus(sceneUnavailable) {
+  for (const compact of [false, true]) educationHarness(sceneUnavailable, compact);
+  console.log('Education production JSX (' + (sceneUnavailable ? 'no 3D' : '3D enabled') +
+    '): 9 read-through lessons, source links, 81 answer and revisit paths, 12 guarded or explicit routes, scroll, focus, Escape and Exit passed at both simulated widths.');
+}
+if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  verifyReadingMenus(false);
+  verifyReadingMenus(true);
+}
 
+// The Universe host hides non-Atlas children with !important. A mounted reader
+// can therefore disappear in actual Chrome despite every React assertion passing.
+const hostCss = postcss.parse(read('globals.css'));
+const universeHider = hostCss.nodes.find(rule => rule.type === 'rule' && rule.selector.startsWith('.galaxy-active > :not(.space-stage)'));
+assert.ok(universeHider?.selector.includes(':not(.education-panel)'), 'The Universe visibility guard must exempt the Education overlay');
+assert.ok(universeHider.nodes.some(d => d.prop === 'display' && d.value === 'none' && d.important), 'Keep hiding unrelated explorer controls');
+const universeArticleCover = hostCss.nodes.find(rule => rule.type === 'rule' && rule.selector.includes('.galaxy-active:has(> .education-panel:is('));
+assert.ok(universeArticleCover?.selector.includes('[data-view="lesson"]') && universeArticleCover.selector.includes('[data-view="library"]') && !universeArticleCover.selector.includes('[data-view="scene"]'), 'Only open readings cover the Universe HUD, not the return bar');
+assert.ok(hostCss.nodes.some(rule => rule.type === 'rule' && rule.selector.includes('.education-active:not(.galaxy-active):has(.education-panel[data-view="lesson"]) .space-stage > .solar-scene')), 'Opening a Universe lesson must not resize the Solar render window');
 const lessonLayout = postcss.parse(read('heliosEducation.css'));
 const findRule=(container,part)=>container.nodes.find((r)=>r.type==='rule'&&r.selector.includes("[data-view='lesson']")&&r.selector.endsWith(part));
 const property=(rule,name)=>rule?.nodes.find((d)=>d.type==='decl'&&d.prop===name)?.value;
@@ -504,6 +401,15 @@ assert.equal(property(findRule(lessonLayout,".education-workspace-nav"),'positio
 const shortLesson = lessonLayout.nodes.find((item)=>item.type==='atrule'&&item.name==='media'&&item.params.includes('max-height: 520px'));
 assert.equal(property(findRule(shortLesson,"> .education-reading"),'overflow'),'visible');
 assert.equal(property(findRule(shortLesson,"[data-view='lesson']"),'overflow'),'auto');
+
+// The final higher-specificity rules supersede the short-screen fallback:
+// the header must remain outside the one scrolling surface in landscape too.
+const finalProperty = (suffix, name) => lessonLayout.nodes
+  .filter((rule) => rule.type === 'rule' && rule.selector ===
+    ".app-shell > .education-panel.education-polish[data-view='lesson']" + suffix)
+  .map((rule) => property(rule, name)).filter(Boolean).at(-1);
+assert.equal(finalProperty('', 'overflow'), 'hidden');
+assert.equal(finalProperty(' > .education-reading', 'overflow'), 'auto');
 
 class FakeElement {
   constructor(nearest) {
@@ -599,5 +505,5 @@ assert.equal(
   'Explicitly closing the outer evidence pane keeps the prior lazy-unmount behavior',
 );
 console.log(
-  'Education/Sources component: lesson/fallback minimize-expand and Escape preserve scroll, answers and stage; optional depth, pause/resume/Exit storage and all selected evidence fields/URLs remain reachable. No browser events or geometry claimed.',
+  'Education/Sources: one reading scroll owner, nested Escape, lazy evidence details and selected source fields/URLs passed. No browser paint or input claimed.',
 );

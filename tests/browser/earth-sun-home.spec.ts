@@ -38,8 +38,13 @@ for (const width of [1440, 390])
         await expect(s).toHaveAttribute('data-solar-focus', body.toLowerCase());
         await expect(s).toHaveAttribute('data-local-travel', 'false');
         const disclosure = page.locator('details.scene-science-controls');
-        if (!(await disclosure.evaluate((el: HTMLDetailsElement) => el.open)))
-          await disclosure.locator('summary').click();
+        if (!(await disclosure.evaluate((el: HTMLDetailsElement) => el.open))) {
+          const info = page.locator('.explore-hud .phone-info-toggle');
+          if (await info.isVisible()) {
+            await info.click();
+            await expect(info).toHaveAttribute('aria-expanded', 'true');
+          } else await disclosure.locator('summary').click();
+        }
         const dock = page.getByRole('region', {
           name: body + ' exploration controls',
         });
@@ -57,7 +62,15 @@ for (const width of [1440, 390])
           .click();
         await expect(inspector).toHaveCount(0);
         await expect(s).toHaveAttribute('data-interior-model', 'NONE');
-        await page.locator('.brand').click();
+        const hub = page.locator('.explore-hud .phone-hub-toggle');
+        if (
+          (await hub.isVisible()) &&
+          (await hub.getAttribute('aria-expanded')) !== 'true'
+        ) {
+          await hub.click();
+          await expect(hub).toHaveAttribute('aria-expanded', 'true');
+        }
+        await page.locator('.brand:visible').click();
         await expect(s).toHaveAttribute('data-solar-focus', '');
         await expect(s).toHaveAttribute('data-local-travel', 'false');
         await expect(s).toHaveAttribute('data-scale', 'SYSTEM');

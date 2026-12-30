@@ -6,7 +6,7 @@ import * as jsx from 'react/jsx-runtime';
 import postcss from 'postcss';
 
 const source = readFileSync(
-  process.argv[2] ?? new URL('../app/page.tsx', import.meta.url),
+  new URL('../app/page.tsx', import.meta.url),
   'utf8',
 );
 const ast = ts.createSourceFile(
@@ -57,6 +57,7 @@ for (const name of [
   const marker = () => null;
   imports['./' + name] = { default: marker, [name]: marker };
 }
+imports['./source-record/StellarSnapshot'] = { StellarSnapshot: () => null };
 const cameraModeMarker = () => null;
 imports['./CameraModeSwitch'] = { default: cameraModeMarker };
 imports['next/dynamic'] = { default: () => () => null };
@@ -84,6 +85,9 @@ const text = (value) =>
 const normalize = (value) => text(value).replace(/\s+/g, ' ').trim();
 const byClass = (tree, name) =>
   nodes(tree).find((n) => n.props?.className?.split(' ').includes(name));
+const locationName = (tree) => normalize(
+  nodes(byClass(tree, 'explore-location')).find((n) => n.type === 'strong'),
+);
 const button = (tree, label) =>
   nodes(tree).find((n) => n.type === 'button' && normalize(n) === label);
 function harness() {
@@ -220,17 +224,17 @@ assert.equal(
 );
 const summary = nodes(panel).find((n) => n.type === 'summary');
 assert.equal(
-  normalize(byClass(summary, 'destination-name')),
+  locationName(tree),
   'Home [Our Sun]',
   'The destination title remains prominent and unchanged',
 );
 assert.equal(
   normalize(byClass(summary, 'destination-disclosure-action')),
-  'Show info & controls',
+  'Show Info',
 );
 assert.equal(
   summary.props['aria-label'],
-  'Home [Our Sun]: Show info & controls',
+  'Show Info: Home [Our Sun]',
 );
 assert.equal(
   nodes(panel).filter((n) => n.type === 'summary').length,
@@ -310,11 +314,11 @@ const openedSummary = nodes(byClass(h.render(), 'scene-science-controls')).find(
 );
 assert.equal(
   normalize(byClass(openedSummary, 'destination-disclosure-action')),
-  'Hide info & controls',
+  'Hide Info',
 );
 assert.equal(
   openedSummary.props['aria-label'],
-  'Home [Our Sun]: Hide info & controls',
+  'Hide Info: Home [Our Sun]',
 );
 // A real scene star activation must reveal a persistent, actionable panel even
 // when Science and Controls was collapsed. Test the Home -> Scene interface,
@@ -371,11 +375,9 @@ for (const world of imports['./worlds'].worlds) {
   panel = byClass(tree, 'scene-science-controls');
   assert.equal(panel.props.open, true);
   assert.equal(panel.props.hidden, false);
-  assert.ok(
-    normalize(nodes(panel).find((n) => n.type === 'summary')).includes(
-      world.name,
-    ),
-  );
+  assert.equal(locationName(tree), world.name);
+  assert.equal(nodes(panel).find((n) => n.type === 'summary').props['aria-label'],
+    'Hide Info: ' + world.name);
   assert.ok(button(panel, 'INFO I'));
   assert.ok(button(panel, 'INTERIOR X'));
   assert.ok(button(panel, 'RELEASE'));
@@ -463,10 +465,12 @@ for (const id of ['sirius-a', 'sirius-b', 'proxima-centauri-b']) {
   assert.equal(dock.props.inert, false);
   assert.equal(dock.props['aria-hidden'], false);
   const destinationTrigger = nodes(dock).find((n) => n.type === 'summary');
-  assert.equal(normalize(byClass(destinationTrigger, 'destination-name')), object.name);
+  assert.equal(locationName(u.render()), object.name);
+  assert.equal(destinationTrigger.props['aria-label'],
+    (dock.props.open ? 'Hide Info: ' : 'Show Info: ') + object.name);
   assert.equal(
     normalize(byClass(destinationTrigger, 'destination-disclosure-action')),
-    dock.props.open ? 'Hide info & controls' : 'Show info & controls',
+    dock.props.open ? 'Hide Info' : 'Show Info',
   );
   dock.props.onToggle({ currentTarget: { open: true } });
   assert.equal(tools().props.open, true);
@@ -534,6 +538,8 @@ console.log('PASS Sun interior -> Catalog cancel/reopen -> star, companion, or p
     let exits = 0, focused = 0, completed = 0;
     const context = {
       THREE, camera, controls, runtime, solarNavigationEnvelope, solarEnvelope,
+      // A button-triggered route must classify by position, not a held key.
+      keyboardNeighborhood: false,
       activeFocus: null, runtimeRef: { current: runtime },
       arrivedStellarRef: { current: hostId },
       neighborhoodRequest: pageProps?.neighborhoodRequest ?? 1,
@@ -850,16 +856,11 @@ for (const initialOpen of [false, true]) {
     let prevented = 0,
       stopped = 0,
       focused = 0;
+    const trigger = nodes(panel).find((n) => n.type === 'summary');
+    trigger.props.ref.current = { focus() { focused++; } };
     panel.props.onKeyDown({
       key,
-      currentTarget: {
-        open: initialOpen,
-        querySelector: () => ({
-          focus() {
-            focused++;
-          },
-        }),
-      },
+      currentTarget: { open: initialOpen },
       preventDefault() {
         prevented++;
       },
@@ -973,16 +974,18 @@ for (const label of ['EDUCATION', 'Catalog']) {
   const galaxy = nodes(tree).find(
     (n) => n.type === imports['./GalaxyNavigator'].default,
   );
-  assert.match(
+  // Opening either reading surface is not an implicit trip to a saved local
+  // view. Only an explicit navigation action should queue an exit.
+  assert.doesNotMatch(
     normalize(galaxy.props.commonControls),
     /Education opens in your saved Solar or local view/,
   );
+  const priorGalaxy = u.get('galaxyState');
+  const priorRequest = u.get('galaxyRequest');
   if (label === 'Catalog') galaxy.props.onCatalog();
   else button(galaxy.props.commonControls, label).props.onClick();
-  assert.equal(u.get('galaxyRequest').action, 'exit');
-  nodes(tree)
-    .find((n) => n.props?.onGalaxyState)
-    .props.onGalaxyState(imports['./galaxies'].galaxyHome, []);
+  assert.equal(u.get('galaxyRequest'), priorRequest);
+  assert.equal(u.get('galaxyState'), priorGalaxy);
   tree = u.render();
   if (label === 'EDUCATION') {
     const education = nodes(tree).find(
@@ -990,8 +993,34 @@ for (const label of ['EDUCATION', 'Catalog']) {
     );
     assert.ok(education);
     education.props.onClose();
-  } else assert.equal(u.get('experienceMode'), 'CATALOG');
+    assert.equal(u.get('educationOpen'), false);
+  } else {
+    assert.equal(u.get('experienceMode'), 'CATALOG');
+    const panel = nodes(tree).find((n) => n.type?.name === 'CatalogPanel');
+    assert.equal(panel.props.open, true);
+    panel.props.onClose();
+    assert.equal(u.get('experienceMode'), 'EXPLORE');
+  }
+  assert.equal(u.get('galaxyRequest'), priorRequest);
+  assert.equal(u.get('galaxyState'), priorGalaxy);
   assert.equal(u.get('scienceControlsOpen'), true);
+
+  // The opposite path must still leave the Universe on deliberate local travel.
+  if (label === 'Catalog') {
+    galaxy.props.onCatalog();
+    const planet = imports['./catalog'].catalogObjects.find((o) => o.id === 'proxima-centauri-b');
+    const panel = nodes(u.render()).find((n) => n.type?.name === 'CatalogPanel');
+    panel.props.onTravel(planet);
+    assert.equal(u.get('stellarTravelRequest').targetId, planet.travelAnchorId);
+    assert.equal(u.get('experienceMode'), 'EXPLORE');
+  } else {
+    button(galaxy.props.commonControls, label).props.onClick();
+    const lesson = nodes(u.render()).find((n) => n.type === imports['./EducationPanel'].EducationPanel);
+    const destination = { kind: 'world', id: 'earth' };
+    lesson.props.onNavigate(destination);
+    assert.equal(u.get('pendingReadingDestination'), destination);
+  }
+  assert.equal(u.get('galaxyRequest').action, 'exit');
 }
 
 // Library travel actions must leave Universe even when a same-host selection
@@ -1027,8 +1056,8 @@ for (const [action, id, sameHost] of [
   else assert.equal(u.get('stellarTravelRequest').targetId, id);
 }
 
-// Execute the real before-paint local clearance observer, including the
-// dynamically mounted guidance strip and a later responsive wrap.
+// The duplicate shortcut strip was removed. The actual before-paint observer
+// tracks the single HUD, including responsive height changes and window resize.
 {
   const layout = home.body.statements.find(
     (n) =>
@@ -1037,76 +1066,68 @@ for (const [action, id, sameHost] of [
       n.expression.expression.getText(ast) === 'useLayoutEffect' &&
       n.expression.arguments[0]?.getText(ast).includes('hud.getBoundingClientRect()'),
   ).expression.arguments[0];
-  let hint = null,
-    hintBottom = 148,
-    measuredHud,
-    measuredContext;
-  let resized,
-    mounted,
-    disconnected = 0;
+  let bottom = 99.25, measuredHud, measuredContext;
+  let resized, windowResize, disconnected = 0, nextFrame = 0;
+  const pendingFrames = new Map();
   const observed = new Set();
-  const stage = {};
-  const hud = { getBoundingClientRect: () => ({ bottom: 100 }) };
-  const hintNode = { getBoundingClientRect: () => ({ bottom: hintBottom }) };
+  const hud = { getBoundingClientRect: () => ({ bottom }) };
   const code = ts.transpileModule('(' + layout.getText(ast) + ')', {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText;
   const effect = vm.runInNewContext(code, {
     hudRef: { current: hud },
-    document: {
-      querySelector: (selector) => (selector === '.space-stage' ? stage : hint),
-    },
-    setHudClearance: (value) => {
-      measuredHud = value;
-    },
-    setLocalContextClearance: (value) => {
-      measuredContext = value;
-    },
+    setHudClearance: (value) => { measuredHud = value; },
+    setLocalContextClearance: (value) => { measuredContext = value; },
     ResizeObserver: class {
-      constructor(callback) {
-        resized = callback;
-      }
-      observe(node) {
-        observed.add(node);
-      }
-      unobserve(node) {
-        observed.delete(node);
-      }
-      disconnect() {
-        disconnected++;
-      }
+      constructor(callback) { resized = callback; }
+      observe(node) { observed.add(node); }
+      disconnect() { disconnected++; }
     },
-    MutationObserver: class {
-      constructor(callback) {
-        mounted = callback;
-      }
-      observe() {}
-      disconnect() {
-        disconnected++;
-      }
+    window: {
+      requestAnimationFrame(callback) {
+        const id = ++nextFrame;
+        pendingFrames.set(id, callback);
+        return id;
+      },
+      cancelAnimationFrame(id) {
+        assert.ok(pendingFrames.delete(id), 'Cleanup cancels the pending measurement');
+      },
+      addEventListener(event, callback) {
+        assert.equal(event, 'resize');
+        windowResize = callback;
+      },
+      removeEventListener(event, callback) {
+        assert.equal(event, 'resize');
+        assert.equal(callback, windowResize);
+        windowResize = null;
+      },
     },
-    window: { addEventListener() {}, removeEventListener() {} },
   });
   const cleanup = effect();
+  assert.ok(observed.has(hud));
   assert.equal(measuredHud, 110);
-  assert.equal(
-    measuredContext,
-    112,
-    'Clear the HUD before the dynamic guidance mounts',
-  );
-  hint = hintNode;
-  mounted();
-  assert.equal(measuredContext, 160);
-  assert.ok(observed.has(hintNode));
-  hintBottom = 190;
+  assert.equal(measuredContext, 108);
+  bottom = 160;
   resized();
-  assert.equal(
-    measuredContext,
-    202,
-    'Wrapped guidance never overlaps the name/dropdown',
-  );
+  bottom = 190;
+  resized();
+  assert.equal(measuredHud, 110, 'Observer delivery does not synchronously reflow the HUD');
+  assert.equal(pendingFrames.size, 1, 'Responsive observer deliveries coalesce');
+  const callbacks = [...pendingFrames.values()];
+  pendingFrames.clear();
+  callbacks.forEach((fn) => fn());
+  assert.equal(measuredHud, 200);
+  assert.equal(measuredContext, 198, 'Wrapped HUD clears the disclosure');
+  bottom = 79.05;
+  windowResize();
+  assert.equal(measuredHud, 90);
+  assert.equal(measuredContext, 88, 'Narrowed HUD does not reserve the old gap');
+  resized();
+  assert.equal(pendingFrames.size, 1);
   cleanup();
-  assert.equal(disconnected, 2);
+  assert.equal(pendingFrames.size, 0, 'Unmounted HUD cannot receive a deferred measurement');
+  assert.equal(disconnected, 1);
+  assert.equal(windowResize, null);
 }
 const css = postcss.parse(
   readFileSync(new URL('../app/sceneFirst.css', import.meta.url), 'utf8'),

@@ -90,10 +90,12 @@ function harness() {
   };
   const calls = [];
   let scienceControlsOpen = false;
+  let info = false;
   const placeholder = () => null;
   const imports = {
     react: {
       ...React,
+      useCallback: (callback) => callback,
       useEffect(effect) {
         effects.push(effect);
       },
@@ -181,12 +183,16 @@ function harness() {
       media.matches = compact;
       media.listener();
     },
-    render(view, state = {}) {
+    render(view, state = {}, phoneCollapsed) {
       cursor = 0;
       refCursor = 0;
       return exports.default({
         state: { ...galaxies.galaxyHome, active: true, view, ...state },
         labels: [],
+        phoneCollapsed,
+        phoneActions: phoneCollapsed === undefined ? undefined : jsx.jsx('button', { children: 'Phone controls' }),
+        info,
+        setInfo: (open) => { info = open; },
         minimalUi: state.minimalUi ?? false,
         scienceControlsOpen,
         onScienceControlsOpenChange: (open) => {
@@ -689,10 +695,17 @@ for (const name of ['Science and Controls']) {
       { target: 'scene', travel: true },
       { target: 'scene', menu: true },
       { target: 'science', modal: true },
+      { target: 'scene', catalog: true },
+      { target: 'education' },
+      { target: 'scene', phoneHub: true },
+      { target: 'scene', phoneHub: true, hidden: true },
     ]) {
       const commands = [];
       const expectedDeferral = Boolean(
         state.modal ||
+        state.catalog ||
+        state.target === 'education' ||
+        (state.phoneHub && !state.hidden) ||
         state.menu ||
         state.travel ||
         (state.science && state.target === 'science') ||
@@ -702,6 +715,11 @@ for (const name of ['Science and Controls']) {
         document: {
           querySelector(selector) {
             if (selector === 'dialog[open]') return state.modal ? {} : null;
+            if (selector === '.app-shell.mode-catalog') return state.catalog ? {} : null;
+            if (selector.includes('.phone-hub-toggle')) {
+              assert.ok(selector.includes('.phone-info-toggle'));
+              return state.phoneHub ? { getClientRects: () => state.hidden ? [] : [{}] } : null;
+            }
             if (selector === '.app-shell.minimal-ui') return null; // Visible-HUD disclosure matrix.
             assert.ok(selector.includes('.galaxy-menu'));
             assert.ok(
@@ -723,6 +741,7 @@ for (const name of ['Science and Controls']) {
           key: 'Escape',
           target: {
             closest(selector) {
+              if (selector === '.education-panel') return state.target === 'education' ? {} : null;
               assert.ok(
                 selector.includes('.galaxy-context[data-expanded="true"]'),
               );
@@ -794,8 +813,24 @@ for (const name of ['Science and Controls']) {
 for (const view of ['atlas', 'milky-way', 'sgr-a']) {
   const h = harness();
   let tree = h.render(view);
-  const primary = byClass(tree, 'galaxy-navigation');
-  assert.equal(nodes(primary).filter((n) => n.type === 'button').length, 3);
+  // Only the context-specific camera action remains; zoom uses direct inputs.
+  // On phones it belongs in All Controls, not over the scene.
+  const label = view === 'atlas' ? 'Wider View' : 'Recenter';
+  for (const phoneCollapsed of [undefined, true, false]) {
+    const rendered = h.render(view, {}, phoneCollapsed);
+    const navigation = byClass(rendered, 'galaxy-navigation');
+    const tools = byClass(rendered, 'galaxy-toolbar');
+    assert.equal(nodes(rendered).filter((n) => n.props?.className === 'galaxy-navigation').length, 1);
+    assert.deepEqual(nodes(navigation).filter((n) => n.type === 'button').map(plain), [label]);
+    assert.equal(nodes(tools).includes(navigation), phoneCollapsed !== undefined);
+    assert.equal(Boolean(tools.props.hidden), Boolean(phoneCollapsed));
+    if (!phoneCollapsed) {
+      const remaining = button(navigation, label);
+      assert.equal(Boolean(remaining.props.disabled), false);
+      remaining.props.onClick();
+      assert.deepEqual(h.calls.pop(), [view === 'atlas' ? 'wider' : 'reset']);
+    }
+  }
   const settings = byClass(tree, 'galaxy-controls-settings');
   assert.equal(
     Boolean(button(settings, 'Wider view ↗').props.disabled),

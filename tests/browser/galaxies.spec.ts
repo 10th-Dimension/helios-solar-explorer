@@ -2,6 +2,7 @@ import {
   openScience,
   openUniverseControls,
   openUniverseTravel,
+  revealHomeTools,
 } from './universe-science';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -196,16 +197,20 @@ test('@webgl keyboard orbit, dolly, drift, zoom-out boundary and repeat visits h
   await page.getByRole('button', { name: 'Recenter', exact: true }).click();
   await arrived(page, 'milky-way');
   const radius = Number(await scene.getAttribute('data-galaxy-radius'));
-  await page
-    .getByRole('button', { name: 'Approach destination', exact: true })
-    .click();
+  const canvas = scene.locator('canvas');
+  await canvas.focus();
+  await expect(canvas).toBeFocused();
+  await page.keyboard.press('=');
   await expect
     .poll(async () => Number(await scene.getAttribute('data-galaxy-radius')))
     .toBeLessThan(radius);
-  for (let i = 0; i < 5; i++)
-    await page
-      .getByRole('button', { name: 'Back away from destination', exact: true })
-      .click();
+  const approached = Number(await scene.getAttribute('data-galaxy-radius'));
+  await expect(scene).toHaveAttribute('data-galaxy-view', 'milky-way');
+  await page.keyboard.press('-');
+  await expect
+    .poll(async () => Number(await scene.getAttribute('data-galaxy-radius')))
+    .toBeGreaterThan(approached);
+  for (let i = 1; i < 5; i++) await page.keyboard.press('-');
   await arrived(page, 'atlas');
   await page
     .getByRole('button', { name: /^Destinations \d+$/, exact: true })
@@ -397,15 +402,28 @@ test('non-WebGL Universe keeps source reading, selection and escape available', 
   await page.getByRole('button', { name: 'UNIVERSE', exact: true }).click();
   await expect(page.locator('.galaxy-status')).toContainText('unavailable');
   await visit(page, 'M87*');
-  await expect(page.locator('.galaxy-context h1')).toHaveText('M87*');
+  const heading = page.locator('.galaxy-context h1');
+  await expect(heading).toHaveAccessibleName('M87*');
+  await expect(heading.locator('.destination-name')).toHaveText('M87*');
   await openScience(page);
   await page
     .getByRole('button', { name: 'Science & sources', exact: true })
     .click();
   await expect(page.getByRole('dialog')).toContainText('6.5 ± 0.2');
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.galaxy-context')).toHaveAttribute(
+    'data-expanded',
+    'false',
+  );
+  await expect(heading).toHaveAccessibleName('M87*');
+  await expect(
+    heading.getByRole('button', { name: 'M87*: Show info & controls' }),
+  ).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('.galaxy-interface')).toHaveCount(0);
+  await revealHomeTools(page);
   await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
   await expect(page.locator('.education-panel')).toBeVisible();
 });

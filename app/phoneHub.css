@@ -1,111 +1,256 @@
-/* Only touch phones receive this attribute. Keep the viewport zoomable in
-   reading panels and leave the canvas to OrbitControls. */
+/* Slim the chrome, not the touch targets. Keep the measured header as the
+   anchor for the existing disclosures at every size. */
+.app-shell .explore-hud nav.scene-first-toolbar {
+  padding-block: 2px;
+  gap: 4px;
+}
+.app-shell .galaxy-interface[data-compact-navigation] .galaxy-header {
+  padding-block: 6px;
+  row-gap: 4px;
+}
+.app-shell .galaxy-interface[data-compact-navigation] .galaxy-toolbar {
+  row-gap: 4px;
+}
+@media (pointer: fine) {
+  .app-shell:not([data-phone-hub]) :is(.scene-first-toolbar, .galaxy-header) :is(
+    .scene-popover > button,
+    .galaxy-travel-toggle,
+    .galaxy-toolbar > button,
+    .galaxy-view-actions > button,
+    .galaxy-camera-mode,
+    .toolbar-quality select
+  ),
+  .app-shell:not([data-phone-hub]) .explore-hud nav.scene-first-toolbar > button,
+  .app-shell:not([data-phone-hub]) .galaxy-interface[data-compact-navigation='false'] .scale-route-controls button,
+  .app-shell:not([data-phone-hub]) .system-intro.scene-science-controls:not([open]) > .destination-name-trigger,
+  .app-shell:not([data-phone-hub]) .galaxy-interface[data-view][aria-label] .galaxy-context-toggle.destination-name-trigger[aria-expanded='false'] {
+    min-height: 36px;
+    padding-block: 3px;
+  }
+  /* Only the six in-line routes, never the items in the Travel popover. */
+  .explore-hud .scene-popover-inline .scale-route-controls button {
+    min-height: 36px !important;
+    padding: 4px 6px !important;
+  }
+  .app-shell:not([data-phone-hub]) :is(.explore-hud nav.scene-first-toolbar, .galaxy-header) .galaxy-camera-mode {
+    gap: 0;
+    padding-block: 1px;
+  }
+}
+
+/* A touch phone (including landscape) or a narrow window has one row.
+   Keep the reading surfaces zoomable and reserve touch gestures for the scene. */
 .app-shell[data-phone-hub] {
   position: fixed;
   inset: 0;
   height: 100dvh;
   min-height: 0;
   overscroll-behavior: none;
-  --phone-top: max(8px, env(safe-area-inset-top));
+  --phone-top: max(6px, env(safe-area-inset-top));
+  --phone-left: max(10px, env(safe-area-inset-left));
+  --phone-right: max(10px, env(safe-area-inset-right));
+  --phone-bottom: max(64px, env(safe-area-inset-bottom));
 }
 [data-phone-hub] .solar-scene,
 [data-phone-hub] .galaxy-labels {
   touch-action: none;
 }
-.phone-hub-toggle {
-  position: fixed;
-  z-index: 36;
-  top: var(--phone-top);
-  right: max(12px, env(safe-area-inset-right));
-  min-height: 44px;
-  padding: 0 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  border-radius: 24px;
-  border: 1px solid #8bc6f65c;
-  background: #05131fee;
-  color: #e6f4ff;
-  font:
-    700 12px/1 var(--font-geist-sans),
-    sans-serif;
-  letter-spacing: 0.08em;
-  touch-action: manipulation;
-}
-.phone-hub-toggle svg {
-  color: #89d7ff;
-}
-.phone-hub-toggle[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
 .app-shell[data-phone-hub] .scene-instructions,
-.app-shell[data-phone-hub] .explore-location,
-.app-shell[data-phone-hub='closed']
-  :is(
-    .explore-hud,
-    .galaxy-header,
-    .galaxy-navigation,
-    .system-intro:not([open]),
-    .galaxy-context[data-expanded='false']
-  ) {
+.app-shell[data-phone-hub] .galaxy-brand,
+.app-shell[data-phone-hub] .galaxy-context[data-expanded='false'],
+.app-shell[data-phone-hub] .scene-science-controls > summary[hidden],
+.app-shell[data-phone-hub] .phone-tools[hidden] {
   display: none !important;
 }
 .app-shell[data-phone-hub] .explore-hud {
   top: var(--phone-top);
-  grid-template-columns: 1fr;
+  left: var(--phone-left);
+  right: var(--phone-right);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
 }
-.app-shell[data-phone-hub] .explore-hud .brand {
-  min-height: 44px;
+.app-shell[data-phone-hub] .explore-hud .explore-location {
+  grid-area: 2 / 1;
+  justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  text-align: left;
+  pointer-events: none;
 }
 .app-shell[data-phone-hub] .galaxy-interface .galaxy-header {
-  padding-top: var(--phone-top);
-  background: #05101bf5;
+  position: relative;
+  z-index: 8;
+  margin-inline: var(--phone-left) var(--phone-right);
+  padding: var(--phone-top) 0 0;
+  background: none;
 }
-.app-shell[data-phone-hub] .explore-hud .scene-first-toolbar button {
+.app-shell[data-phone-hub] .explore-hud nav.scene-first-toolbar,
+.app-shell[data-phone-hub] .galaxy-interface .galaxy-header .galaxy-travel-picker {
+  grid-area: 1 / 1;
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.24fr);
+  gap: 5px;
+  width: min(100%, 410px);
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  backdrop-filter: none;
+  background: none;
+}
+.app-shell[data-phone-hub] .scene-first-toolbar > .scene-popover {
+  position: static;
+}
+/* Transparent edges keep the whole 44px clickable around a 34px face. */
+.app-shell[data-phone-hub] :is(.scene-first-toolbar, .galaxy-travel-picker) > button:not([hidden]),
+.app-shell[data-phone-hub] .scene-first-toolbar > .scene-popover > button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
   min-height: 44px;
-  font-size: 12px;
+  min-width: 0;
+  padding: 2px 3px;
+  border: 0;
+  border-block: 5px solid transparent;
+  border-radius: 10px;
+  color: #e6f4ff;
+  background: #091724f2 padding-box;
+  box-shadow: inset 0 0 0 1px #638299;
+  font: 600 12px/1.25 var(--font-geist-sans), sans-serif;
+  letter-spacing: 0;
+  touch-action: manipulation;
+}
+.app-shell[data-phone-hub] :is(.scene-first-toolbar, .galaxy-travel-picker) > button:is(:hover, [aria-expanded='true']),
+.app-shell[data-phone-hub] .scene-first-toolbar > .scene-popover > button:is(:hover, [aria-expanded='true']) {
+  color: #f0fbff;
+  background-color: #18394f;
+  box-shadow: inset 0 0 0 1px #8dd9ff;
+}
+.app-shell[data-phone-hub] :is(.explore-hud, .galaxy-header) :is(button, select):focus-visible {
+  outline: 2px solid #8dd9ff;
+  outline-offset: 1px;
 }
 .app-shell[data-phone-hub] .galaxy-status {
   pointer-events: none;
-}
-.app-shell[data-phone-hub]
-  :is(.scene-science-controls[open], .galaxy-context[data-expanded='true']) {
-  top: max(
-    60px,
-    var(--galaxy-context-clearance, var(--scene-context-clearance))
-  );
-}
-
-.galaxy-active > .phone-hub-toggle {
-  z-index: 81;
+  left: var(--phone-left);
+  top: var(--galaxy-hud-clearance);
+  padding: 3px 8px;
+  max-width: calc(100% - var(--phone-left) - var(--phone-right));
 }
 .app-shell[data-phone-hub] :is(input, select, textarea) {
   font-size: 16px;
 }
-.app-shell[data-phone-hub] .galaxy-interface .galaxy-travel-picker {
-  margin-right: auto;
+.app-shell[data-phone-hub] .phone-tools .brand {
+  justify-content: center;
 }
-.app-shell[data-phone-hub] .galaxy-interface .galaxy-toolbar {
-  flex-basis: 100% !important;
-}
-
-.app-shell[data-phone-hub='closed'] {
-  --hud-clearance: calc(var(--phone-top) + 52px) !important;
-}
-.app-shell[data-phone-hub] .galaxy-interface .galaxy-toolbar {
-  gap: 5px;
-}
-.app-shell[data-phone-hub] .toolbar-quality select {
-  max-width: 90px;
-}
-.app-shell[data-phone-hub] .galaxy-header .galaxy-brand {
+.app-shell[data-phone-hub] .phone-tools .brand span {
   display: none;
 }
-.app-shell[data-phone-hub] .galaxy-toolbar .galaxy-view-actions {
-  flex-wrap: wrap;
+.app-shell[data-phone-hub] .phone-tools .galaxy-camera-mode {
+  width: 100%;
+  min-height: 44px;
+  padding-block: 2px;
+}
+.app-shell[data-phone-hub] .toolbar-quality select {
+  max-width: 94px;
+}
+
+/* Travel and All Controls are peers. Each owns a single scroll area.
+   The Controls guide expands in flow, without a nested scroll box. */
+.app-shell[data-phone-hub] .explore-hud nav > .scene-popover > .scene-popover-panel,
+.app-shell[data-phone-hub] .galaxy-interface .galaxy-header .scale-route-controls,
+.app-shell[data-phone-hub] :is(.explore-hud, .galaxy-header) .phone-tools {
+  position: absolute;
+  inset: calc(100% + 5px) auto auto 0;
+  width: min(100%, 410px);
+  max-height: calc(100dvh - var(--galaxy-hud-clearance, var(--hud-clearance)) - var(--phone-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  padding: 8px;
+  border: 1px solid #405d74;
+  border-radius: 12px;
+  background: #0a1724fc;
+  box-shadow: 0 8px 24px #0008;
+}
+.app-shell[data-phone-hub] :is(.explore-hud, .galaxy-header) .phone-tools:not([hidden]),
+.app-shell[data-phone-hub] .phone-tools :is(.galaxy-controls-settings, .galaxy-panel-routes, .explorer-utility-controls) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.app-shell[data-phone-hub] .phone-tools :is(.galaxy-guide-slot, .camera-guide, .galaxy-view-actions) {
+  display: contents;
+}
+.app-shell[data-phone-hub] .phone-tools :is(.scene-common-controls, .galaxy-panel-camera, .galaxy-navigation, .scene-popover-panel) {
+  grid-column: 1 / -1;
+  position: static;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+}
+.app-shell[data-phone-hub] .phone-tools :is(h2, h3) {
+  margin: 6px 0;
+  color: #aacde6;
+  font: 600 12px/1.35 var(--font-geist-sans), sans-serif;
+}
+.app-shell[data-phone-hub] .phone-tools .galaxy-controls-panel {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.app-shell[data-phone-hub] .phone-tools .galaxy-controls-settings {
+  margin: 0;
+}
+.app-shell[data-phone-hub] .phone-tools .galaxy-panel-routes:not(:empty) {
+  margin-top: 6px;
+}
+.app-shell[data-phone-hub] .phone-tools .galaxy-navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.app-shell[data-phone-hub] .phone-tools button:not(.galaxy-camera-mode, [hidden]) {
+  grid-area: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 5px;
+  border: 1px solid #415e75;
+  border-radius: 8px;
+  color: #e5f2ff;
+  background: #13283a;
+  font: 600 12px/1.25 var(--font-geist-sans), sans-serif;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-shell[data-phone-hub] .phone-tools button:not(.galaxy-camera-mode):is(:hover, [aria-pressed='true'], [aria-expanded='true']) {
+  background: #204158;
+  border-color: #8dd9ff;
 }
 .app-shell[data-phone-hub] .galaxy-menu {
-  top: calc(var(--phone-top) + 52px);
-  max-height: calc(100dvh - var(--phone-top) - 70px);
+  top: var(--galaxy-hud-clearance);
+  left: var(--phone-left);
+  width: min(410px, calc(100% - var(--phone-left) - var(--phone-right)));
+  max-height: calc(100dvh - var(--galaxy-hud-clearance) - var(--phone-bottom));
   z-index: 20;
+}
+@media (max-width: 700px) and (max-height: 580px) {
+  /* Camera actions now live in the hub; no extra side rail to reserve. */
+  .app-shell[data-phone-hub] .galaxy-interface[data-view] > .galaxy-context[data-expanded='true'] {
+    right: var(--phone-right);
+    left: var(--phone-left);
+    bottom: max(var(--galaxy-footer-clearance), var(--phone-bottom));
+    max-width: 410px;
+  }
 }

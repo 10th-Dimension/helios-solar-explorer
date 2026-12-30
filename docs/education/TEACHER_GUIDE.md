@@ -1,12 +1,14 @@
 # Teacher guide
 
+> **Archived: four-journey classroom version.** These instructions describe the retired classroom interface. See the [current nine-story Education guide](../../README.md#education-nine-independent-stories).
+
 ## Purpose and level
 
 Helios is designed for curious beginners and secondary-school discussions about astronomical structure, evidence and uncertainty. It has not been mapped to a specific curriculum standard or independently evaluated for learning effectiveness. Use it as a guided exploration tool alongside your course materials, not as the sole scientific authority.
 
 The 3D experience and the text alternative teach the same concepts. Students can work individually, in pairs at one device, or with a projected instructor-led scene. No account, student name or class roster is needed.
 
-The activities and answer key cover the four guided journeys in the public build. The [standalone stories in preview](../../README.md#education-library-preview) are still in development.
+The activities and answer key below cover the four historical guided journeys only. For the new reader in this checkout, use the [nine-story Education guide](README.md#current-reader-guide).
 
 ## Prepare a session
 

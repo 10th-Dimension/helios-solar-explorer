@@ -1,4 +1,43 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+async function chooseTelemetryScale(
+  page: Page,
+  owner: 'LOCAL' | 'GALACTIC',
+  name: 'Sun' | 'Milky Way' | 'Solar System' | 'Universe' | 'Local Neighborhood' | 'Earth',
+) {
+  const scene = page.locator('.solar-scene');
+  const galaxy = page.locator('.galaxy-interface');
+  await expect(scene).toHaveAttribute('data-frame-telemetry-domain', owner);
+  if (owner === 'LOCAL') {
+    await expect(galaxy).toBeHidden();
+  } else {
+    await expect(galaxy).toBeVisible();
+  }
+  const bar = page.locator(
+    owner === 'LOCAL' ? '.explore-hud nav' : '.galaxy-header',
+  );
+  await expect(bar).toBeVisible();
+  const routes = bar.getByRole('group', { name: 'Travel by scale', exact: true });
+  const travel = bar.getByRole('button', { name: 'Travel', exact: true });
+  await expect.poll(async () =>
+    (await routes.isVisible()) || (await travel.isVisible()),
+  ).toBe(true);
+  if (!(await routes.isVisible())) {
+    await expect(travel).toBeVisible();
+    await expect(travel).toBeEnabled();
+    if ((await travel.getAttribute('aria-expanded')) !== 'true')
+      await travel.click();
+    await expect(travel).toHaveAttribute('aria-expanded', 'true');
+  }
+  await expect(routes).toBeVisible();
+  const destination = routes.getByRole('button', { name: new RegExp('^' + name + '$', 'i') });
+  await expect(destination).toHaveCount(1);
+  await expect(destination).toBeVisible();
+  await expect(destination).toBeEnabled();
+  await destination.click();
+}
+
 test('@webgl telemetry refreshes across Solar to galaxy and back without stale GPU samples', async ({
   page,
 }) => {
@@ -19,11 +58,7 @@ test('@webgl telemetry refreshes across Solar to galaxy and back without stale G
   await expect(scene).toHaveAttribute('data-pixel-ratio', '2.00');
   const before = await read();
   const supported = before.gpuTiming !== 'unavailable';
-  await page
-    .locator('.explore-hud nav')
-    .getByRole('group', { name: 'Travel by scale', exact: true })
-    .getByRole('button', { name: 'Milky Way', exact: true })
-    .click();
+  await chooseTelemetryScale(page, 'LOCAL', 'Milky Way');
   await expect(scene).toHaveAttribute(
     'data-frame-telemetry-domain',
     'GALACTIC',
@@ -45,11 +80,7 @@ test('@webgl telemetry refreshes across Solar to galaxy and back without stale G
       .poll(async () => Number((await read()).gpuSampleSequence))
       .toBeGreaterThan(Number(before.gpuSampleSequence));
   const beforeReturn = await read();
-  await page
-    .locator('.galaxy-header')
-    .getByRole('group', { name: 'Travel by scale', exact: true })
-    .getByRole('button', { name: 'Solar System', exact: true })
-    .click();
+  await chooseTelemetryScale(page, 'GALACTIC', 'Solar System');
   await expect(scene).toHaveAttribute('data-frame-telemetry-domain', 'LOCAL');
   await expect(scene).toHaveAttribute('data-gpu-timing-domain', 'LOCAL');
   await expect
@@ -72,12 +103,34 @@ for (const viewport of [
     '@webgl neighborhood legend clears measured toolbar ' + viewport.width,
     async ({ page }) => {
       await page.setViewportSize(viewport);
+      const compact = viewport.width !== 1920;
+      const errors: string[] = [];
+      if (compact) page.on('pageerror', (error) => errors.push(error.message));
       await page.goto('/');
-      await page
-        .locator('.explore-hud nav')
-        .getByRole('group', { name: 'Travel by scale', exact: true })
-        .getByRole('button', { name: 'Local Neighborhood', exact: true })
+      const scene = page.locator('.solar-scene');
+      const nav = page.locator('.explore-hud nav');
+      const routes = nav.getByRole('group', {
+        name: 'Travel by scale',
+        exact: true,
+      });
+      if (compact) {
+        // Both actual narrow viewports expose Travel as a disclosure, not an
+        // inline group. Wait for a real render and measured native trigger.
+        await expect(scene).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
+        const travel = nav.getByRole('button', { name: 'Travel', exact: true });
+        await expect(travel).toBeVisible();
+        if ((await travel.getAttribute('aria-expanded')) !== 'true')
+          await travel.click();
+        await expect(travel).toHaveAttribute('aria-expanded', 'true');
+        await expect(routes).toBeVisible();
+      }
+      await routes
+        .getByRole('button', { name: /^Local Neighborhood$/i })
         .click();
+      if (compact) {
+        await expect(scene).toHaveAttribute('data-local-travel', 'false');
+        await expect(scene).toHaveAttribute('data-scale', 'LOCAL_STELLAR');
+      }
       const legend = page.locator('.stellar-domain-key');
       await expect(legend).toBeVisible();
       await expect
@@ -87,10 +140,35 @@ for (const viewport of [
           return key && hud ? key.y - (hud.y + hud.height) : -1;
         })
         .toBeGreaterThanOrEqual(0);
-      await page.getByRole('button', { name: /^Hide HUD$/i }).click();
+      const hideHud = page.getByRole('button', { name: /^Hide HUD$/i });
+      if (compact && !(await hideHud.isVisible())) {
+        // The actual compact control topology is measured rather than inferred
+        // from width/height: phone All Controls or a desktop native disclosure.
+        const hub = page.locator('.explore-hud .phone-hub-toggle');
+        if (await hub.isVisible()) {
+          await expect(hub).toHaveAttribute('aria-expanded', 'false');
+          await hub.click();
+          await expect(hub).toHaveAttribute('aria-expanded', 'true');
+          await expect(page.locator('#local-tools')).toBeVisible();
+        } else {
+          const summary = page.locator(
+            'summary[aria-controls="solar-overview-information"]',
+          );
+          await expect(summary).toBeVisible();
+          const content = page.locator('#solar-overview-information');
+          if (!(await content.isVisible())) await summary.click();
+          await expect(content).toBeVisible();
+        }
+      }
+      if (compact) {
+        await expect(hideHud).toBeVisible();
+        await expect(hideHud).toBeEnabled();
+      }
+      await hideHud.click();
       await expect
         .poll(async () => legend.evaluate((el) => getComputedStyle(el).opacity))
         .toBe('0');
+      if (compact) expect(errors).toEqual([]);
     },
   );
 }
@@ -100,27 +178,18 @@ test('@webgl one Earth click centers it after neighborhood compression and galax
 }) => {
   await page.goto('/');
   const scene = page.locator('.solar-scene');
-  const route = async (name: string) => {
-    const bar = (await page.locator('.galaxy-interface').isVisible())
-      ? page.locator('.galaxy-header')
-      : page.locator('.explore-hud nav');
-    await bar
-      .getByRole('group', { name: 'Travel by scale', exact: true })
-      .getByRole('button', { name, exact: true })
-      .click();
-  };
   await expect(scene).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
-  await route('Sun');
+  await chooseTelemetryScale(page, 'LOCAL', 'Sun');
   await expect(scene).toHaveAttribute('data-local-travel', 'false');
-  await route('Milky Way');
+  await chooseTelemetryScale(page, 'LOCAL', 'Milky Way');
   await expect(scene).toHaveAttribute('data-galaxy-active', 'true');
-  await route('Universe');
+  await chooseTelemetryScale(page, 'GALACTIC', 'Universe');
   await expect(scene).toHaveAttribute('data-galaxy-view', 'atlas');
   for (let i = 0; i < 2; i++) {
-    await route('Local Neighborhood');
+    await chooseTelemetryScale(page, i === 0 ? 'GALACTIC' : 'LOCAL', 'Local Neighborhood');
     await expect(scene).toHaveAttribute('data-local-travel', 'false');
     await expect(scene).toHaveAttribute('data-scale', 'LOCAL_STELLAR');
-    await route('Earth');
+    await chooseTelemetryScale(page, 'LOCAL', 'Earth');
     await expect(scene).toHaveAttribute('data-local-travel', 'false');
     await expect(scene).toHaveAttribute('data-solar-focus', 'earth');
     await expect

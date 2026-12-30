@@ -5,9 +5,11 @@ import {
   type Locator,
   type TestInfo,
 } from '@playwright/test';
+import { rememberActualHome, actualHomeCamera } from './home-oracle';
 import { worlds, type World } from '../../app/worlds';
 import { solarSystem } from '../../app/spatial';
 import { solarInspectionNavigation } from '../../app/solarInspection';
+import { revealHomeTools } from './universe-science';
 
 // Run this real-WebGL suite alone: the repository configuration intentionally
 // uses one worker. Captures are evidence for visual review, not golden-image
@@ -51,13 +53,17 @@ async function ready(page: Page, reduced = true) {
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   });
   await page.goto('/');
-  const quality = page.getByRole('combobox', { name: 'Graphics quality' });
-  if (await quality.isVisible())
-    await quality.selectOption(
-      process.env.HELIOS_INTERIOR_QUALITY ?? 'BALANCED',
-    );
+  // A real draw establishes the hydrated scene. Do not race the initially
+  // visible desktop quality selector against the compact toolbar disclosure.
   await expect(scene(page)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
+  const phoneHub = page.locator('.explore-hud .phone-hub-toggle');
+  if (page.viewportSize()!.width <= 550) await expect(phoneHub).toBeVisible();
+  const quality = page.getByRole('combobox', { name: 'Graphics quality' });
+  if (!(await quality.isVisible())) await revealHomeTools(page);
+  await expect(quality).toBeVisible();
+  await quality.selectOption(process.env.HELIOS_INTERIOR_QUALITY ?? 'BALANCED');
   await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+  await rememberActualHome(page);
   const originalCanvas = await scene(page).locator('canvas').elementHandle();
   expect(originalCanvas).not.toBeNull();
   return {
@@ -92,9 +98,21 @@ async function approach(page: Page, world: World) {
     !(await page.locator('.world-rail').getAttribute('class'))
       ?.split(' ')
       .includes('open')
-  )
+  ) {
+    await revealHomeTools(page);
     await page.getByRole('button', { name: 'WORLDS', exact: true }).click();
+  }
   await travel.click();
+  // A compact arrival closes the separate All Controls tool menu and keeps
+  // destination actions behind the real Show Info disclosure.
+  const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+  if (await phoneInfo.isVisible()) {
+    await expect(scene(page)).toHaveAttribute('data-solar-focus', world.id);
+    await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+    if ((await phoneInfo.getAttribute('aria-expanded')) !== 'true')
+      await phoneInfo.click();
+    await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+  }
   await expect(
     page.getByRole('region', { name: `${world.name} exploration controls` }),
   ).toBeVisible();
@@ -246,6 +264,60 @@ async function mobileOrbitPane(page: Page) {
     .toBeGreaterThan(0.05);
 }
 
+async function revealRestoredInteriorDock(page: Page, world: World) {
+  // Entering a cutaway closes Info. Restore Exterior preserves that preference.
+  const dock = page.getByRole('region', {
+    name: world.name + ' exploration controls',
+    exact: true,
+  });
+  await expect(scene(page)).toHaveAttribute('data-solar-focus', world.id);
+  await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+  await expect(scene(page)).toHaveAttribute('data-interior-model', 'NONE');
+  await expect(dock).toBeHidden();
+  const before = await pose(page);
+  const info = page.locator('.explore-hud .phone-info-toggle');
+  if (await info.isVisible()) {
+    await expect(info).toHaveAttribute('aria-expanded', 'false');
+    await info.click();
+    await expect(info).toHaveAttribute('aria-expanded', 'true');
+  } else {
+    const summary = page.locator(
+      'summary[aria-controls="solar-overview-information"]',
+    );
+    await expect(summary).toBeVisible();
+    await expect(summary).toHaveAccessibleName('Show Info: ' + world.name);
+    await summary.click();
+    await expect(summary).toHaveAccessibleName('Hide Info: ' + world.name);
+  }
+  await expect(dock).toBeVisible();
+  const toggle = dock.getByRole('button', { name: /^INTERIOR/ });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await fits(page, toggle);
+  const after = await pose(page);
+  expect(distance(after.target, before.target)).toBeLessThan(0.02);
+  expect(distance(after.camera, before.camera)).toBeLessThan(0.03);
+}
+async function closeInteriorByShortcut(page: Page, world: World) {
+  // The exterior dock is deliberately inert under the active inspector.
+  // Use the real X toggle from its focusable container, not a hidden button.
+  await expect(inspector(page)).toBeVisible();
+  await expect(interiorToggle(page)).toBeHidden();
+  await expect(interiorToggle(page)).toHaveAttribute('aria-pressed', 'true');
+  const before = await pose(page);
+  await inspector(page).focus();
+  await expect(inspector(page)).toBeFocused();
+  await page.keyboard.press('x');
+  await closed(page);
+  await expect(interiorToggle(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(scene(page)).toHaveAttribute('data-solar-focus', world.id);
+  await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+  const after = await pose(page);
+  expect(distance(after.target, before.target)).toBeLessThan(0.02);
+  expect(distance(after.camera, before.camera)).toBeLessThan(0.03);
+}
+
 for (const world of planets) {
   test(`@webgl planet interiors: ${world.id} exposes every layer and restores its exterior`, async ({
     page,
@@ -294,11 +366,11 @@ for (const world of planets) {
     await run.intact();
     if (instructionsWereVisible) await expect(sceneInstructions).toBeVisible();
     await capture(page, info, `${world.id}-exterior-restored`);
+    await revealRestoredInteriorDock(page, world);
     await openInterior(page, world);
     await expect(sceneInstructions).toBeHidden();
     await selected(page, world, world.layers.length - 1);
-    await interiorToggle(page).click();
-    await closed(page);
+    await closeInteriorByShortcut(page, world);
     await run.intact();
   });
 }
@@ -310,14 +382,15 @@ test('@webgl planet interiors: rapid layers and repeated close/reenter cannot le
   const world = planets.find(({ id }) => id === 'jupiter')!;
   await approach(page, world);
   for (let cycle = 0; cycle < 3; cycle++) {
+    if (cycle) await revealRestoredInteriorDock(page, world);
     await openInterior(page, world);
     // Deliberate real clicks with no transition wait between selections.
     for (const index of [0, 2, 1, world.layers.length - 1, 0])
       await layerButtons(page).nth(index).click();
     await selected(page, world, 0);
-    await interiorToggle(page).click();
-    await closed(page);
+    await closeInteriorByShortcut(page, world);
   }
+  await revealRestoredInteriorDock(page, world);
   await openInterior(page, world);
   await layerButtons(page).nth(1).click();
   await selected(page, world, 1);
@@ -332,11 +405,53 @@ test('@webgl planet interiors: pause freezes ambient motion but layer and orbit 
   const world = planets.find(({ id }) => id === 'earth')!;
   await approach(page, world);
   await openInterior(page, world);
-  await page.getByRole('button', { name: 'PAUSE MOTION', exact: true }).click();
+  const desktop = page.viewportSize()!;
+  const compact = { width: 390, height: 844 };
+  const hub = page.locator('.explore-hud .phone-hub-toggle');
+  const motion = async (name: 'PAUSE MOTION' | 'RESUME MOTION') => {
+    // The desktop Info dock is intentionally inert during a cutaway. Pause
+    // and Resume remain available inside the compact All Controls menu.
+    await page.setViewportSize(compact);
+    await expect(hub).toBeVisible();
+    await expect(
+      page.locator('.explore-hud .phone-info-toggle'),
+    ).toBeDisabled();
+    await expect(inspector(page)).toBeVisible();
+    await expect(scene(page)).toHaveAttribute('data-solar-focus', world.id);
+    await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+    if ((await hub.getAttribute('aria-expanded')) !== 'true') await hub.click();
+    const panel = page.locator('#local-tools');
+    await expect(panel).toBeVisible();
+    const control = panel.getByRole('button', { name, exact: true });
+    await expect(control).toBeEnabled();
+    await fits(page, control);
+    await control.click();
+    await expect(scene(page)).toHaveAttribute(
+      'data-motion',
+      name === 'PAUSE MOTION' ? 'PAUSED' : 'ANIMATED',
+    );
+    await hub.click();
+    await expect(hub).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+  };
+  await motion('PAUSE MOTION');
+  await mobileOrbitPane(page);
+  await expect(scene(page)).toHaveAttribute('data-motion', 'PAUSED');
+  await page.setViewportSize(desktop);
+  await expect(hub).toHaveCount(0);
+  await expect(inspector(page)).toBeVisible();
   await expect(scene(page)).toHaveAttribute('data-motion', 'PAUSED');
   await layerButtons(page).nth(1).click();
   await selected(page, world, 1);
   const before = await pose(page);
+  const actualCanvas = scene(page).locator('canvas');
+  expect(
+    await actualCanvas.evaluate((el) =>
+      [0, 0.5, 1].every(
+        (t) => document.elementFromPoint(800 + 120 * t, 450 + 40 * t) === el,
+      ),
+    ),
+  ).toBe(true);
   await page.mouse.move(800, 450);
   await page.mouse.down();
   await page.mouse.move(920, 490, { steps: 8 });
@@ -346,9 +461,11 @@ test('@webgl planet interiors: pause freezes ambient motion but layer and orbit 
     .toBeGreaterThan(0.05);
   await expect(scene(page)).toHaveAttribute('data-motion', 'PAUSED');
   await capture(page, info, 'earth-paused-orbited');
-  await page
-    .getByRole('button', { name: 'RESUME MOTION', exact: true })
-    .click();
+  await motion('RESUME MOTION');
+  await selected(page, world, 1);
+  await page.setViewportSize(desktop);
+  await expect(hub).toHaveCount(0);
+  await selected(page, world, 1);
   await expect(scene(page)).toHaveAttribute('data-motion', 'ANIMATED');
   await run.intact();
 });
@@ -420,7 +537,25 @@ for (const viewport of [
     await fits(page, exit);
     await exit.click();
     await closed(page);
-    await expect(page.locator('.object-dock')).toBeVisible();
+    // RESTORE EXTERIOR closes the inspector but leaves the mutually exclusive
+    // Info disclosure closed. Prove its actual state and reopen the same
+    // arrived-world controls before the original geometry/visibility checks.
+    await expect(scene(page)).toHaveAttribute('data-solar-focus', world.id);
+    await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+    const dock = page.locator('.object-dock');
+    if (!(await dock.isVisible())) {
+      const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+      if (await phoneInfo.isVisible()) {
+        await expect(phoneInfo).toHaveAttribute('aria-expanded', 'false');
+        await expect(dock).toBeHidden();
+        await phoneInfo.click();
+        await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+      } else await revealHomeTools(page);
+    }
+    await expect(
+      page.getByRole('region', { name: world.name + ' exploration controls' }),
+    ).toBeVisible();
+    await expect(dock).toBeVisible();
     await expect
       .poll(async () => {
         const restored = (await scene(page).locator('canvas').boundingBox())!;
@@ -446,22 +581,61 @@ test('@webgl planet interiors: changing worlds and SYSTEM dismiss the cutaway wi
   page,
 }, info) => {
   const run = await ready(page);
+  const desktop = page.viewportSize()!;
+  const hub = page.locator('.explore-hud .phone-hub-toggle');
+  let previous: World | undefined;
   for (const id of ['saturn', 'mars', 'uranus']) {
     const world = planets.find((item) => item.id === id)!;
+    if (previous) {
+      // Keep the previous cutaway genuinely active while selecting a new
+      // named world. Its desktop Info dock is intentionally inert; the
+      // compact All Controls menu exposes the real world rail separately.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(hub).toBeVisible();
+      await expect(
+        page.locator('.explore-hud .phone-info-toggle'),
+      ).toBeDisabled();
+      await selected(page, previous, 0);
+      await expect(scene(page)).toHaveAttribute(
+        'data-solar-focus',
+        previous.id,
+      );
+      await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
+    }
     await approach(page, world);
     await closed(page);
     await openInterior(page, world);
     await layerButtons(page).nth(0).click();
     await selected(page, world, 0);
+    previous = world;
   }
-  await page
-    .locator('.object-dock')
-    .getByRole('button', { name: 'SYSTEM', exact: true })
-    .click();
+  // Exit directly from the still-active Uranus cutaway using the desktop
+  // header's real Solar System action, not the hidden interior Info dock.
+  await page.setViewportSize(desktop);
+  await expect(hub).toHaveCount(0);
+  await selected(page, previous!, 0);
+  const header = page.getByRole('navigation', { name: 'Explorer controls' });
+  const routes = header.getByRole('group', { name: 'Travel by scale' });
+  if (!(await routes.isVisible()))
+    await header.getByRole('button', { name: 'Travel', exact: true }).click();
+  const home = routes.getByRole('button', {
+    name: 'SOLAR SYSTEM',
+    exact: true,
+  });
+  await expect(home).toBeEnabled();
+  await fits(page, home);
+  await expect(inspector(page)).toBeVisible();
+  await home.click();
   await closed(page);
   await expect(scene(page)).toHaveAttribute('data-solar-focus', '');
   await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
   await expect(page.locator('.object-dock')).toHaveCount(0);
+  await expect(scene(page)).toHaveAttribute('data-scale', 'SYSTEM');
+  await expect
+    .poll(async () =>
+      distance((await pose(page)).camera, actualHomeCamera(page)),
+    )
+    .toBeLessThan(0.1);
   await capture(page, info, 'system-after-interior-navigation');
   await approach(
     page,
@@ -491,14 +665,17 @@ test('@webgl planet interiors: wheel departure removes the cutaway without a sta
   ) {
     const current = await pose(page);
     const delta = Math.min(
-      6000,
+      250,
       Math.max(
-        200,
+        1,
         Math.log((exit + 4) / distance(current.camera, current.target)) /
-          (-Math.log(0.95) * 0.75 * 0.01),
+          (Math.log(1.45) / 100),
       ),
     );
-    await page.mouse.move(800, 450);
+    // Actual normalized pixel wheel. Keep the action below its 320px
+    // cap, with no assumed desktop canvas offset.
+    const box = (await scene(page).locator('canvas').boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
     await page.mouse.wheel(0, delta);
     await expect
       .poll(async () => distance((await pose(page)).camera, current.camera))
@@ -513,9 +690,25 @@ test('@webgl planet interiors: wheel departure removes the cutaway without a sta
   await expect(scene(page)).toHaveAttribute('data-solar-focus', '');
   await expect(scene(page)).toHaveAttribute('data-local-travel', 'false');
   const after = await pose(page);
-  expect(distance(after.target, before.target)).toBeLessThan(0.03);
+  // The selected center is fixed while inspected. After release Free Roam
+  // translates the sightline; verify its direction and perpendicular drift
+  // with the original tolerance, and the real saved-center distance.
+  const ray = before.camera.map((v, i) => v - before.target[i]);
+  const unit = ray.map((v) => v / Math.hypot(...ray));
+  const pivotShift = after.target.map((v, i) => v - before.target[i]);
+  const advance = pivotShift.reduce((sum, v, i) => sum + v * unit[i], 0);
+  const transverse = pivotShift.map((v, i) => v - advance * unit[i]);
+  const sightline = after.camera.map((v, i) => v - after.target[i]);
+  const direction = sightline.map((v) => v / Math.hypot(...sightline));
+  const physicalDistance = distance(after.camera, before.target);
+  expect(Math.hypot(...transverse)).toBeLessThan(0.03);
+  expect(distance(direction, unit)).toBeLessThan(0.03);
+  expect(advance).toBeGreaterThanOrEqual(-0.03);
+  expect(advance).toBeLessThanOrEqual(physicalDistance - exit + 0.03);
+  expect(physicalDistance).toBeGreaterThan(exit);
+  expect(physicalDistance).toBeLessThan((exit + 4) * 1.12);
   expect(distance(after.camera, after.target)).toBeGreaterThan(exit);
-  expect(distance(after.camera, [0, 57, 122])).toBeGreaterThan(5);
+  expect(distance(after.camera, actualHomeCamera(page))).toBeGreaterThan(5);
   await capture(page, info, 'earth-interior-wheel-departure');
   await run.intact();
 });

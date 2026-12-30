@@ -1,6 +1,7 @@
 'use client';
 import {
   Fragment,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -64,9 +65,21 @@ function panelPrimaryReference(record: GalaxyRecord | undefined) {
                 : 'Source reference';
   return { url: record.reference, label };
 }
+
+// Keep the original wording searchable as well as compact catalog numbers.
+// Do not strip punctuation globally: M87* is distinct from its host, M87.
+function compactCatalogIds(text: string) {
+  return text
+    .replace(/\bm(?:essier)?[\s-]*(\d+)/g, 'm$1')
+    .replace(/\bngc[\s-]*(\d+)/g, 'ngc$1');
+}
+
 export default function GalaxyNavigator({
   state,
+  info,
+  setInfo,
   phoneCollapsed,
+  phoneActions,
   onPhoneNavigate,
   minimalUi,
   scienceControlsOpen,
@@ -87,7 +100,10 @@ export default function GalaxyNavigator({
   onPause,
 }: {
   state: GalaxyState;
+  info: boolean;
+  setInfo: (open: boolean) => void;
   phoneCollapsed?: boolean;
+  phoneActions?: ReactNode;
   onPhoneNavigate?: () => void;
   minimalUi: boolean;
   scienceControlsOpen: boolean;
@@ -114,8 +130,7 @@ export default function GalaxyNavigator({
   const holeCount = galaxyCatalog.filter((g) => g.kind === 'black-hole').length;
   const nebulaCount = galaxyCatalog.filter((g) => g.kind === 'nebula').length;
   const [menu, setMenu] = useState(false),
-    [query, setQuery] = useState(''),
-    [info, setInfo] = useState(false);
+    [query, setQuery] = useState('');
   const headerRef = useRef<HTMLElement>(null);
   const breadcrumbRef = useRef<HTMLDivElement>(null);
   const disclosureRef = useRef<HTMLElement>(null);
@@ -128,7 +143,9 @@ export default function GalaxyNavigator({
   const [hudClearance, setHudClearance] = useState(150);
   const [footerClearance, setFooterClearance] = useState(150);
   const [navigationHeight, setNavigationHeight] = useState(96);
-  const [compactNavigation, setCompactNavigation] = useState(false);
+  const phone = Boolean(phoneActions);
+  const [compactLayout, setCompactLayout] = useState(false);
+  const compactNavigation = phone || compactLayout;
   const [travelExpanded, setTravelExpanded] = useState(false);
   const travelButtonRef = useRef<HTMLButtonElement>(null);
   const travelRoutesRef = useRef<HTMLDivElement>(null);
@@ -139,7 +156,7 @@ export default function GalaxyNavigator({
       '(max-width: 1100px), (max-height: 580px)',
     );
     const updateLayout = () => {
-      setCompactNavigation(constrained.matches);
+      setCompactLayout(constrained.matches);
       if (!constrained.matches) setTravelExpanded(false);
       else if (travelRoutesRef.current?.contains(document.activeElement)) {
         // A resize must not hide the route a keyboard user is working with.
@@ -200,48 +217,55 @@ export default function GalaxyNavigator({
     state.error,
     state.entryReturn,
   ]);
-  // A collapsed header must not leave a picker open over the scene.
-  if (phoneCollapsed && (travelExpanded || menu)) {
-    setTravelExpanded(false);
-    setMenu(false);
-  }
+  // Travel is outside All Controls. Only Destinations belongs to the hub.
+  if (phoneCollapsed && menu) setMenu(false);
+  useEffect(() => {
+    if (!phone || !travelExpanded) return;
+    const dismissTravel = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || event.target.closest('.galaxy-travel-picker')) return;
+      if (event.target.closest('canvas')) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      setTravelExpanded(false);
+    };
+    document.addEventListener('pointerdown', dismissTravel, true);
+    return () => document.removeEventListener('pointerdown', dismissTravel, true);
+  }, [phone, travelExpanded]);
   const menuRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const closeDestinations = useCallback(() => {
+    setMenu(false);
+    // On compact screens the list replaces the tools. Focus once they are visible.
+    if (phone) requestAnimationFrame(() => menuRef.current?.focus());
+    else menuRef.current?.focus();
+  }, [phone]);
   useEffect(() => {
-    backRef.current?.focus();
+    const back = backRef.current;
+    (back?.closest('[hidden]') ? travelButtonRef.current : back)?.focus();
   }, []);
   useEffect(() => {
-    if (!menu && !state.error && !state.loading) return;
+    if (minimalUi || (!menu && !state.error && !state.loading)) return;
     const escape = (event: KeyboardEvent) => {
       if (
-        event.key !== 'Escape' ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.metaKey ||
+        event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+        event.ctrlKey || event.altKey || event.metaKey ||
         document.querySelector('dialog[open]')
-      )
-        return;
+      ) return;
       if (menu) {
         event.preventDefault();
-        setMenu(false);
-        menuRef.current?.focus();
+        closeDestinations();
         return;
       }
-      if (
-        event.target instanceof HTMLElement &&
-        event.target.closest(
-          'input,textarea,select,[contenteditable="true"],.source-inspector,.scene-popover-panel',
-        )
-      )
-        return;
+      if (event.target instanceof HTMLElement && event.target.closest(
+        'input,textarea,select,[contenteditable="true"],.source-inspector,.scene-popover-panel',
+      )) return;
       event.preventDefault();
       command('exit');
     };
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
-  }, [menu, state.error, state.loading, command]);
+  }, [minimalUi, menu, state.error, state.loading, command, closeDestinations]);
   const view = state.target ?? state.view,
     g = galaxyById(view);
   const flightReadout = !state.error ? state.flightReadout : undefined;
@@ -268,13 +292,28 @@ export default function GalaxyNavigator({
     g?.kind === 'galaxy'
       ? galaxyCatalog.find((d) => d.kind === 'black-hole' && d.parent === g.id)
       : undefined;
-  const found = galaxyCatalog.filter(
-    (g) =>
-      (kind === 'all' || g.kind === kind) &&
-      `${g.name} ${g.alias} ${g.morphology} ${g.sourceGroup ?? ''} ${g.parent ? galaxyById(g.parent)?.name : ''}`
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()),
-  );
+  const search = query.trim().toLowerCase();
+  const type = search === 'black hole' ? 'black-hole' : search;
+  const catalogId = compactCatalogIds(search);
+  const found = galaxyCatalog.filter((g) => {
+    if (kind !== 'all' && g.kind !== kind) return false;
+    if (!search) return true;
+    if (type === 'galaxy' || type === 'black-hole' || type === 'nebula') {
+      return g.kind === type;
+    }
+    const text = [
+      g.name,
+      g.alias,
+      g.morphology,
+      g.sourceGroup,
+      g.parent ? galaxyById(g.parent)?.name : '',
+      g.id,
+      g.kind,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return text.includes(search) || compactCatalogIds(text).includes(catalogId);
+  });
   const visit = (id: UniverseView) => {
     onPhoneNavigate?.();
     command('visit', id);
@@ -287,6 +326,121 @@ export default function GalaxyNavigator({
     onPhoneNavigate?.();
     navigate();
   };
+  const guide = (
+    <div
+      className="galaxy-guide-slot"
+      onClickCapture={() => {
+        setTravelExpanded(false);
+        setMenu(false);
+      }}
+    >
+      {cameraControls}
+      <CameraModeSwitch
+        scope="universe"
+        mode={state.freeRoam === undefined ? undefined : state.freeRoam ? 'free-roam' : 'orbit'}
+        unavailable={!state.active || sceneUnavailable || Boolean(state.loading || state.target || state.error)}
+        onChange={() => command('toggle-orbit')}
+      />
+      {qualityControl}
+    </div>
+  );
+  const cameraNavigation = (
+    <div
+      className="galaxy-navigation"
+      aria-label="Universe camera controls"
+      ref={navigationRef}
+    >
+      <button
+        onClick={() => command(view === 'atlas' ? 'wider' : 'reset')}
+        disabled={Boolean(state.error) || state.loading}
+      >
+        {view === 'atlas' ? 'Wider View' : 'Recenter'}
+      </button>
+    </div>
+  );
+  const sunApproachInFlight =
+    view === 'milky-way' &&
+    state.target === 'milky-way' &&
+    Boolean(state.handoffToLocal) &&
+    !state.loading &&
+    !state.error;
+  const approachSunControl = (
+    <button
+      onClick={() => command('sun')}
+      aria-label="Approach Sun / local neighborhood"
+      disabled={Boolean(state.error) || state.loading}
+    >
+      Approach Sun
+    </button>
+  );
+  const cameraActions = (
+    <section className="galaxy-panel-camera" aria-label="View controls">
+      <h3>View controls</h3>
+      <div
+        id="universe-controls-panel"
+        className="galaxy-controls-panel"
+        hidden={!phone && !scienceControlsOpen}
+        onPointerDown={(event) => event.stopPropagation()}
+        onWheel={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (!phone || event.key !== 'Escape') event.stopPropagation();
+        }}
+      >
+        <div
+          className="galaxy-controls-settings"
+          role="group"
+          aria-label="Additional camera controls"
+        >
+          <button
+            hidden={view === 'atlas'}
+            onClick={() => command('wider')}
+            disabled={
+              view === 'atlas' || Boolean(state.error) || state.loading
+            }
+          >
+            Wider view ↗
+          </button>
+          {g?.kind === 'black-hole' && (
+            <button
+              onClick={() => command('lensing')}
+              disabled={Boolean(state.error) || state.loading}
+            >
+              {state.lensing === false
+                ? 'Restore lensing'
+                : 'Simple disk (no lensing)'}
+            </button>
+          )}
+          <button onClick={onPause} aria-pressed={pauseMotion}>
+            {pauseMotion ? 'Resume motion' : 'Pause motion'}
+          </button>
+        </div>
+      </div>
+      <div className="galaxy-panel-routes">
+        {view === 'milky-way' && !sunApproachInFlight && approachSunControl}
+        {centralHole && (
+          <button
+            onClick={() => visit(centralHole.id)}
+            aria-label={
+              'Explore central black hole ' + centralHole.name
+            }
+          >
+            Explore {centralHole.name}
+          </button>
+        )}
+        {g?.parent && !(phone && nebulaRoute?.id === g.parent) && (
+          <button onClick={() => visit(g.parent!)}>Host galaxy</button>
+        )}
+        {(g?.orientation || g?.kind === 'nebula') && (
+          <button
+            onClick={() => command('earth-view')}
+            disabled={Boolean(state.error)}
+          >
+            Earth direction
+          </button>
+        )}
+      </div>
+    </section>
+  );
   return (
     <section
       className="galaxy-interface"
@@ -320,11 +474,24 @@ export default function GalaxyNavigator({
           event.preventDefault();
           event.stopPropagation();
           onScienceControlsOpenChange(false);
-          scienceButtonRef.current?.focus();
+          const button = phone
+            ? headerRef.current?.querySelector<HTMLButtonElement>('.phone-info-toggle')
+            : scienceButtonRef.current;
+          button?.focus({ preventScroll: true });
         }
       }}
     >
-      <header id="atlas-hub" className="galaxy-header" ref={headerRef}>
+      <header
+        id="atlas-hub"
+        className="galaxy-header"
+        ref={headerRef}
+        onClickCapture={(event) => {
+          if (phone && (event.target as Element).closest('.phone-info-toggle, .phone-hub-toggle')) {
+            setTravelExpanded(false);
+            setMenu(false);
+          }
+        }}
+      >
         <div className="galaxy-travel-picker">
           <button
             ref={travelButtonRef}
@@ -334,6 +501,7 @@ export default function GalaxyNavigator({
             aria-expanded={travelExpanded}
             aria-controls="universe-travel-routes"
             onClick={() => {
+              onPhoneNavigate?.();
               setTravelExpanded((expanded) => !expanded);
               setMenu(false);
             }}
@@ -404,47 +572,29 @@ export default function GalaxyNavigator({
               Universe
             </button>
           </div>
-          <div
-            className="galaxy-guide-slot"
-            onClickCapture={() => {
-              setTravelExpanded(false);
-              setMenu(false);
-            }}
-          >
-            {cameraControls}
-            <CameraModeSwitch
-              scope="universe"
-              mode={
-                state.freeRoam === undefined
-                  ? undefined
-                  : state.freeRoam
-                    ? 'free-roam'
-                    : 'orbit'
-              }
-              unavailable={
-                !state.active ||
-                sceneUnavailable ||
-                Boolean(state.loading || state.target || state.error)
-              }
-              onChange={() => command('toggle-orbit')}
-            />
-            {qualityControl}
-          </div>
+          {phone ? phoneActions : guide}
         </div>
         <span className="toolbar-divider" aria-hidden="true">
           |
         </span>
         <div
-          className="galaxy-toolbar"
+          id="atlas-tools"
+          className={phone ? 'galaxy-toolbar phone-tools' : 'galaxy-toolbar'}
+          hidden={phoneCollapsed || (phone && menu)}
           role="group"
           aria-label="Universe tools"
         >
-          <button ref={backRef} onClick={() => command('back')}>
+          {phone && guide}
+          <button ref={backRef} onClick={() => {
+            onPhoneNavigate?.();
+            command('back');
+          }}>
             ← Back
           </button>
           <button
+            aria-controls="object-catalog"
             onClick={onCatalog}
-            title="Open the Solar and nearby-star catalog in your saved local view"
+            title="Browse the Solar and nearby-star catalog without leaving this view"
           >
             Catalog
           </button>
@@ -475,6 +625,9 @@ export default function GalaxyNavigator({
             </button>
             {hideHudControl}
           </div>
+          {phone && commonControls}
+          {phone && cameraNavigation}
+          {phone && cameraActions}
         </div>
       </header>
       <div
@@ -568,14 +721,7 @@ export default function GalaxyNavigator({
             complete. Scene structure is modeled; observational references are
             linked in Science & sources.
           </p>
-          <button
-            onClick={() => {
-              setMenu(false);
-              menuRef.current?.focus();
-            }}
-          >
-            Close destinations
-          </button>
+          <button onClick={closeDestinations}>Close destinations</button>
         </aside>
       )}
       {!state.error && !state.loading && (
@@ -666,33 +812,35 @@ export default function GalaxyNavigator({
             className="galaxy-context-location"
             aria-label={g?.name ?? 'Islands of light'}
           >
-            <button
-              ref={scienceButtonRef}
-              type="button"
-              className="galaxy-context-toggle galaxy-disclosure-toggle destination-name-trigger"
-              aria-label={`${g?.name ?? 'Islands of light'}: ${scienceControlsOpen ? 'Hide' : 'Show'} info & controls`}
-              aria-expanded={scienceControlsOpen}
-              aria-controls="galaxy-context-details"
-              onClick={() => onScienceControlsOpenChange(!scienceControlsOpen)}
-            >
-              <span className="destination-name">
-                {g?.name ?? 'Islands of light'}
-              </span>
-              <span className="destination-disclosure-action">
-                {scienceControlsOpen ? 'Hide' : 'Show'} info &amp; controls
-                <svg
-                  className="galaxy-disclosure-chevron destination-name-chevron"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="m3 4.5 3 3 3-3" />
-                </svg>
-              </span>
-            </button>
+            {phone ? (g?.name ?? 'Islands of light') : (
+              <button
+                ref={scienceButtonRef}
+                type="button"
+                className="galaxy-context-toggle galaxy-disclosure-toggle destination-name-trigger"
+                aria-label={`${g?.name ?? 'Islands of light'}: ${scienceControlsOpen ? 'Hide' : 'Show'} info & controls`}
+                aria-expanded={scienceControlsOpen}
+                aria-controls="galaxy-context-details"
+                onClick={() => onScienceControlsOpenChange(!scienceControlsOpen)}
+              >
+                <span className="destination-name">
+                  {g?.name ?? 'Islands of light'}
+                </span>
+                <span className="destination-disclosure-action">
+                  {scienceControlsOpen ? 'Hide' : 'Show'} info &amp; controls
+                  <svg
+                    className="galaxy-disclosure-chevron destination-name-chevron"
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="m3 4.5 3 3 3-3" />
+                  </svg>
+                </span>
+              </button>
+            )}
           </h1>
         </div>
         <div
@@ -709,7 +857,7 @@ export default function GalaxyNavigator({
               ? `${destinationDistanceLabel(g)} ${g.id === 'milky-way' ? 'from Sun to center' : 'from Earth'}`
               : 'Directions from the Sun · compressed distances'}
           </p>
-          {commonControls}
+          {!phone && commonControls}
           <div className="galaxy-context-actions galaxy-panel-actions">
             <section
               className="galaxy-panel-references"
@@ -733,79 +881,7 @@ export default function GalaxyNavigator({
                 </button>
               </div>
             </section>
-            <section className="galaxy-panel-camera" aria-label="View controls">
-              <h3>View controls</h3>
-              <div
-                id="universe-controls-panel"
-                className="galaxy-controls-panel"
-                hidden={!scienceControlsOpen}
-                onPointerDown={(event) => event.stopPropagation()}
-                onWheel={(event) => event.stopPropagation()}
-                onKeyDown={(event) => event.stopPropagation()}
-              >
-                <div
-                  className="galaxy-controls-settings"
-                  role="group"
-                  aria-label="Additional camera controls"
-                >
-                  <button
-                    hidden={view === 'atlas'}
-                    onClick={() => command('wider')}
-                    disabled={
-                      view === 'atlas' || Boolean(state.error) || state.loading
-                    }
-                  >
-                    Wider view ↗
-                  </button>
-                  {g?.kind === 'black-hole' && (
-                    <button
-                      onClick={() => command('lensing')}
-                      disabled={Boolean(state.error) || state.loading}
-                      aria-pressed={state.lensing !== false}
-                    >
-                      {state.lensing === false
-                        ? 'Restore lensing'
-                        : 'Simple disk (no lensing)'}
-                    </button>
-                  )}
-                  <button onClick={onPause} aria-pressed={pauseMotion}>
-                    {pauseMotion ? 'Resume motion' : 'Pause motion'}
-                  </button>
-                </div>
-              </div>
-              <div className="galaxy-panel-routes">
-                {view === 'milky-way' && (
-                  <button
-                    onClick={() => command('sun')}
-                    aria-label="Approach Sun / local neighborhood"
-                    disabled={Boolean(state.error) || state.loading}
-                  >
-                    Approach Sun
-                  </button>
-                )}
-                {centralHole && (
-                  <button
-                    onClick={() => visit(centralHole.id)}
-                    aria-label={
-                      'Explore central black hole ' + centralHole.name
-                    }
-                  >
-                    Explore {centralHole.name}
-                  </button>
-                )}
-                {g?.parent && (
-                  <button onClick={() => visit(g.parent!)}>Host galaxy</button>
-                )}
-                {(g?.orientation || g?.kind === 'nebula') && (
-                  <button
-                    onClick={() => command('earth-view')}
-                    disabled={Boolean(state.error)}
-                  >
-                    Earth direction
-                  </button>
-                )}
-              </div>
-            </section>
+            {!phone && cameraActions}
           </div>
           <h2 className="scene-controls-heading">Science and context</h2>
           <span className="galaxy-eyebrow">
@@ -904,32 +980,7 @@ export default function GalaxyNavigator({
           </div>
         </div>
       </aside>
-      <div
-        className="galaxy-navigation"
-        aria-label="Universe camera controls"
-        ref={navigationRef}
-      >
-        <button
-          onClick={() => command('closer')}
-          disabled={Boolean(state.error) || state.loading}
-          aria-label="Approach destination"
-        >
-          ＋
-        </button>
-        <button
-          onClick={() => command('farther')}
-          disabled={Boolean(state.error) || state.loading}
-          aria-label="Back away from destination"
-        >
-          −
-        </button>
-        <button
-          onClick={() => command(view === 'atlas' ? 'wider' : 'reset')}
-          disabled={Boolean(state.error) || state.loading}
-        >
-          {view === 'atlas' ? 'Wider View' : 'Recenter'}
-        </button>
-      </div>
+      {!phone && cameraNavigation}
       <footer className="galaxy-disclosure" ref={disclosureRef}>
         <span className="galaxy-render-tag">Procedural 3D reconstruction</span>
       </footer>
@@ -943,9 +994,11 @@ export default function GalaxyNavigator({
           ? state.error
           : state.loading
             ? 'Continuing your journey…'
-            : state.target
-              ? `Traveling to ${galaxyById(state.target)?.name ?? 'intergalactic atlas'}`
-              : `Exploring ${g?.name ?? 'intergalactic atlas'}`}
+            : state.handoffToLocal
+              ? 'Traveling to Local Neighborhood'
+              : state.target
+                ? `Traveling to ${galaxyById(state.target)?.name ?? 'intergalactic atlas'}`
+                : `Exploring ${g?.name ?? 'intergalactic atlas'}`}
       </div>
       {(state.target || state.loading || state.entryReturn) && !state.error && (
         <div className="galaxy-travel" ref={transitionRef}>
@@ -954,16 +1007,12 @@ export default function GalaxyNavigator({
               ? 'SCROLL JOURNEY · CANCEL RETURNS TO ENTRY'
               : 'REFERENCE-FRAME TRANSITION · NOT PHYSICAL FLIGHT'}
           </span>
+          {sunApproachInFlight && approachSunControl}
           <button onClick={() => command('cancel')}>Cancel travel</button>
         </div>
       )}
       {flightDistance && flightReadout && (
-        <div
-          className="galaxy-flight-readout"
-          role="group"
-          aria-label="Model light-years remaining"
-          aria-live="off"
-        >
+        <div className="galaxy-flight-readout" role="group" aria-label="Model light-years remaining" aria-live="off">
           <span>Model light-years remaining</span>
           <strong className="galaxy-flight-distance">{flightDistance}</strong>
           <small>{flightReadout.originLabel}</small>
@@ -1194,10 +1243,10 @@ export default function GalaxyNavigator({
           </p>
           <p>
             Linked observatory pages document observation dates, credits,
-            coverage, and usage terms. Nebula previews retain their own
-            source-specific credits and policies. Nebula colors and projected
-            filaments are conditioned by those images inside inferred absorbing
-            volumes, not measured three-dimensional scans.
+            coverage, and usage terms. Nebula previews retain their
+            own source-specific credits and policies. Nebula colors and
+            projected filaments are conditioned by those images inside inferred
+            absorbing volumes, not measured three-dimensional scans.
           </p>
         </AccessibleDialog>
       )}

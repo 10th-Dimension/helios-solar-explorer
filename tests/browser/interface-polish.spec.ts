@@ -1,4 +1,4 @@
-import { openUniverseTravel } from './universe-science';
+import { openUniverseTravel, revealHomeTools } from './universe-science';
 import { expect, test, type Page } from '@playwright/test';
 
 async function openUniverse(page: Page) {
@@ -12,9 +12,16 @@ async function openUniverse(page: Page) {
   await expect(
     page.getByRole('region', { name: '3D Universe explorer' }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'Milky Way', exact: true }),
-  ).toBeVisible();
+  const phone = page.locator('.galaxy-interface .phone-info-toggle');
+  if (await phone.isVisible()) {
+    await expect(page.locator('.galaxy-context-location')).toHaveText(
+      'Milky Way',
+    );
+    await expect(phone).toBeVisible();
+  } else
+    await expect(
+      page.getByRole('heading', { name: 'Milky Way', exact: true }),
+    ).toBeVisible();
   await expect(page.locator('.solar-scene')).toHaveAttribute(
     'data-galaxy-view',
     'milky-way',
@@ -35,16 +42,16 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await openUniverse(page);
-    const context = page.getByRole('complementary', {
-      name: 'Current Universe destination',
-    });
+    const context = page.locator('.galaxy-context');
     const details = context.locator('.galaxy-context-details');
-    const toggle = context.locator(
-      'button[aria-controls="galaxy-context-details"]',
-    );
+    const phoneToggle = page.locator('.galaxy-interface .phone-info-toggle');
+    const phone = await phoneToggle.isVisible();
+    const toggle = phone
+      ? phoneToggle
+      : context.locator('button[aria-controls="galaxy-context-details"]');
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAccessibleName(
-      'Milky Way: Show info & controls',
+      phone ? 'Show Info' : 'Milky Way: Show info & controls',
     );
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveAttribute(
@@ -63,19 +70,21 @@ for (const viewport of [
       animations: 'disabled',
       path: test.info().outputPath('universe-compact.png'),
     });
-    const compactHeight = (await context.boundingBox())!.height;
+    const compactHeight = phone ? 0 : (await context.boundingBox())!.height;
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(details).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(toggle).toHaveAccessibleName(
-      'Milky Way: Hide info & controls',
+      phone ? 'Hide Info' : 'Milky Way: Hide info & controls',
     );
     await expect(toggle).toBeFocused();
     await expect(
       context.getByRole('button', { name: 'Science & sources', exact: true }),
     ).toBeVisible();
-    expect((await context.boundingBox())!.width).toBeLessThanOrEqual(320);
+    expect((await context.boundingBox())!.width).toBeLessThanOrEqual(
+      phone ? Math.min(410, viewport.width) : 320,
+    );
     await expect(details).toContainText('Aim at the center');
     const statusBottom = await page
       .locator('.galaxy-status')
@@ -111,6 +120,9 @@ for (const viewport of [
       context.getByRole('button', { name: 'Science & sources', exact: true }),
     ).toBeFocused();
     await toggle.click();
+    const hub = page.locator('.galaxy-interface .phone-hub-toggle');
+    if (phone && (await hub.getAttribute('aria-expanded')) !== 'true')
+      await hub.click();
     const controls = page.getByRole('button', {
       name: 'Controls',
       exact: true,
@@ -144,9 +156,14 @@ for (const viewport of [
     await page
       .getByRole('button', { name: 'Open intergalactic atlas', exact: true })
       .click();
-    await expect(
-      page.getByRole('heading', { name: 'Islands of light', exact: true }),
-    ).toBeVisible();
+    if (phone)
+      await expect(page.locator('.galaxy-context-location')).toHaveText(
+        'Islands of light',
+      );
+    else
+      await expect(
+        page.getByRole('heading', { name: 'Islands of light', exact: true }),
+      ).toBeVisible();
     await expect(page.locator('.solar-scene')).toHaveAttribute(
       'data-galaxy-view',
       'atlas',
@@ -166,7 +183,7 @@ for (const viewport of [
       animations: 'disabled',
       path: test.info().outputPath('atlas-compact.png'),
     });
-    const panel = (await context.boundingBox())!;
+    const panel = (await (phone ? toggle : context).boundingBox())!;
     expect(panel.x).toBeGreaterThanOrEqual(0);
     expect(panel.y).toBeGreaterThanOrEqual(0);
     expect(panel.x + panel.width).toBeLessThanOrEqual(viewport.width);
@@ -179,6 +196,7 @@ for (const viewport of [
     await expect(
       page.getByRole('region', { name: '3D Universe explorer' }),
     ).toHaveCount(0);
+    await revealHomeTools(page);
     await expect(
       page.getByRole('button', { name: 'EDUCATION', exact: true }),
     ).toBeVisible();
@@ -190,6 +208,7 @@ test('@webgl desktop controls are readable and compact Science preserves all des
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
+  await revealHomeTools(page);
   const education = page.getByRole('button', {
     name: 'EDUCATION',
     exact: true,
@@ -272,6 +291,7 @@ for (const viewport of [
       animations: 'disabled',
       path: test.info().outputPath('home-controls.png'),
     });
+    await revealHomeTools(page);
     await page.getByRole('button', { name: 'WORLDS', exact: true }).click();
     await page
       .getByRole('button', { name: 'Travel to Earth', exact: true })
@@ -279,9 +299,66 @@ for (const viewport of [
     const earth = page.getByRole('region', {
       name: 'Earth exploration controls',
     });
+    await expect(page.locator('.solar-scene')).toHaveAttribute(
+      'data-scale',
+      'PLANETARY',
+    );
+    await expect(page.locator('.explore-location strong')).toHaveText('Earth');
+    const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+    if (await phoneInfo.isVisible()) {
+      if ((await phoneInfo.getAttribute('aria-expanded')) !== 'true')
+        await phoneInfo.click();
+      await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+    } else if (!(await earth.isVisible())) {
+      await page
+        .locator('details.scene-science-controls summary:visible')
+        .click();
+    }
     await expect(earth).toBeVisible();
-    await expect(earth.locator('em')).toHaveCSS('white-space', 'nowrap');
-    expect((await earth.locator('em').boundingBox())!.height).toBeLessThan(30);
+    await expect(earth).toHaveCount(1);
+    await expect(earth.locator('.scene-object-kind')).toContainText(
+      'Ocean-bearing terrestrial planet',
+    );
+    const legend = earth.locator('.scene-object-details > p');
+    await expect(legend).toHaveCount(1);
+    await expect(legend).toHaveText(
+      /ORBIT.*drag to circle.*use Camera mode to switch/i,
+    );
+    // These are the current in-scene objects and controls, not the retired <em> tagline.
+    const compact = await phoneInfo.isVisible();
+    // Keyboard shortcut badges intentionally disappear on the touch layout.
+    // Assert the exact accessibility names exposed in each layout, not just a prefix.
+    const actionNames = compact
+      ? ['INFO', 'INTERIOR', 'RELEASE', 'SYSTEM']
+      : ['INFO I', 'INTERIOR X', 'RELEASE', 'SYSTEM'];
+    for (const key of await earth.locator('.object-actions kbd').all()) {
+      if (compact) await expect(key).toBeHidden();
+      else await expect(key).toBeVisible();
+    }
+    for (const name of actionNames) {
+      const action = earth.getByRole('button', { name, exact: true });
+      await expect(action).toBeEnabled();
+      await expect(action).toBeVisible();
+      await action.scrollIntoViewIfNeeded();
+      const hit = await action.evaluate((button) => {
+        const r = button.getBoundingClientRect();
+        const x = r.x + r.width / 2,
+          y = r.y + r.height / 2;
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          x >= 0 &&
+          y >= 0 &&
+          x < innerWidth &&
+          y < innerHeight &&
+          button.contains(document.elementFromPoint(x, y))
+        );
+      });
+      expect(
+        hit,
+        name + ' must be reachable at its actual on-screen center',
+      ).toBe(true);
+    }
     await expect(page.locator('.spatial-travel')).toHaveCount(0);
     await expect(page.locator('.solar-scene')).toHaveAttribute(
       'data-scale',
@@ -313,6 +390,12 @@ for (const viewport of [
     await page
       .getByRole('button', { name: 'RESTORE EXTERIOR', exact: true })
       .click();
+    const localHub = page.locator('.explore-hud .phone-hub-toggle');
+    if (
+      (await localHub.isVisible()) &&
+      (await localHub.getAttribute('aria-expanded')) !== 'true'
+    )
+      await localHub.click();
     await page.getByRole('button', { name: 'CATALOG', exact: true }).click();
     const catalog = page.getByRole('complementary', {
       name: 'Helios object catalog',
@@ -406,7 +489,13 @@ for (const viewport of [
         'data-scale',
         'LOCAL_STELLAR',
       );
-      await page.locator('.brand').click();
+      const localHub = page.locator('.explore-hud .phone-hub-toggle');
+      if (
+        (await localHub.isVisible()) &&
+        (await localHub.getAttribute('aria-expanded')) !== 'true'
+      )
+        await localHub.click();
+      await page.locator('.brand:visible').click();
       await openUniverseTravel(page);
       await page
         .locator('.scale-route-controls')

@@ -1,4 +1,4 @@
-import { stellarSourceRecordHref } from '../app/stellar.ts';
+import { stellarObjects, stellarSourceRecordHref } from '../app/stellar.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -51,6 +51,9 @@ const actionFor = (tree, object) => {
 };
 let tree = render();
 assert.equal(byClass(tree, 'catalog-source').props.href, '/source-record/proxima-centauri');
+const sourceRecords = stellarObjects.filter((star) => star.astrometry);
+assert.equal(new Set(sourceRecords.map((star) => stellarSourceRecordHref(star.id))).size, sourceRecords.length);
+for (const star of sourceRecords) assert.equal(stellarSourceRecordHref(star.id), '/source-record/' + encodeURIComponent(star.id));
 assert.equal(tree.props.tabIndex, 0, 'Open catalog is keyboard-scroll focusable');
 assert.equal(render(false).props.tabIndex, -1);
 for (const key of ['Escape','ArrowLeft','ArrowRight','ArrowDown','PageDown','Tab','w']) {
@@ -118,6 +121,28 @@ nodes(tree, n => n.type === 'input')[0].props.onChange({ target: { value: 'no-su
 assert.equal(byClass(tree, 'catalog-travel'), undefined, 'Empty search cannot travel to a stale selection');
 assert.match(text(byClass(tree, 'catalog-results')), /No objects match/);
 assert.match(text(byClass(tree, 'catalog-page-summary')), /All 0 objects/);
+// Match pasted and typed apostrophes without changing displayed names or adding aliases.
+function searchResults(query) {
+  nodes(tree, n => n.type === 'input')[0].props.onChange({ target: { value: query } });
+  tree = render();
+  return nodes(tree, n => n.props?.['data-catalog-target']).map(n => n.props['data-catalog-target']);
+}
+for (const [name, expected] of [
+  ["Teegarden's Star b", ['teegardens-star-b']],
+  ["Barnard's Star b", ['barnards-star-b']],
+  ["Luyten's Star", ['gj-273', 'gj-273-b', 'gj-273-c']],
+]) {
+  for (const quote of ["'", '’', '‘']) {
+    const query = name.replace("'", quote);
+    assert.deepEqual(searchResults(query), expected, query);
+  }
+}
+for (const object of catalogObjects) {
+  const query = object.name.replace(/['’‘]/g, "'").toLowerCase();
+  assert.ok(searchResults(` ${query} `).includes(object.id), object.name);
+  assert.ok(searchResults(query.replaceAll("'", '’')).includes(object.id), object.name);
+}
+assert.deepEqual(searchResults('Barnards Star b'), [], 'Search still distinguishes missing punctuation');
 nodes(tree,n=>n.type==='input')[0].props.onChange({target:{value:''}});tree=render();
 const visited=[];
 for(let pageIndex=0;pageIndex<catalogPage(catalogObjects,0).pages;pageIndex++){

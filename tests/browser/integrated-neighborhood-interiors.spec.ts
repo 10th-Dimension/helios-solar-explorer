@@ -1,20 +1,72 @@
-import { openUniverseTravel } from './universe-science';
+import { openUniverseTravel, revealHomeTools } from './universe-science';
 import { test, expect, type Page } from '@playwright/test';
 import { catalogObjects } from '../../app/catalog';
+
+// These real compact disclosures are independent of Travel and each other.
+async function compactTools(page: Page, domain: 'local' | 'atlas') {
+  const header = page.locator(
+    domain === 'local' ? '.explore-hud' : '.galaxy-header',
+  );
+  const hub = header.locator('.phone-hub-toggle');
+  const compact = await page.evaluate(
+    () =>
+      matchMedia('(max-width: 550px)').matches ||
+      (matchMedia('(pointer: coarse)').matches &&
+        Math.min(screen.width, screen.height) <= 550),
+  );
+  if (compact) await expect(hub).toBeVisible();
+  if (!(await hub.isVisible())) return false;
+  if ((await hub.getAttribute('aria-expanded')) !== 'true') await hub.click();
+  await expect(hub).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.locator(domain === 'local' ? '#local-tools' : '#atlas-tools'),
+  ).toBeVisible();
+  return true;
+}
+
+async function revealObjectInfo(page: Page) {
+  const content = page.locator('#solar-overview-information');
+  if (await content.isVisible()) return;
+  const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+  if (await phoneInfo.isVisible()) {
+    if ((await phoneInfo.getAttribute('aria-expanded')) !== 'true')
+      await phoneInfo.click();
+    await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+  } else {
+    const summary = page.locator(
+      'summary[aria-controls="solar-overview-information"]',
+    );
+    await expect(summary).toBeVisible();
+    await summary.click();
+  }
+  await expect(content).toBeVisible();
+}
 
 async function inspect(page: Page, name: string, id: string) {
   if (
     !(await page.locator('.world-rail').getAttribute('class'))
       ?.split(' ')
       .includes('open')
-  )
-    await page.getByRole('button', { name: 'WORLDS', exact: true }).click();
+  ) {
+    const worlds = page.getByRole('button', { name: 'WORLDS', exact: true });
+    await compactTools(page, 'local');
+    if (!(await worlds.isVisible())) await revealHomeTools(page);
+    await expect(worlds).toBeVisible();
+    await worlds.click();
+  }
   await page
     .getByRole('button', { name: 'Travel to ' + name, exact: true })
     .click();
   const scene = page.locator('.solar-scene');
   await expect(scene).toHaveAttribute('data-local-travel', 'false');
   await expect(scene).toHaveAttribute('data-solar-focus', id);
+  await revealObjectInfo(page);
+  await expect(
+    page.getByRole('region', {
+      name: name + ' exploration controls',
+      exact: true,
+    }),
+  ).toBeVisible();
   await page
     .locator('.object-dock')
     .getByRole('button', { name: /^INTERIOR/ })
@@ -55,12 +107,15 @@ for (const [width, height] of [
     await page.goto('/');
     const scene = page.locator('.solar-scene');
     await expect(scene).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
-    await page
-      .getByRole('combobox', { name: 'Graphics quality' })
-      .selectOption('ULTRA');
+    await compactTools(page, 'local');
+    const quality = page.getByRole('combobox', { name: 'Graphics quality' });
+    await expect(quality).toBeVisible();
+    await quality.selectOption('ULTRA');
+    await expect(quality).toHaveValue('ULTRA');
     const canvas = await scene.locator('canvas').elementHandle();
     await inspect(page, 'Earth', 'earth');
     const object = catalogObjects.find((x) => x.id === 'proxima-centauri-b')!;
+    await compactTools(page, 'local');
     await page.getByRole('button', { name: 'CATALOG', exact: true }).click();
     const catalog = page.getByRole('complementary', {
       name: 'Helios object catalog',
@@ -84,8 +139,10 @@ for (const [width, height] of [
       name: object.name + ' exoplanet selection',
       exact: true,
     });
-    await expect(dock).toBeVisible();
     await expect(scene).toHaveAttribute('data-destination-focus', object.id);
+    await expect(scene).toHaveAttribute('data-local-travel', 'false');
+    await revealObjectInfo(page);
+    await expect(dock).toBeVisible();
     await expect
       .poll(async () =>
         Number(await scene.getAttribute('data-destination-focus-offset')),
@@ -94,11 +151,15 @@ for (const [width, height] of [
     await page.screenshot({
       path: info.outputPath('integrated-neighborhood.png'),
     });
+    await compactTools(page, 'local');
     await page.locator('.brand').click();
     await expect(scene).toHaveAttribute('data-local-travel', 'false');
     await inspect(page, 'Saturn', 'saturn');
+    await openUniverseTravel(page);
     await page.getByRole('button', { name: 'UNIVERSE', exact: true }).click();
+    await expect(page.locator('.galaxy-interface')).toBeVisible();
     await expect(scene).toHaveAttribute('data-galaxy-target', '');
+    await compactTools(page, 'atlas');
     await page
       .getByRole('button', { name: /^Destinations \d+$/, exact: true })
       .click();
@@ -114,7 +175,10 @@ for (const [width, height] of [
     );
     await expect(scene).toHaveAttribute('data-galaxy-target', '');
     await page.screenshot({ path: info.outputPath('integrated-nebula.png') });
-    await openUniverseTravel(page);
+    // Return to saved view is a peer in #atlas-tools, not a Travel route.
+    // Keep the original desktop Travel readiness check; on a phone open the
+    // actual separate hub instead (Travel would immediately close that hub).
+    if (!(await compactTools(page, 'atlas'))) await openUniverseTravel(page);
     await page
       .locator('.galaxy-header')
       .getByRole('button', { name: 'Return to saved view', exact: true })

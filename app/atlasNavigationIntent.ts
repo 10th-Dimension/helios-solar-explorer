@@ -10,12 +10,14 @@ type PickPointer = {
   shiftKey: boolean;
   altKey: boolean;
 };
-const unmodified = (e: PickPointer) =>
+export const unmodifiedNavigationTap = (
+  e: Pick<PickPointer, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>,
+) =>
   !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
 export class AtlasPickGesture {
   private down: { id: number; x: number; y: number } | null = null;
   start(e: PickPointer) {
-    if (this.down || !e.isPrimary || e.button !== 0 || !unmodified(e)) {
+    if (this.down || !e.isPrimary || e.button !== 0 || !unmodifiedNavigationTap(e)) {
       this.cancel();
       return;
     }
@@ -25,7 +27,7 @@ export class AtlasPickGesture {
     if (
       this.down &&
       (e.pointerId !== this.down.id ||
-        !unmodified(e) ||
+        !unmodifiedNavigationTap(e) ||
         Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 3)
     )
       this.cancel();
@@ -37,7 +39,7 @@ export class AtlasPickGesture {
       this.down.id === e.pointerId &&
       e.isPrimary &&
       e.button === 0 &&
-      unmodified(e);
+      unmodifiedNavigationTap(e);
     this.cancel();
     return valid;
   }

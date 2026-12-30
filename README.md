@@ -4,9 +4,9 @@
 
 HELIOS started as an interactive Solar System explorer: leave Home at the Sun, orbit the planets, open their interiors and continue into a catalog of nearby stars and confirmed exoplanets. The same scene now takes you out to a searchable **Universe atlas**, where you can fly between galaxies, visit black holes and compare modeled nebulae with telescope observations.
 
-The Solar System, local catalog, science tools and guided lessons are still part of that journey. The controls and scale change as you travel; you don't have to switch apps or start over.
+The Solar System, local catalog, science tools and Education stories are still part of that journey. The controls and scale change as you travel; you don't have to switch apps or start over.
 
-**[Launch Helios](https://helios-solar-explorer.eager-ape-4538.chatgpt.site)** | [Run locally](#run-locally) · [Teacher guide](docs/education/TEACHER_GUIDE.md) · [Changelog](CHANGELOG.md) · **[MIT license](LICENSE)**
+**[Launch Helios](https://helios-solar-explorer.eager-ape-4538.chatgpt.site)** | [Run locally](#run-locally) · [Education guide](docs/education/README.md#current-reader-guide) · [Changelog](CHANGELOG.md) · **[MIT license](LICENSE)**
 
 ![The Sombrero Galaxy in HELIOS, with a dark dust lane crossing its bright center](docs/images/helios-sombrero-close.webp)
 
@@ -39,13 +39,13 @@ Open **Universe → Destinations** to visit any of these four places. On a narro
 | Solar System | The Sun, eight planets, Earth comparisons and interactive interiors. | Earth, Sun and Solar System sit in the same travel controls as the galactic views, so you can come home from the Atlas. |
 | Nearby stars and exoplanets | 83 stellar/substellar records, including the Sun, represented by 65 local navigation anchors; 24 curated confirmed exoplanets across nine hosts. | The Local Neighborhood is the stepping stone to the Milky Way. The local catalog remains distinct from the Universe atlas. |
 | Distant objects | The original journey went as far as the nearby-star and exoplanet catalog. | Search **61 curated destinations**: 42 galaxy or galaxy-system entries, 13 black holes and six nebula regions. Fly between targets, follow the distance remaining on that leg, or return to the local view you left. |
-| Sources and learning | Guided lessons let you test ideas against the scene, inspect evidence and use written alternatives. | Galaxy and nebula reference panels extend the same approach. The Pillars view lets you compare the simulation with a real Webb image and see what the model does not establish. |
+| Sources and learning | Science stories connect observations with optional questions and visits to the scene. | Galaxy and nebula reference panels extend the same approach. The Pillars view lets you compare the simulation with a real Webb image and see what the model does not establish. |
 
 ## What you can do
 
 - **Explore our home system.** Orbit the Sun and all eight planets, read their stories, inspect their environments, and compare their properties with Earth.
 - **Look inside.** Select regions in interactive 3D cutaways and discover the evidence behind interior models.
-- **Learn in the same scene.** Guided journeys pair what you see with questions about the evidence behind it. Each stage also has a written alternative. Pause and resume your lesson in the same browser.
+- **Learn in the same scene.** Read any of nine stories, explore the evidence and try optional questions. You can read and answer without 3D.
 - **See how we know.** Inspect sources and distinguish measured properties, inferred models, uncertain claims, unknowns and illustrative visuals.
 - **Choose your view.** Adjust graphics quality, hide the HUD, or see Earth's illustrative aurora alongside historical day/night imagery.
 - **Use the Science workbench.** Change the catalog epoch, compare sourced moon records, inspect the fitted Sirius relative orbit, play archived SDO observations or record local resource samples.
@@ -66,41 +66,29 @@ Look for NASA's historical day, cloud and night-light Earth imagery, the simulat
 
 1. Open **Earth** from the scale controls. **WORLDS** is an alternate route where available.
 2. Choose **INTERIOR**. Select a layer to inspect its explanation and scientific evidence.
-3. At Home, expand **Show info & controls** if needed and choose **EDUCATION** for a guided journey. Use **CATALOG** to find a nearby star or exoplanet.
+3. At Home, open **Show Info** or **All Controls** if needed and choose **EDUCATION** for a science story. Use **CATALOG** to find a nearby star or exoplanet.
 4. Choose **Universe → Destinations**, search for **M104**, and orbit Sombrero. Try **Andromeda** next, or choose **Sun** to head home.
 
-The 3D scene needs a modern WebGL-capable browser. Desktop offers the most room for the scene and information panels. On phones, graphics start on **AUTO**, which selects a lower tier for narrow viewports. Written lesson alternatives also support learning without using the canvas.
+The 3D scene needs a modern WebGL-capable browser. Desktop offers the most room for the scene and information panels. On phones, graphics start on **AUTO**, which selects a lower tier for narrow viewports. You can also read the stories without using the canvas.
 
-## Guided learning
+## Education: nine independent stories
 
-Open **Education** to explore a question in the same scene. How do we know what lies inside the Sun? How can we detect a planet around another star? The four guided journeys below are available in the [public app](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/) and in this repository.
+Open **EDUCATION** and choose any story. How do we know what lies inside the Sun? How can we detect a planet around another star? Each story has three sections and three optional questions. Try a different answer to see how the explanation changes, or revisit the passage behind it.
 
-| Journey | What you investigate |
+| Topic | Stories |
 | --- | --- |
-| Our Solar System | The Sun, eight planets, orbital order and the difference between scientific distance and screen spacing |
-| Inside the Sun | Fusion, energy transport and the evidence for solar interior regions |
-| Inside the Planets | Rocky and giant-planet interiors, indirect evidence and comparisons with Earth |
-| Beyond Our Solar System | Nearby stars, light-years, exoplanet detection and the limits of what we know |
+| Solar System | Our Solar System |
+| Planets | The weight of the Martian sky<br>Beneath Jupiter’s stripes |
+| Stars | How deep does the Sun churn?<br>Which star is closer? |
+| Exoplanets | How do you weigh a planet you can’t see? |
+| Nebulae | Can you find a newborn star without seeing it? |
+| Galaxies and black holes | The star that put Andromeda beyond the Milky Way<br>Why the nearer black hole was harder to image |
 
-Together, the journeys have **21 stages and 16 knowledge checks**. Our Solar System has nine stages and the other three have four each. Each journey includes four questions.
+Across the library, **27 optional questions** and **12 scene visits** let you explore at your own pace. Opening a story leaves your view in place. Choose **Take me there** to visit an object, **Read lesson** to return to the story or **All lessons** to choose another. You can read, check sources and answer questions without 3D.
 
-If 3D initialization fails, **WORLDS** still opens world information, **CATALOG** retains its evidence, and **EDUCATION** exposes each stage's written alternative. Stellar travel is disabled when 3D is unavailable. Written completion stays separate from a visual visit.
+![Nine stories in the Helios Education library](docs/images/helios-education.webp)
 
-The lesson map shows where you are. Minimize the reader to explore and return to the active lesson when you’re ready. Use **View scene / Read lesson** to switch between the object and its explanation, or resize the reader beside the live scene on desktop. On smaller screens, the reader folds away when you travel to a target. **Retry question** resets the current answer; **Retake lesson questions** clears a lesson's answers without erasing the targets you already explored. Completion records participation separately from the number correct. **Teacher tools & retries** can start fresh for the next learner on a shared browser.
-
-Progress stays in local browser storage. There are no student accounts or server-side grades; clearing site storage removes progress. The science registry maps **514 claims to 133 sources**. That is coverage, not a claim that every entry was independently verified.
-
-[Student quick start](docs/education/STUDENT_GUIDE.md) · [Teacher guide and answer key](docs/education/TEACHER_GUIDE.md) · [Feature guide](docs/education/FEATURE_GUIDE.md) · [Printable learning sheet (HTML)](docs/education/learning-sheet.html)
-
-On GitHub, choose **Download raw file**, then open the HTML in your browser to print. In a local clone, open the same file directly.
-
-### Education library preview
-
-I’m expanding Education with standalone stories you can read in any order. The nine stories in this preview range from the Solar System and exoplanets to stars, nebulae, galaxies and black holes. How do you weigh a planet you can’t see? How did a single star help astronomers place Andromeda beyond the Milky Way? Each story explores the observations behind the answer and includes optional questions.
-
-![Nine read-through lessons in the upcoming Helios Education library](docs/images/helios-education.webp)
-
-*Preview of the expanded library. These nine stories are still in development and aren’t included in the public build.*
+[Reader guide](docs/education/README.md#current-reader-guide) · [Archived classroom guides and worksheets](docs/education/README.md#archived-four-journey-classroom-materials)
 
 ### Inside Earth and the Sun
 
@@ -110,7 +98,7 @@ I’m expanding Education with standalone stories you can read in any order. The
 
 *Earth and Sun interiors in HELIOS. The boundaries are simplified teaching models.*
 
-[See Earth’s interior inspector](docs/images/earth-interior.svg) · [See a lesson in progress](docs/images/education-workspace.jpg) · [See the original Solar System overview](docs/images/solar-system-overview.svg)
+[See Earth’s interior inspector](docs/images/earth-interior.svg) · [See the original classroom reader](docs/images/education-workspace.jpg) · [See the original Solar System overview](docs/images/solar-system-overview.svg)
 
 ## Run locally
 
@@ -129,9 +117,9 @@ Open the **local URL printed by the terminal**. Keep that terminal running while
 
 ### First-run check
 
-1. Wait for the **Home [Our Sun]** scene to draw, then drag to orbit. If the home information is folded, open **Show info & controls**.
+1. Wait for the **Home [Our Sun]** scene to draw, then drag to orbit. If the home information is folded, open **Show Info**.
 2. Open **WORLDS → Earth**, then **INTERIOR**. You should see the cutaway and a panel with selectable layers. Choose **Mantle** and confirm its label and explanation update.
-3. Click the **HELIOS** logo to return to the Solar System, then open **EDUCATION**. Choose **Our Solar System** and check that the first stage opens. If 3D is unavailable, use the written route rather than treating it as a successful 3D check.
+3. Click the **HELIOS** logo to return to the Solar System, then open **EDUCATION**. Choose **Our Solar System** and check that all three sections and their questions are available.
 
 ### Troubleshooting
 
@@ -140,9 +128,9 @@ Open the **local URL printed by the terminal**. Keep that terminal running while
 | `node` or `npm` is not found, or npm reports an unsupported engine | Install a supported Node version, open a fresh terminal, and rerun the version commands above. If Windows PowerShell blocks `npm.ps1`, use `npm.cmd` or Command Prompt; no system policy change is required. |
 | Dependency install fails | Start in the repository folder with the checked-in lockfile and a supported Node version. Check the registry connection and read the first npm error. Do not use `--force` or `--legacy-peer-deps` to hide a dependency mismatch. |
 | The URL does not open, or the port is in use | Check that the server is still running and open the URL it printed. To pick another development port, stop it and run `npm run dev -- --host 127.0.0.1 --port 5174` (or choose another free port). |
-| Blank 3D view, lost WebGL context, or slow motion | Reload once; try a current browser with graphics acceleration enabled, and use **BALANCED** quality if the scene loads but is slow. **WORLDS**, **CATALOG**, and written lesson alternatives remain available without 3D. |
+| Blank 3D view, lost WebGL context, or slow motion | Reload once; try a current browser with graphics acceleration enabled, and use **BALANCED** quality if the scene loads but is slow. **WORLDS**, **CATALOG**, and written lessons remain available without 3D. |
 | Controls are hidden or keys do nothing | Restore the HUD with **M**, or use its on-screen restore control. On narrow screens open **Travel** for scale controls. Click back into the scene after using a form field before trying movement keys. |
-| A lesson does not resume | Reopen the same browser profile and origin, including the same port. Progress is stored there, not in an account, and clearing site data removes it. |
+| I lost my place in a story | Use **Read lesson** after a scene visit. Reloading the page clears your answers. |
 
 ### Production preview and contributor checks
 
@@ -172,11 +160,13 @@ For source contributions, run `npm test`, `npm run typecheck`, `npm run lint`, a
 | Back out | **Escape** restores a hidden HUD first. Press it again to cancel travel or back out. |
 | Return to the Solar System | Click the **HELIOS** logo |
 
-The control hub groups **Earth**, **Sun**, **Solar System**, **Local Neighborhood**, **Milky Way** and **Universe**. On narrower layouts, open **Travel** for those scale buttons. Choose **Orbit** to circle a focus or **Free Roam** to turn in place and drift. `Q` moves down and `E` moves up. The **Quality** and **Hide HUD** options are in the same bar.
+The control hub groups **Earth**, **Sun**, **Solar System**, **Local Neighborhood**, **Milky Way** and **Universe**. On narrower layouts, open **Travel** for those scale buttons and **All Controls** for the other tools. Choose **Orbit** to circle a focus or **Free Roam** to turn in place and drift. `Q` moves down and `E` moves up. The **Quality** and **Hide HUD** options are in the same bar.
 
-Controls depend on the current object and view. After using a form control, click the scene before using movement keys. [The student guide](docs/education/STUDENT_GUIDE.md) explains lesson controls and alternatives.
+Controls depend on the current object and view. After using a form control, click the scene before using movement keys. [The reader guide](docs/education/README.md#current-reader-guide) explains lesson controls and optional visits.
 
 ## The science behind the view
+
+The science registry maps **514 claims to 133 sources**. That is coverage, not a claim that every entry was independently verified.
 
 HELIOS combines preserved astronomical records with models designed for navigation and learning. Sources, confidence and verification status are shown separately: a citation does not make every property independently verified.
 
@@ -192,11 +182,9 @@ For supported flights, **Model light-years remaining** shows the remaining dista
 
 ## Practical limitations and next steps
 
-HELIOS is educational software. Interiors are simplified, some multiple-star layouts are schematic, and lighting is approximate. The scene preloads resources; large bundles, dense labels and higher graphics tiers can affect slower devices. Keyboard and accessibility coverage still has gaps; written alternatives are available for the guided lessons.
+HELIOS is educational software. Interiors are simplified, some multiple-star layouts are schematic, and lighting is approximate. The scene preloads resources; large bundles, dense labels and higher graphics tiers can affect slower devices. Keyboard and accessibility coverage still has gaps; all nine stories are readable without 3D.
 
-**My next priority is Education.** I’m building on the original guided journeys with the [topic-based library shown above](#education-library-preview). I want readers to be able to follow a question from the object they see in Helios to the observations that helped answer it.
-
-**After Education, I plan to expand Universe.** As I continue to maintain Helios, I'll add more known galaxies, stars, and other objects in the observable universe, with sources and a clear distinction between observations and models.
+**I plan to expand Universe.** As I continue to maintain Helios, I'll add more known galaxies, stars, and other objects in the observable universe, with sources and a clear distinction between observations and models.
 
 Other planned engineering work includes complete target-hardware bottleneck profiling, streaming only if measurements justify it, broader device/accessibility tests and richer sourced system detail. This update does not establish that every individual control or 3D configuration passed. See the [completed roadmap scope](docs/ROADMAP.md), [verification details](docs/ROADMAP_IMPLEMENTATION.md) and [known limitations](docs/education/KNOWN_LIMITATIONS.md).
 
@@ -228,7 +216,7 @@ Built with **React, TypeScript, Three.js, Vinext/Vite and Tailwind CSS**. The sc
 | --- | --- |
 | How the app draws and moves | `app/SolarSystemScene.tsx` owns the shared scene. `app/page.tsx` ties together controls, selection and panels. `app/GalaxyDomain.ts` and `app/GalaxyNavigator.tsx` handle the galactic domain and navigation. Start with [Architecture](docs/ARCHITECTURE.md). |
 | What is measured, modeled, or illustrative | `app/worlds.ts` describes Solar System objects and interiors; `app/spatial.ts` and `app/cosmicCoordinates.ts` separate astronomical values from render space. `data/` holds the preserved catalog and observation snapshots. Start with [The science behind the view](#the-science-behind-the-view). |
-| How lessons and progress work | `app/education.ts` defines the journeys; `app/EducationPanel.tsx` connects reading, scene tasks and questions. Start with [Guided learning](#guided-learning). |
+| How the lesson library works | `app/readingLibrary.ts` groups the stories and `app/ReadThroughLesson.tsx` handles optional questions and scene visits. See [Education](#education-nine-independent-stories). |
 | How the project is built and tested | `scripts/` contains verification suites, `tests/browser/` contains UI tests, and `.github/workflows/verify.yml` describes CI. [package.json](package.json) defines scripts and dependency ranges; [package-lock.json](package-lock.json) pins resolved versions. Start with [Run locally](#run-locally). |
 
 Bug reports, primary-source corrections, performance measurements and focused pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), [lesson contributions](docs/education/CONTRIBUTING_LESSONS.md), or [the issue tracker](https://github.com/10th-Dimension/helios-solar-explorer/issues). Report security problems privately using [SECURITY.md](SECURITY.md).

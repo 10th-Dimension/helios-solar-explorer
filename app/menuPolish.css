@@ -632,3 +632,28 @@
     top: calc(var(--galaxy-context-clearance, 198px) + .2rem);
   }
 }
+
+/* Catalog evidence belongs in the same scroll flow as the selected record. */
+.catalog-panel .catalog-notes .source-inspector-body {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.catalog-panel .catalog-notes .source-inspector-body .source-dates {
+  display: block;
+  min-width: 0;
+}
+.catalog-panel .catalog-notes .source-inspector-body .source-dates > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .125rem;
+  padding-block: .3rem;
+  min-width: 0;
+}
+.catalog-panel .catalog-notes .source-inspector-body .source-dates dd {
+  margin: 0;
+  overflow-wrap: break-word;
+}
