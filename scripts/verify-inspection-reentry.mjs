@@ -626,6 +626,7 @@ host.position.set(0, 0, 50);
 const context = {
   THREE,
   camera,
+  keyboardNeighborhood: false,
   distance: 0.2,
   runtime: { renderOriginOffset: new THREE.Vector3() },
   activeFocus: null,
@@ -648,6 +649,7 @@ assert.equal(
   'free near-pivot length cannot claim planetary scale far from Sun',
 );
 assert.equal(evaluate(boundary, context), 200);
+assert.equal(evaluate(scale, { ...context, keyboardNeighborhood: true }), 'LOCAL_STELLAR', 'A keyboard flight near the origin retains Local Neighborhood');
 context.arrivedStellarRef.current = 'host';
 assert.equal(evaluate(boundary, context), 150, 'actual host distance');
 context.arrivedStellarRef.current = null;

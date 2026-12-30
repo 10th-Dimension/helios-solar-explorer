@@ -4,6 +4,10 @@ import {
   openUniverseTravel,
 } from './universe-science';
 import { test, expect, type Page } from '@playwright/test';
+import {
+  solarOverviewFrame,
+  solarNavigationEnvelope,
+} from '../../app/solarDisplayScale';
 import { readFileSync } from 'node:fs';
 import { worlds } from '../../app/worlds';
 
@@ -18,12 +22,58 @@ const destinations = [
   ['M87*', 'm87-bh'],
 ] as const;
 const host = (page: Page) => page.locator('.solar-scene');
+const startupHome = new WeakMap<Page, { aspect: number; camera: string }>();
+async function assertCurrentHomeFrame(page: Page) {
+  const root = host(page);
+  const canvas = root.locator('canvas');
+  await expect(canvas).toBeVisible();
+  const bounds = (await canvas.boundingBox())!;
+  expect(bounds.width).toBeGreaterThan(0);
+  expect(bounds.height).toBeGreaterThan(0);
+  const aspect = bounds.width / bounds.height;
+  const distance = solarOverviewFrame(aspect).distance;
+  const directionLength = Math.hypot(57, 122);
+  const expectedY = (57 / directionLength) * distance;
+  const expectedZ = (122 / directionLength) * distance;
+  await expect(root).toHaveAttribute('data-scale', 'SYSTEM');
+  await expect(root).toHaveAttribute(
+    'data-local-target',
+    '0.0000,0.0000,0.0000',
+  );
+  await expect(root).toHaveAttribute('data-solar-focus', '');
+  await expect(root).toHaveAttribute('data-destination-anchor', '');
+  await expect(root).toHaveAttribute('data-destination-focus', '');
+  await expect(root).toHaveAttribute('data-local-travel', 'false');
+  await expect
+    .poll(async () => {
+      const p = (await root.getAttribute('data-local-camera'))!
+        .split(',')
+        .map(Number);
+      return Math.hypot(p[0], p[1] - expectedY, p[2] - expectedZ);
+    })
+    .toBeLessThan(0.1);
+  return { aspect, camera: (await root.getAttribute('data-local-camera'))! };
+}
+async function assertReturnedHomeFrame(page: Page) {
+  const frame = await assertCurrentHomeFrame(page);
+  const initial = startupHome.get(page);
+  if (!initial) throw new Error('No verified actual initial Home frame');
+  // A deliberate responsive resize changes the correct framing distance.
+  // At the original aspect, the actual initial and returned pose must match.
+  if (Math.abs(initial.aspect - frame.aspect) < 1e-6)
+    await expect(host(page)).toHaveAttribute(
+      'data-local-camera',
+      initial.camera,
+    );
+}
+
 async function ready(page: Page, reduced = true) {
   await page.emulateMedia({
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   });
   await page.goto('/');
   await expect(host(page)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
+  startupHome.set(page, await assertCurrentHomeFrame(page));
 }
 async function arrived(page: Page, id: string) {
   await expect(host(page)).toHaveAttribute('data-galaxy-view', id);
@@ -50,14 +100,7 @@ async function visit(page: Page, name: string, id: string) {
 async function solarHome(page: Page) {
   await expect(page.locator('.galaxy-interface')).toHaveCount(0);
   await expect(host(page)).toHaveAttribute('data-local-travel', 'false');
-  await expect
-    .poll(async () => {
-      const p = ((await host(page).getAttribute('data-local-camera')) ?? '')
-        .split(',')
-        .map(Number);
-      return Math.hypot(p[0], p[1] - 57, p[2] - 122);
-    })
-    .toBeLessThan(0.1);
+  await assertReturnedHomeFrame(page);
   await expect(host(page)).toHaveAttribute(
     'data-local-target',
     '0.0000,0.0000,0.0000',
@@ -103,47 +146,179 @@ test('@webgl audit wheel over stellar and galaxy labels still navigates the scen
   page,
 }) => {
   test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   await ready(page);
+  const scene = host(page);
+  const canvas = scene.locator('canvas');
+  const originalCanvas = await canvas.elementHandle();
+  const bounds = (await canvas.boundingBox())!;
+  const radius = () =>
+    scene.evaluate((el) => {
+      const d = (el as HTMLElement).dataset;
+      const c = d.localCamera!.split(',').map(Number);
+      const t = d.localTarget!.split(',').map(Number);
+      return Math.hypot(...c.map((x, i) => x - t[i]));
+    });
+  const drained = async () => {
+    await expect
+      .poll(async () =>
+        Math.abs(Number(await scene.getAttribute('data-wheel-pending'))),
+      )
+      .toBeLessThan(0.01);
+  };
+  const initial = await radius();
+  const { stellarClassification } = solarNavigationEnvelope(
+    bounds.width / bounds.height,
+  );
+  // SolarSystemScene's outward auto-Galaxy threshold is 12000. Reserve
+  // enough space for the ORIGINAL +300 label event, rather than sending
+  // repeated capped setup pulses while the published scale is stale.
+  const autoGalaxyThreshold = 12000;
+  const labelPixels = 300;
+  const wheelBase = 1.45;
+  const maxBeforeLabel =
+    (0.9 * autoGalaxyThreshold) / Math.pow(wheelBase, labelPixels / 100);
+  const innerLocal = (stellarClassification + maxBeforeLabel) / 2;
+  const setupPixels = Math.round(
+    (100 * Math.log(innerLocal / initial)) / Math.log(wheelBase),
+  );
+  const expectedSetup = initial * Math.pow(wheelBase, setupPixels / 100);
+  expect(initial).toBeLessThan(stellarClassification);
+  expect(setupPixels).toBeGreaterThan(0);
+  expect(setupPixels).toBeLessThan(320);
+  expect(expectedSetup).toBeGreaterThan(stellarClassification);
+  expect(expectedSetup * Math.pow(wheelBase, labelPixels / 100)).toBeLessThan(
+    0.9 * autoGalaxyThreshold,
+  );
+  // The old setup point remains a real unobstructed canvas hit.
+  expect(
+    await canvas.evaluate((el) => document.elementFromPoint(1000, 400) === el),
+  ).toBe(true);
   await page.mouse.move(1000, 400);
-  for (let i = 0; i < 14; i++) {
-    await page.mouse.wheel(0, 1800);
-    await page.waitForTimeout(180);
-    if ((await host(page).getAttribute('data-scale')) === 'LOCAL_STELLAR')
-      break;
-  }
+  await page.mouse.wheel(0, setupPixels);
+  await expect
+    .poll(async () => Math.abs((await radius()) / expectedSetup - 1))
+    .toBeLessThan(0.03);
+  await drained();
+  await expect(scene).toHaveAttribute('data-scale', 'LOCAL_STELLAR');
+  await expect(scene).toHaveAttribute('data-local-travel', 'false');
+  await expect(page.locator('.galaxy-interface')).toHaveCount(0);
+  expect(
+    await originalCanvas!.evaluate(
+      (el) => el === document.querySelector('.solar-scene canvas'),
+    ),
+  ).toBe(true);
+  const staged = await radius();
+  console.log(
+    'LABEL_WHEEL_LOCAL_STAGE',
+    JSON.stringify({
+      initial,
+      stellarClassification,
+      setupPixels,
+      expectedSetup,
+      staged,
+      autoGalaxyThreshold,
+    }),
+  );
   const labels = page.locator('.stellar-label-layer button');
-  await expect(labels.first()).toBeVisible();
-  const index = await labels.evaluateAll((items) =>
-    items.findIndex((el) => {
+  const findHit = () =>
+    labels.evaluateAll((items) => {
+      const match = items.find((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.top > 140 &&
+          r.bottom < 700 &&
+          r.left > 50 &&
+          r.right < innerWidth - 50 &&
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) ===
+            el
+        );
+      });
+      return match?.getAttribute('data-stellar-id') ?? null;
+    });
+  await expect.poll(findHit).not.toBeNull();
+  const selectedId = await findHit();
+  expect(selectedId).not.toBeNull();
+  const stellarLabel = page.locator(
+    '.stellar-label-layer button[data-stellar-id=' +
+      JSON.stringify(selectedId) +
+      ']',
+  );
+  await expect(stellarLabel).toBeVisible();
+  await expect(stellarLabel).toHaveAttribute('data-stellar-id', selectedId!);
+  await stellarLabel.hover();
+  expect(
+    await stellarLabel.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return (
-        r.top > 140 &&
-        r.bottom < 700 &&
-        r.left > 50 &&
-        r.right < innerWidth - 50 &&
+        el.matches(':hover') &&
         document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el
       );
     }),
+  ).toBe(true);
+  const before = await scene.getAttribute('data-local-camera');
+  const expectedOut = staged * Math.pow(wheelBase, labelPixels / 100);
+  await page.mouse.wheel(0, labelPixels);
+  await expect(scene).not.toHaveAttribute('data-local-camera', before!);
+  await expect
+    .poll(async () => Math.abs((await radius()) / expectedOut - 1))
+    .toBeLessThan(0.03);
+  await drained();
+  await expect(scene).toHaveAttribute('data-scale', 'LOCAL_STELLAR');
+  await expect(page.locator('.galaxy-interface')).toHaveCount(0);
+  expect(
+    await originalCanvas!.evaluate(
+      (el) => el === document.querySelector('.solar-scene canvas'),
+    ),
+  ).toBe(true);
+  const afterLabel = await radius();
+  expect(afterLabel).toBeGreaterThan(staged);
+  console.log(
+    'LABEL_WHEEL_STELLAR',
+    JSON.stringify({ selectedId, staged, expectedOut, actual: afterLabel }),
   );
-  expect(index).toBeGreaterThanOrEqual(0);
-  await expect(host(page)).toHaveAttribute('data-local-travel', 'false');
-  const before = await host(page).getAttribute('data-local-camera');
-  await labels.nth(index).hover();
-  await page.mouse.wheel(0, 300);
-  await expect(host(page)).not.toHaveAttribute('data-local-camera', before!);
   await enter(page);
   const label = page.locator('.galaxy-labels button').first();
   await expect(label).toBeVisible();
-  const gal = await host(page).getAttribute('data-galaxy-camera');
+  const gal = await scene.getAttribute('data-galaxy-camera');
   await label.hover();
-  await page.mouse.wheel(0, 300);
-  await expect(host(page)).not.toHaveAttribute('data-galaxy-camera', gal!);
+  const galHit = await label.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      r.x + r.width / 2,
+      r.y + r.height / 2,
+    );
+    return {
+      hit:
+        el.matches(':hover') &&
+        (hit === el || Boolean(hit && el.contains(hit))),
+      name: el.textContent?.trim(),
+    };
+  });
+  expect(galHit.hit).toBe(true);
+  await page.mouse.wheel(0, labelPixels);
+  await expect(scene).not.toHaveAttribute('data-galaxy-camera', gal!);
+  console.log(
+    'LABEL_WHEEL_GALACTIC',
+    JSON.stringify({
+      label: galHit.name,
+      before: gal,
+      after: await scene.getAttribute('data-galaxy-camera'),
+    }),
+  );
   await openUniverseTravel(page);
   await page
     .locator('.scale-route-controls')
     .getByRole('button', { name: /^Solar System$/i })
     .click();
   await solarHome(page);
+  expect(
+    await originalCanvas!.evaluate(
+      (el) => el === document.querySelector('.solar-scene canvas'),
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('@webgl audit animated black-hole zoom reverses into its host and Home completes', async ({
@@ -438,7 +613,10 @@ test('@webgl audit every Solar world exposes working information layers release 
     ).toBeVisible();
     if (world.id === 'earth') {
       await expect(
-        dock.getByRole('button', { name: 'Strong aurora preview', exact: true }),
+        dock.getByRole('button', {
+          name: 'Strong aurora preview',
+          exact: true,
+        }),
       ).toHaveCount(0);
       await expect(host(page)).toHaveAttribute('data-aurora-mode', 'ALWAYS_ON');
     }

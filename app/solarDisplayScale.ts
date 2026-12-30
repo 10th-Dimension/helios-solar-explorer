@@ -47,6 +47,24 @@ export function solarNavigationEnvelope(aspect: number) {
   };
 }
 
+/** Blend camera speed across the rendered Solar-to-stellar overlap, not the
+ * discrete HUD label. Use the unre-based position so origin shifts do not pulse
+ * the speed when the camera and target translate without changing their pose. */
+export function neighborhoodDriftSpeed(
+  sunDistance: number,
+  pivotDistance: number,
+  envelope: Pick<ReturnType<typeof solarNavigationEnvelope>, 'stellarStart' | 'stellarEnd'>,
+) {
+  const solarSpeed = Math.max(0.8, pivotDistance * 0.62);
+  const stellarSpeed = Math.min(360, Math.max(85, sunDistance * 0.5));
+  const t = Math.min(1, Math.max(0,
+    (sunDistance - envelope.stellarStart) /
+    (envelope.stellarEnd - envelope.stellarStart),
+  ));
+  const share = t * t * (3 - 2 * t);
+  return solarSpeed + (stellarSpeed - solarSpeed) * share;
+}
+
 /** Preserve the pre-expansion illustrative incident exposure of the two
  * standard-material ice giants. Only light attenuation distance is remapped;
  * positions, light directions, terminators and material detail are untouched. */

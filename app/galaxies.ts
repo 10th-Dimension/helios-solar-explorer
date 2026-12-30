@@ -330,43 +330,27 @@ export function catalogFlightReference(
   destination: UniverseView,
 ): GalaxyFlightReadout | undefined {
   const to = galaxyById(destination);
-  if (
-    !to ||
-    !Number.isFinite(to.distanceKpc) ||
-    to.distanceKpc <= 0 ||
-    origin === destination
-  )
+  if (!to || !Number.isFinite(to.distanceKpc) || to.distanceKpc <= 0 || origin === destination)
     return;
   if (origin === 'atlas' || origin === 'solar-reference')
-    return {
-      distanceKpc: to.distanceKpc,
-      originLabel: 'Earth-reference model',
-    };
+    return { distanceKpc: to.distanceKpc, originLabel: 'Earth-reference model' };
   const from = galaxyById(origin);
   if (!from || !Number.isFinite(from.distanceKpc) || from.distanceKpc <= 0)
     return;
-  const a = galaxyPosition(from),
-    b = galaxyPosition(to);
-  const distanceKpc = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const a = galaxyPosition(from), b = galaxyPosition(to);
+  const distanceKpc = Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
   if (Number.isFinite(distanceKpc) && distanceKpc > 1e-8)
     return { distanceKpc, originLabel: `Catalog model from ${from.name}` };
 }
-export function modeledFlightDistanceLabel(
-  distanceKpc: number,
-  progress: number,
-) {
-  if (
-    !Number.isFinite(distanceKpc) ||
-    distanceKpc <= 0 ||
-    !Number.isFinite(progress)
-  )
-    return null;
+export function modeledFlightDistanceLabel(distanceKpc: number, progress: number) {
+  if (!Number.isFinite(distanceKpc) || distanceKpc <= 0 || !Number.isFinite(progress)) return null;
   const ly = distanceKpc * KPC_TO_LY * (1 - Math.max(0, Math.min(1, progress)));
   if (ly >= 1e6) return `≈ ${(ly / 1e6).toFixed(2)} million light-years`;
   if (ly >= 1e3) return `≈ ${(ly / 1e3).toFixed(1)} thousand light-years`;
   return `≈ ${Math.round(ly)} light-years`;
 }
 export type GalaxyState = {
+  handoffToLocal?: boolean;
   flightReadout?: GalaxyFlightReadout;
   freeRoam?: boolean;
   active: boolean;
@@ -398,12 +382,7 @@ export function transitionFraction(
   durationMs = 2400,
 ) {
   if (reduced) return 1;
-  if (
-    !Number.isFinite(elapsed) ||
-    !Number.isFinite(durationMs) ||
-    durationMs <= 0
-  )
-    return 0;
+  if (!Number.isFinite(elapsed) || !Number.isFinite(durationMs) || durationMs <= 0) return 0;
   return Math.min(1, Math.max(0, elapsed / durationMs));
 }
 export function widerView(id: UniverseView): UniverseView {

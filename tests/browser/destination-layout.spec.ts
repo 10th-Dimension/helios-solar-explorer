@@ -76,6 +76,20 @@ test('Universe destination rows contain all text when the menu scrolls', async (
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(size);
+    const hub = page.locator('.galaxy-interface .phone-hub-toggle');
+    const compact = size.width <= 550;
+    if (compact) {
+      // Wait for the responsive layout to settle before asserting geometry.
+      // The context and Destinations are no longer exposed in one shared panel.
+      await expect(hub).toBeVisible();
+      const info = page.locator('.galaxy-interface .phone-info-toggle');
+      if ((await info.getAttribute('aria-expanded')) !== 'true')
+        await info.click();
+      await expect(info).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('.galaxy-context')).toBeVisible();
+    } else {
+      await expect(hub).toHaveCount(0);
+    }
     const hud = await page.evaluate(() => {
       const header = document
         .querySelector('.galaxy-header')!
@@ -94,6 +108,17 @@ test('Universe destination rows contain all text when the menu scrolls', async (
     });
     expect(hud.contextTop).toBeGreaterThanOrEqual(hud.headerBottom);
     expect(hud.statusTop).toBeGreaterThanOrEqual(hud.headerBottom);
+    if (compact) {
+      // All Controls and Show Info are peers; opening tools closes Info.
+      if ((await hub.getAttribute('aria-expanded')) !== 'true')
+        await hub.click();
+      await expect(hub).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        page.locator('.galaxy-interface .phone-info-toggle'),
+      ).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('.galaxy-context')).toBeHidden();
+      await expect(page.locator('#atlas-tools')).toBeVisible();
+    }
     await page.getByRole('button', { name: /^Destinations \d+$/ }).click();
     const list = page.locator('.galaxy-destination-list');
     await expect(list.locator('button').first()).toBeVisible();

@@ -272,3 +272,64 @@
     overflow: visible;
   }
 }
+
+/* Reading and the library use the available height; scene mode keeps its
+   compact controls and uses its existing placement. */
+.app-shell > .education-panel.education-polish:is([data-view='lesson'], [data-view='library']) {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  max-height: none;
+}
+.app-shell > .education-panel.education-polish[data-view='lesson'] > .education-reading {
+  padding-bottom: 1.5rem;
+}
+/* Scroll the reading, not the header, even on a short landscape display. */
+.app-shell > .education-panel.education-polish[data-view='lesson'] {
+  overflow: hidden;
+}
+.app-shell > .education-panel.education-polish[data-view='lesson'] > .education-reading {
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+/* Keep the compact lesson actions clear of the floating host toolbar.
+   On smaller screens lift the bar rather than squeeze the buttons. */
+@media (max-width: 900px) {
+  .app-shell > .education-panel.education-polish[data-view='scene'] {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 620px) and (max-width: 900px) and (height > 520px) {
+  .app-shell > .education-panel.education-polish[data-view='scene'] {
+    right: calc(208px + env(safe-area-inset-right, 0px));
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+  /* Grow the measured footer so its camera controls move up with the label. */
+  .app-shell.galaxy-active:has(> .education-panel[data-view='scene'])
+    > .galaxy-interface > .galaxy-disclosure > .galaxy-render-tag {
+    margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Keep local scene scale text above the compact lesson and host controls.
+   At 680px and below it already sits above the lower controls. */
+@media (width > 680px) and (max-width: 900px) and (height > 520px) {
+  .app-shell:not(.galaxy-active):has(> .education-panel[data-view='scene'])
+    > .space-stage .scene-scale {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* The host toolbar also appears at desktop widths. Keep the full compact
+   panel left of both the toolbar and the widest local scene scale label. */
+@media (width > 900px) {
+  .app-shell > .education-panel.education-polish[data-view='scene'] {
+    right: calc(288px + env(safe-area-inset-right, 0px));
+  }
+}
+@media (width > 900px) and (max-width: 1010px) {
+  .app-shell.galaxy-active:has(> .education-panel[data-view='scene'])
+    > .galaxy-interface > .galaxy-disclosure > .galaxy-render-tag {
+    margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}

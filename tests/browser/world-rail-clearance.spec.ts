@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { revealHomeTools } from './universe-science';
 
 // The owner preview adds a floating bottom-right control outside the app. Its
 // visible bounds were about 141 x 40 at an 18px margin on XPS. Simulate only
@@ -17,13 +18,28 @@ for (const [width, height] of [
     await page.goto('/');
     const scene = page.locator('.solar-scene');
     await expect(scene).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
-    const worlds = page.getByRole('button', { name: 'WORLDS', exact: true });
-    if (!(await worlds.isVisible()))
-      await page.locator('.scene-science-controls > summary').click();
+    const worlds = page.getByRole('button', {
+      name: 'WORLDS',
+      exact: true,
+      includeHidden: true,
+    });
+    const hub = page.locator('.explore-hud .phone-hub-toggle');
+    if (!(await worlds.isVisible())) {
+      if (await hub.isVisible()) await revealHomeTools(page);
+      else await page.locator('.scene-science-controls > summary').click();
+    }
+    await expect(worlds).toBeVisible();
     await expect(worlds).toHaveAttribute('aria-expanded', 'false');
     await worlds.click();
+    // On compact layouts the real rail action closes All Controls. The
+    // same trigger retains its expanded state while its owning menu is hidden.
     await expect(worlds).toHaveAttribute('aria-expanded', 'true');
+    if (await hub.isVisible()) {
+      await expect(hub).toHaveAttribute('aria-expanded', 'false');
+      await expect(worlds).toBeHidden();
+    }
     const rail = page.locator('#solar-world-rail');
+    await expect(rail).toBeVisible();
     await expect(rail.locator('.rail-worlds button')).toHaveCount(9);
     await page.evaluate(() => {
       const guard = document.createElement('div');

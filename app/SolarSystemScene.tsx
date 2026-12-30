@@ -15,27 +15,13 @@ import {
   localFrameRotation,
 } from './ScaleBridge';
 import * as THREE from 'three';
+import { unmodifiedNavigationTap } from './atlasNavigationIntent';
 import { UniverseOrbitControls } from './UniverseOrbitControls';
-import {
-  applySharedCameraMode,
-  type CameraMode,
-  type CameraModeRequest,
-  type CameraModeStatus,
-} from './cameraModeProtocol';
+import { applySharedCameraMode, type CameraMode, type CameraModeRequest, type CameraModeStatus } from './cameraModeProtocol';
 import { resolveSolarOrbitAnchor } from './solarCameraMode';
-import {
-  resolveLocalStellarOrbitAnchor,
-  usesLocalStellarCamera,
-  type LocalOrbitCandidate,
-} from './localCameraMode';
+import { resolveLocalStellarOrbitAnchor, usesLocalStellarCamera, type LocalOrbitCandidate } from './localCameraMode';
 import { canResizeCanonicalOverview } from './canonicalOverviewResize';
-import {
-  applyLocalCameraKey,
-  applyLocalZoom,
-  isLocalCameraKey,
-  LocalZoomHold,
-  zoomKeyDirection,
-} from './localCameraKeyboard';
+import { applyLocalCameraKey, applyLocalZoom, isLocalCameraKey, LocalFlightKeys, LocalZoomHold, zoomKeyDirection } from './localCameraKeyboard';
 import {
   inspectionReleaseRequested,
   releaseInspectionControls,
@@ -50,6 +36,7 @@ import {
   type GraphicsQuality,
 } from './graphicsQuality';
 import { astronomicalEvent } from './astronomicalEvents';
+import { resizePlanetTexture } from './planetTextureTier';
 import { createGiantTexture } from './giantTexture';
 import {
   createStellarSurface,
@@ -96,15 +83,12 @@ import {
 import { getExoplanet, type ExoplanetRecord } from './exoplanets';
 import { solarSystem, type SpatialEntity } from './spatial';
 import { GpuTiming } from './gpuTiming';
-import {
-  pickSmallPlanet,
-  preferResolvedStarHit,
-  validSceneHit,
-} from './planetPointerPick';
+import { pickSmallPlanet, preferResolvedStarHit, validSceneHit } from './planetPointerPick';
 import { canonicalSolarFocusTarget } from './solarFocusTarget';
 import {
   solarOverviewFrame,
   solarNavigationEnvelope,
+  neighborhoodDriftSpeed,
   solarLightingDistanceScale,
   solarOverviewLabels,
 } from './solarDisplayScale';
@@ -144,12 +128,7 @@ import {
   stellarLabelOccluded,
   type StellarLabelOccluder,
 } from './stellarLabelOcclusion';
-import {
-  orbitWheelDelta,
-  queueZoom,
-  smoothWheelStep,
-  wheelPixels,
-} from './smoothWheel';
+import { orbitWheelDelta, queueZoom, smoothWheelStep, wheelPixels } from './smoothWheel';
 import {
   solarInspectionNavigation,
   solarInspectionArrival,
@@ -168,11 +147,7 @@ import { worlds, type World } from './worlds';
 import { galaxyHome, type GalaxyCommand, type GalaxyState } from './galaxies';
 import type { GalaxyDomain, GalaxyLabel } from './GalaxyDomain';
 
-export type FocusRequest = {
-  targetId: string | null;
-  sequence: number;
-  ownsFlight?: () => boolean;
-};
+export type FocusRequest = { targetId: string | null; sequence: number; ownsFlight?: () => boolean };
 export type CosmicScale =
   'PLANETARY' | 'SYSTEM' | 'LOCAL_STELLAR' | 'STELLAR_SYSTEM';
 export type StellarTravelRequest = {
@@ -231,11 +206,7 @@ type SceneProps = {
     progress: number,
     remainingLightYears: number,
   ) => void;
-  onStellarArrive: (
-    targetId: string,
-    authoredTravel?: boolean,
-    ticket?: symbol,
-  ) => boolean | void;
+  onStellarArrive: (targetId: string, authoredTravel?: boolean, ticket?: symbol) => boolean | void;
   onExoplanetArrive: (targetId: string) => void;
   onSystemObjectArrive: (targetId: string) => void;
   onScaleChange?: (scale: CosmicScale) => void;
@@ -249,6 +220,7 @@ type SceneRuntime = {
   // A viewport resize changes projection, not the scale ownership of a saved pose.
   solarNavigationAspect: number;
   applyQuality: (quality: GraphicsQuality | 'AUTO') => void;
+  clearPendingWheel: () => void;
   previewEvents: () => void;
   camera: THREE.PerspectiveCamera;
   controls: UniverseOrbitControls;
@@ -547,7 +519,6 @@ export default function SolarSystemScene({
   eventPreview,
   pauseAnimations = false,
   selectedId,
-  solarInspectionId,
   selectedStellarId,
   selectedExoplanetId,
   selectedSystemObjectId,
@@ -574,20 +545,14 @@ export default function SolarSystemScene({
   cameraModeRequest,
   onCameraModeChange,
 }: SceneProps) {
-  const cameraModeHandlerRef = useRef<
-    ((request: CameraModeRequest) => void) | null
-  >(null);
+  const cameraModeHandlerRef = useRef<((request: CameraModeRequest) => void) | null>(null);
   const cameraModeCallbackRef = useRef(onCameraModeChange);
   const consumedCameraModeRequest = useRef(0);
   useEffect(() => {
     cameraModeCallbackRef.current = onCameraModeChange;
   }, [onCameraModeChange]);
   useEffect(() => {
-    if (
-      !cameraModeRequest ||
-      cameraModeRequest.sequence <= consumedCameraModeRequest.current
-    )
-      return;
+    if (!cameraModeRequest || cameraModeRequest.sequence <= consumedCameraModeRequest.current) return;
     consumedCameraModeRequest.current = cameraModeRequest.sequence;
     // Consume even when unavailable; no stale input can execute after arrival.
     cameraModeHandlerRef.current?.(cameraModeRequest);
@@ -651,7 +616,6 @@ export default function SolarSystemScene({
   const onSystemObjectArriveRef = useRef(onSystemObjectArrive);
   const onScaleChangeRef = useRef(onScaleChange);
   const followingRef = useRef(following);
-  const [freeNavigation, setFreeNavigation] = useState(false);
   const [hovered, setHovered] = useState<HoveredObject | null>(null);
   const stellarLabelLayerRef = useRef<HTMLDivElement>(null);
   const [sceneScale, setSceneScale] = useState<CosmicScale>('SYSTEM');
@@ -885,13 +849,11 @@ export default function SolarSystemScene({
     // This also covers Home requests made while a Universe module is loading.
     if (hostRef.current?.dataset.galaxyActive === 'true')
       galaxyHandlerRef.current?.({ sequence: 0, action: 'exit' });
-    if (
-      !focusRequest.targetId &&
-      runtime.transition?.targetDomain === 'solar' &&
-      runtime.transition.targetId === null &&
-      !runtime.stellarTravel
-    )
-      return;
+    // A named Home supersedes zoom still queued for the previous camera pose.
+    if (focusRequest.targetId === null && focusRequest.sequence > 0)
+      runtime.clearPendingWheel();
+    if (!focusRequest.targetId && runtime.transition?.targetDomain === 'solar' &&
+        runtime.transition.targetId === null && !runtime.stellarTravel) return;
     runtime.transition = null;
     runtime.stellarTravel = null;
     runtime.releasedDestinationId = null;
@@ -989,16 +951,14 @@ export default function SolarSystemScene({
       fromFov: runtime.camera.fov,
       toFov: arrivalFov,
       solarPath: solarPath.points,
-      solarOverviewAspect:
-        focusRequest.targetId === null ? overviewAspect : undefined,
+      solarOverviewAspect: focusRequest.targetId === null ? overviewAspect : undefined,
     };
   }, [focusRequest]);
 
   useEffect(() => {
     const runtime = runtimeRef.current;
     const targetId = stellarTravelRequest.targetId;
-    if (!runtime || !targetId || stellarTravelRequest.ownsFlight?.() === false)
-      return;
+    if (!runtime || !targetId || stellarTravelRequest.ownsFlight?.() === false) return;
     const group = runtime.stellarGroups.get(targetId);
     const object = localStellarObjects.find((item) => item.id === targetId);
     if (!group || !object || !object.astrometry) return;
@@ -1012,11 +972,8 @@ export default function SolarSystemScene({
     arrivalDirection.normalize();
     const destination = getDestinationSystemByAnchor(targetId);
     const arrivalOffset = resolvedArrivalOffset(
-      destination,
-      arrivalDirection.multiplyScalar(destination?.arrivalStandOff ?? 105),
-      runtime.camera.aspect,
-      36,
-      epochRef.current,
+      destination, arrivalDirection.multiplyScalar(destination?.arrivalStandOff ?? 105),
+      runtime.camera.aspect, 36, epochRef.current,
     );
     const arrivalStandOff = arrivalOffset.length();
     const toPosition = toTarget.clone().add(arrivalOffset);
@@ -1079,18 +1036,9 @@ export default function SolarSystemScene({
     const targetId = exoplanetFocusRequest.targetId;
     // Back clears both selections but only the canonical host route moves the camera.
     // An independent Education cancellation still runs its normal local return.
-    if (
-      !runtime ||
-      exoplanetFocusRequest.clearSelectionOnly ||
-      exoplanetFocusRequest.ownsFlight?.() === false
-    )
-      return;
+    if (!runtime || exoplanetFocusRequest.clearSelectionOnly || exoplanetFocusRequest.ownsFlight?.() === false) return;
     if (targetId && !runtime.stellarTravel) {
-      if (
-        runtime.transition?.targetDomain === 'exoplanet' &&
-        runtime.transition.targetId === targetId
-      )
-        return;
+      if (runtime.transition?.targetDomain === 'exoplanet' && runtime.transition.targetId === targetId) return;
       if (!runtime.transition && runtime.focusedExoplanetId === targetId) {
         onExoplanetArriveRef.current(targetId);
         return;
@@ -1167,22 +1115,14 @@ export default function SolarSystemScene({
     const targetId = systemObjectFocusRequest.targetId;
     if (!runtime || systemObjectFocusRequest.ownsFlight?.() === false) return;
     if (targetId && !runtime.stellarTravel) {
-      if (
-        runtime.transition?.targetDomain === 'system-object' &&
-        runtime.transition.targetId === targetId
-      )
-        return;
+      if (runtime.transition?.targetDomain === 'system-object' && runtime.transition.targetId === targetId) return;
       if (!runtime.transition && runtime.focusedSystemObjectId === targetId) {
         onSystemObjectArriveRef.current(targetId);
         return;
       }
     }
-    if (
-      !targetId &&
-      runtime.transition?.targetDomain === 'system-object' &&
-      !runtime.transition.targetId
-    )
-      return;
+    if (!targetId && runtime.transition?.targetDomain === 'system-object' &&
+        !runtime.transition.targetId) return;
     runtime.controls.minDistance = 0.3;
     runtime.controls.maxDistance = 18000;
     const object = targetId ? getStellarObject(targetId) : null;
@@ -1238,10 +1178,7 @@ export default function SolarSystemScene({
       toPosition.add(new THREE.Vector3(0, radius * 0.4, 0));
       const overviewOffset = resolvedArrivalOffset(
         getDestinationSystemByAnchor(arrivedStellarRef.current ?? ''),
-        toPosition.clone().sub(toTarget),
-        runtime.camera.aspect,
-        30,
-        epochRef.current,
+        toPosition.clone().sub(toTarget), runtime.camera.aspect, 30, epochRef.current,
       );
       toPosition.copy(toTarget).add(overviewOffset);
     }
@@ -1272,12 +1209,7 @@ export default function SolarSystemScene({
 
   useEffect(() => {
     const runtime = runtimeRef.current;
-    if (
-      !runtime ||
-      !neighborhoodRequest ||
-      runtime.transition?.targetDomain === 'neighborhood'
-    )
-      return;
+    if (!runtime || !neighborhoodRequest || runtime.transition?.targetDomain === 'neighborhood') return;
     // A dedicated route owns cancellations, even while Universe is loading.
     galaxyHandlerRef.current?.({ sequence: 0, action: 'exit' });
     runtime.stellarTravel = null;
@@ -1319,8 +1251,7 @@ export default function SolarSystemScene({
         const parallel = fromSun.dot(direction);
         const perpendicularSquared = fromSun.lengthSq() - parallel * parallel;
         standOff =
-          Math.sqrt(Math.max(0, radialSquared - perpendicularSquared)) -
-          parallel;
+          Math.sqrt(Math.max(0, radialSquared - perpendicularSquared)) - parallel;
       }
     }
     const reduced =
@@ -1400,15 +1331,18 @@ export default function SolarSystemScene({
       if (!rt) return 0;
       // Use real scene centers rather than free-look's moving virtual target.
       // Calculate only on a dolly step, never per background star or draw.
-      let nearest = camera.position.distanceTo(
-        dollyReference.copy(rt.renderOriginOffset).negate(),
-      );
+      let nearest = camera.position.distanceTo(dollyReference.copy(rt.renderOriginOffset).negate());
+      // Visual detail can disappear just before navigation releases the host.
+      // Keep that physical center available to free-dolly on both sides of
+      // release, even when neither its marker nor its children are drawn.
+      const ownedHostId = arrivedStellarRef.current ?? rt.releasedDestinationId;
+      const ownedHost = ownedHostId ? rt.stellarGroups.get(ownedHostId) : undefined;
+      if (ownedHost) {
+        nearest = Math.min(nearest, camera.position.distanceTo(ownedHost.getWorldPosition(dollyReference)));
+      }
       const consider = (group: THREE.Group) => {
         if (group.visible && group.parent?.visible)
-          nearest = Math.min(
-            nearest,
-            camera.position.distanceTo(group.getWorldPosition(dollyReference)),
-          );
+          nearest = Math.min(nearest, camera.position.distanceTo(group.getWorldPosition(dollyReference)));
       };
       for (const group of rt.bodyGroups.values()) consider(group);
       if (rt.cosmicScale === 'LOCAL_STELLAR' || rt.releasedDestinationId)
@@ -1451,18 +1385,10 @@ export default function SolarSystemScene({
     };
     // Input takes camera ownership before damping or a queued wheel step moves it.
     const invalidateOverviewResize = () => {
-      if (runtimeRef.current)
-        runtimeRef.current.canonicalOverviewResizeEligible = false;
+      if (runtimeRef.current) runtimeRef.current.canonicalOverviewResizeEligible = false;
     };
-    renderer.domElement.addEventListener(
-      'pointerdown',
-      invalidateOverviewResize,
-      { capture: true, passive: true },
-    );
-    renderer.domElement.addEventListener('wheel', invalidateOverviewResize, {
-      capture: true,
-      passive: true,
-    });
+    renderer.domElement.addEventListener('pointerdown', invalidateOverviewResize, { capture: true, passive: true });
+    renderer.domElement.addEventListener('wheel', invalidateOverviewResize, { capture: true, passive: true });
     let galaxy: GalaxyDomain | null = null;
     let galaxyLoading = false,
       galaxyGeneration = 0,
@@ -1489,11 +1415,9 @@ export default function SolarSystemScene({
         ? star.getWorldPosition(new THREE.Vector3()).add(rt.renderOriginOffset)
         : new THREE.Vector3();
     };
-    const localBridgeRadius = () =>
-      camera.position
-        .clone()
-        .add(runtimeRef.current?.renderOriginOffset ?? new THREE.Vector3())
-        .distanceTo(localBridgeAnchor());
+    const localBridgeRadius = () => camera.position.clone()
+      .add(runtimeRef.current?.renderOriginOffset ?? new THREE.Vector3())
+      .distanceTo(localBridgeAnchor());
     const preloadGalaxy = () => {
       galaxyModule ??= import('./GalaxyDomain').catch((error) => {
         galaxyModule = null;
@@ -1506,32 +1430,28 @@ export default function SolarSystemScene({
     const prepareGalaxy = () => {
       if (preparation) return preparation;
       const epoch = preparationEpoch;
-      preparation = preloadGalaxy()
-        .then(async ({ GalaxyDomain }) => {
-          if (epoch !== preparationEpoch)
-            throw new Error('Preparation canceled');
-          const domain = new GalaxyDomain(
-            renderer.domElement,
-            host.clientWidth < 700 ||
-              /SwiftShader|llvmpipe/i.test(host.dataset.renderer ?? ''),
-            (state, labels) => galaxyCallbackRef.current?.(state, labels),
-            leaveGalaxy,
-            galaxyQualityRef.current,
-          );
-          try {
-            await domain.warm(renderer);
-            if (epoch !== preparationEpoch)
-              throw new Error('Preparation canceled');
-            return domain;
-          } catch (error) {
-            domain.dispose();
-            throw error;
-          }
-        })
-        .catch((error) => {
-          if (epoch === preparationEpoch) preparation = null;
+      preparation = preloadGalaxy().then(async ({ GalaxyDomain }) => {
+        if (epoch !== preparationEpoch) throw new Error('Preparation canceled');
+        const domain = new GalaxyDomain(
+          renderer.domElement,
+          host.clientWidth < 700 ||
+            /SwiftShader|llvmpipe/i.test(host.dataset.renderer ?? ''),
+          (state, labels) => galaxyCallbackRef.current?.(state, labels),
+          leaveGalaxy,
+          galaxyQualityRef.current,
+        );
+        try {
+          await domain.warm(renderer);
+          if (epoch !== preparationEpoch) throw new Error('Preparation canceled');
+          return domain;
+        } catch (error) {
+          domain.dispose();
           throw error;
-        });
+        }
+      }).catch((error) => {
+        if (epoch === preparationEpoch) preparation = null;
+        throw error;
+      });
       return preparation;
     };
     const discardPreparation = () => {
@@ -1569,9 +1489,7 @@ export default function SolarSystemScene({
       const runtime = runtimeRef.current;
       if (!runtime) return renderer.render(scene, camera);
       runtime.backgroundStars.position.copy(camera.position);
-      const envelope = solarNavigationEnvelope(
-        runtime.solarNavigationAspect ?? camera.aspect,
-      );
+      const envelope = solarNavigationEnvelope(runtime.solarNavigationAspect ?? camera.aspect);
       const blend = smoothstep(
         envelope.stellarStart,
         envelope.stellarEnd,
@@ -1713,8 +1631,7 @@ export default function SolarSystemScene({
       if (galaxySession) controls.enabled = inward || controlsBeforeGalaxy;
       autoGalaxyArmed = false;
       resumeSavedOuterZoom =
-        (restoringSavedPose || cancelingOuterLoad) &&
-        localBridgeRadius() >= 6000;
+        (restoringSavedPose || cancelingOuterLoad) && localBridgeRadius() >= 6000;
       galaxySession = false;
       host.dataset.galaxyActive = 'false';
       galaxyCallbackRef.current?.(
@@ -1767,8 +1684,7 @@ export default function SolarSystemScene({
             galaxySession = false;
             host.dataset.galaxyActive = 'false';
             galaxyCallbackRef.current?.(
-              { ...galaxyHome, quality: galaxyQualityRef.current },
-              [],
+              { ...galaxyHome, quality: galaxyQualityRef.current }, [],
             );
             return;
           }
@@ -1862,12 +1778,9 @@ export default function SolarSystemScene({
     const onSmoothWheel = (event: WheelEvent) => {
       const rt = runtimeRef.current;
       if (
-        forwardingWheel ||
-        galaxy ||
-        galaxyLost ||
+        forwardingWheel || galaxy || galaxyLost ||
         (!controls.enabled && !rt?.transition && !rt?.stellarTravel) ||
-        document.hidden ||
-        document.querySelector('dialog[open]')
+        document.hidden || document.querySelector('dialog[open]')
       )
         return;
       event.preventDefault();
@@ -1876,8 +1789,7 @@ export default function SolarSystemScene({
       if (!pixels) return;
       // Preserve the most recent zoom until the chosen destination owns its
       // scale and pivot. The ordinary arrival path reconciles all UI state.
-      if (rt?.transition && !rt.transition.inspectionReentry)
-        rt.transition.duration = 1;
+      if (rt?.transition && !rt.transition.inspectionReentry) rt.transition.duration = 1;
       if (rt?.stellarTravel) rt.stellarTravel.duration = 1;
       if (
         Math.sign(pixels) !== Math.sign(pendingWheel) ||
@@ -1978,25 +1890,8 @@ export default function SolarSystemScene({
       stellarActivities.delete(id);
     };
     const tieredTextures: THREE.Texture[] = [];
-    const resizeTexture = (texture: THREE.Texture) => {
-      const original = texture.userData.originalImage as
-        HTMLImageElement | undefined;
-      if (!original) return;
-      const width =
-        currentQuality === 'ULTRA'
-          ? Math.min(5400, original.width)
-          : currentQuality === 'HIGH'
-            ? Math.min(4096, original.width)
-            : Math.min(2048, original.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = Math.round((width * original.height) / original.width);
-      canvas
-        .getContext('2d')!
-        .drawImage(original, 0, 0, canvas.width, canvas.height);
-      texture.image = canvas;
-      texture.needsUpdate = true;
-    };
+    const resizeTexture = (texture: THREE.Texture) =>
+      resizePlanetTexture(texture, currentQuality, renderer.capabilities.maxTextureSize);
     let rendererDomain: RenderDomain = 'LOCAL';
     const applyRendererPixelRatio = () => {
       renderer.setPixelRatio(
@@ -2041,6 +1936,7 @@ export default function SolarSystemScene({
     runtimeRef.current = {
       canonicalOverviewResizeEligible: true,
       solarNavigationAspect: initialAspect,
+      clearPendingWheel: clearWheel,
       applyQuality,
       previewEvents: () => {
         eventPreviewUntil = performance.now() + 16000;
@@ -2105,17 +2001,8 @@ export default function SolarSystemScene({
         if (event.detail !== 0 && clickTarget !== event.currentTarget) return;
         clickTarget = null;
         const member = systemObjectGroups.get(id);
-        if (
-          arrivedStellarRef.current &&
-          member?.userData.destinationAnchorId === arrivedStellarRef.current
-        ) {
-          if (
-            !runtimeRef.current?.transition &&
-            !runtimeRef.current?.stellarTravel &&
-            !galaxy &&
-            !galaxyLoading &&
-            !document.querySelector('dialog[open]')
-          )
+        if (arrivedStellarRef.current && member?.userData.destinationAnchorId === arrivedStellarRef.current) {
+          if (!runtimeRef.current?.transition && !runtimeRef.current?.stellarTravel && !galaxy && !galaxyLoading && !document.querySelector('dialog[open]'))
             onSelectSystemObjectRef.current(id);
         } else {
           acceptStellarTap(id);
@@ -2945,12 +2832,8 @@ export default function SolarSystemScene({
       const visibleTargets = targets.filter((object) => {
         // Once inside a destination, pick its real host disk rather than the
         // much wider star-map proxy that can cover another resolved member.
-        if (
-          !traveling &&
-          arrivedStellarRef.current &&
-          object.userData.stellarId === arrivedStellarRef.current
-        )
-          return false;
+        if (!traveling && arrivedStellarRef.current &&
+            object.userData.stellarId === arrivedStellarRef.current) return false;
         let node: THREE.Object3D | null = object;
         while (node) {
           if (!node.visible) return false;
@@ -2985,21 +2868,9 @@ export default function SolarSystemScene({
       // Never inflate a nearby globe into the empty sky around its limb.
       // Real surfaces and drawn ring bands win first, in ray depth order.
       // Only a miss can use a tiny visible planet's screen-space tap target.
-      return (
-        preferResolvedStarHit(
-          hits,
-          camera,
-          direct,
-          arrivedStellarRef.current,
-        ) ??
-        pickSmallPlanet(
-          visibleTargets,
-          camera,
-          pointer,
-          rect.width,
-          rect.height,
-          event.pointerType === 'touch' ? 12 : 7,
-        )
+      return preferResolvedStarHit(hits, camera, direct, arrivedStellarRef.current) ?? pickSmallPlanet(
+        visibleTargets, camera, pointer, rect.width, rect.height,
+        event.pointerType === 'touch' ? 12 : 7,
       );
     };
     const onPointerMove = (event: PointerEvent) => {
@@ -3075,9 +2946,7 @@ export default function SolarSystemScene({
       return (
         target === renderer.domElement ||
         (target instanceof Element &&
-          Boolean(
-            target.closest('.stellar-label-layer button[data-stellar-id]'),
-          ))
+          Boolean(target.closest('.stellar-label-layer button[data-stellar-id]')))
       );
     };
     const onPointerDown = (event: PointerEvent) => {
@@ -3085,9 +2954,8 @@ export default function SolarSystemScene({
       clickStellarId = null;
       pointerStart = null;
       if (
-        !event.isPrimary ||
-        event.button !== 0 ||
-        !localTapAllowed(event.target)
+        !event.isPrimary || event.button !== 0 ||
+        !unmodifiedNavigationTap(event) || !localTapAllowed(event.target)
       )
         return;
       const flight = runtimeRef.current?.stellarTravel ?? null;
@@ -3105,14 +2973,12 @@ export default function SolarSystemScene({
     };
     const trackPressMovement = (event: PointerEvent) => {
       if (
-        pointerStart &&
-        pointerStart.id === event.pointerId &&
-        Math.hypot(
+        pointerStart && pointerStart.id === event.pointerId &&
+        (!unmodifiedNavigationTap(event) || Math.hypot(
           event.clientX - pointerStart.x,
           event.clientY - pointerStart.y,
-        ) > 6
-      )
-        pointerStart = null;
+        ) > 6)
+      ) pointerStart = null;
     };
     const cancelPress = () => {
       pointerStart = null;
@@ -3129,12 +2995,11 @@ export default function SolarSystemScene({
         pointerStart.flight === (runtimeRef.current?.stellarTravel ?? null) &&
         localTapAllowed(event.target);
       clickTarget = accepted ? event.target : null;
-      clickStellarId = accepted ? (pointerStart?.starAtPress ?? null) : null;
+      clickStellarId = accepted ? pointerStart?.starAtPress ?? null : null;
       pointerStart = null;
     };
     const onPointerUp = (event: PointerEvent) => {
-      if (clickTarget !== renderer.domElement || runtimeRef.current?.transition)
-        return;
+      if (clickTarget !== renderer.domElement || runtimeRef.current?.transition) return;
       clickTarget = null;
       if (runtimeRef.current?.stellarTravel) {
         const starAtPress = clickStellarId;
@@ -3154,10 +3019,7 @@ export default function SolarSystemScene({
       if (hit?.object.userData.stellarId)
         onSelectStellarRef.current(hit.object.userData.stellarId);
       if (hit?.object.userData.exoplanetId)
-        onSelectExoplanetRef.current(
-          hit.object.userData.exoplanetId,
-          'approach',
-        );
+        onSelectExoplanetRef.current(hit.object.userData.exoplanetId, 'approach');
       if (hit?.object.userData.systemObjectId)
         onSelectSystemObjectRef.current(hit.object.userData.systemObjectId);
     };
@@ -3173,40 +3035,20 @@ export default function SolarSystemScene({
       if (!host.clientWidth || !host.clientHeight) return;
       const nextAspect = host.clientWidth / host.clientHeight;
       const runtime = runtimeRef.current;
-      if (
-        runtime &&
-        nextAspect !== camera.aspect &&
-        canResizeCanonicalOverview(
-          {
-            eligible: runtime.canonicalOverviewResizeEligible,
-            localSystem: runtime.cosmicScale === 'SYSTEM',
-            enabled: controls.enabled,
-            following: followingRef.current,
-            freeLook: controls.freeLook,
-            galaxyOwned: Boolean(galaxy || galaxyLoading || galaxyLost),
-            traveling: Boolean(runtime.transition || runtime.stellarTravel),
-            focused: Boolean(
-              runtime.focusedId ||
-              runtime.focusedExoplanetId ||
-              runtime.focusedSystemObjectId,
-            ),
-            arrived: Boolean(arrivedStellarRef.current),
-            released: Boolean(
-              runtime.releasedInspection || runtime.releasedDestinationId,
-            ),
-            interiorVisible: [...bodyGroups.values()].some((group) =>
-              Boolean(group.userData.interiorGroup?.visible),
-            ),
-            originOffset: runtime.renderOriginOffset,
-          },
-          camera.position,
-          controls.target,
-          camera.up,
-          systemOverviewCamera(camera.aspect),
-          camera.fov,
-          solarOverviewFrame(camera.aspect).fov,
-        )
-      ) {
+      if (runtime && nextAspect !== camera.aspect && canResizeCanonicalOverview({
+        eligible: runtime.canonicalOverviewResizeEligible,
+        localSystem: runtime.cosmicScale === 'SYSTEM',
+        enabled: controls.enabled,
+        following: followingRef.current,
+        freeLook: controls.freeLook,
+        galaxyOwned: Boolean(galaxy || galaxyLoading || galaxyLost),
+        traveling: Boolean(runtime.transition || runtime.stellarTravel),
+        focused: Boolean(runtime.focusedId || runtime.focusedExoplanetId || runtime.focusedSystemObjectId),
+        arrived: Boolean(arrivedStellarRef.current),
+        released: Boolean(runtime.releasedInspection || runtime.releasedDestinationId),
+        interiorVisible: [...bodyGroups.values()].some(group => Boolean(group.userData.interiorGroup?.visible)),
+        originOffset: runtime.renderOriginOffset,
+      }, camera.position, controls.target, camera.up, systemOverviewCamera(camera.aspect), camera.fov, solarOverviewFrame(camera.aspect).fov)) {
         camera.position.copy(systemOverviewCamera(nextAspect));
         camera.fov = solarOverviewFrame(nextAspect).fov;
         runtime.solarNavigationAspect = nextAspect;
@@ -3220,7 +3062,8 @@ export default function SolarSystemScene({
     resizeObserver.observe(host);
     onResize();
 
-    const pressed = new Set<string>();
+    const pressed = new LocalFlightKeys();
+    let keyboardNeighborhood = false;
     const cameraKeys: string[] = [];
     const heldZoom = new LocalZoomHold();
     const onKeyDown = (event: KeyboardEvent) => {
@@ -3254,7 +3097,7 @@ export default function SolarSystemScene({
         return;
       }
       if (/^[wasdqe]$/i.test(event.key)) invalidateOverviewResize();
-      pressed.add(event.key.toLowerCase());
+      if (target === renderer.domElement) pressed.press(event);
     };
     const cancelInspectionReentry = (event: KeyboardEvent) => {
       const runtime = runtimeRef.current;
@@ -3274,12 +3117,10 @@ export default function SolarSystemScene({
       pendingWheel = 0;
       pressed.clear();
     };
-    window.addEventListener('keydown', cancelInspectionReentry, {
-      capture: true,
-    });
+    window.addEventListener('keydown', cancelInspectionReentry, { capture: true });
     const onKeyUp = (event: KeyboardEvent) => {
       heldZoom.release(event);
-      pressed.delete(event.key.toLowerCase());
+      pressed.release(event);
     };
     const onBlur = () => {
       heldZoom.clear();
@@ -3287,114 +3128,68 @@ export default function SolarSystemScene({
       cameraKeys.length = 0;
     };
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('keyup', onKeyUp, true);
+    renderer.domElement.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onBlur);
     window.addEventListener('blur', onBlur);
 
     const canChangeCameraMode = () => {
       const rt = runtimeRef.current;
-      return Boolean(
-        rt &&
-        !rt.transition &&
-        !rt.stellarTravel &&
-        !galaxy &&
-        !galaxyLoading &&
-        !galaxyLost &&
-        controls.enabled &&
-        !document.hidden &&
-        !document.querySelector('dialog[open]'),
-      );
+      return Boolean(rt && !rt.transition && !rt.stellarTravel &&
+        !galaxy && !galaxyLoading && !galaxyLost && controls.enabled &&
+        !document.hidden && !document.querySelector('dialog[open]'));
     };
     let reportedCameraMode: CameraModeStatus | undefined;
     const publishCameraMode = () => {
       if (!runtimeRef.current) return;
       const mode: CameraMode = controls.freeLook ? 'free-roam' : 'orbit';
       const available = canChangeCameraMode();
-      if (
-        reportedCameraMode?.mode === mode &&
-        reportedCameraMode.available === available
-      )
-        return;
+      if (reportedCameraMode?.mode === mode && reportedCameraMode.available === available) return;
       reportedCameraMode = { mode, available };
-      setFreeNavigation(mode === 'free-roam');
-      host.dataset.navigationMode =
-        mode === 'free-roam' ? 'FREE_ROAM' : 'ORBIT';
+      host.dataset.navigationMode = mode === 'free-roam' ? 'FREE_ROAM' : 'ORBIT';
       cameraModeCallbackRef.current?.(reportedCameraMode);
     };
     const resolveSharedCameraOrbitAnchor = (rt: SceneRuntime) => {
       const arrived = arrivedStellarRef.current;
       const focusedId = rt.focusedSystemObjectId ?? rt.focusedExoplanetId;
-      if (
-        !usesLocalStellarCamera(
-          rt.cosmicScale,
-          Boolean(arrived),
-          Boolean(focusedId),
-        )
-      ) {
-        const released =
-          rt.releasedInspection?.domain === 'solar'
-            ? rt.releasedInspection.id
-            : null;
-        return resolveSolarOrbitAnchor(
-          camera.position,
-          bodyGroups,
-          rt.focusedId,
-          released,
-        );
+      if (!usesLocalStellarCamera(rt.cosmicScale, Boolean(arrived), Boolean(focusedId))) {
+        const released = rt.releasedInspection?.domain === 'solar'
+          ? rt.releasedInspection.id : null;
+        return resolveSolarOrbitAnchor(camera.position, bodyGroups, rt.focusedId, released);
       }
       const visibleInScene = (group: THREE.Object3D) => {
         let object: THREE.Object3D | null = group;
         while (object?.visible) object = object.parent;
         return object === null;
       };
-      const stellarCandidate = (
-        id: string | null,
-      ): LocalOrbitCandidate | undefined => {
+      const stellarCandidate = (id: string | null): LocalOrbitCandidate | undefined => {
         const group = id ? stellarGroups.get(id) : undefined;
-        return group && id
-          ? {
-              id,
-              center: group.getWorldPosition(new THREE.Vector3()),
-              visible: visibleInScene(group),
-            }
-          : undefined;
+        return group && id ? {
+          id, center: group.getWorldPosition(new THREE.Vector3()), visible: visibleInScene(group),
+        } : undefined;
       };
       const remembered = rt.releasedInspection;
-      const releasedMember =
-        !focusedId &&
-        rt.manualCameraMode === 'free-roam' &&
-        arrived &&
-        remembered?.anchorId === arrived &&
-        remembered.domain !== 'solar'
-          ? remembered
-          : null;
+      const releasedMember = !focusedId && rt.manualCameraMode === 'free-roam' &&
+          arrived && remembered?.anchorId === arrived && remembered.domain !== 'solar'
+        ? remembered : null;
       const requestedGroup = focusedId
-        ? (systemObjectGroups.get(focusedId) ?? exoplanetGroups.get(focusedId))
+        ? systemObjectGroups.get(focusedId) ?? exoplanetGroups.get(focusedId)
         : releasedMember
-          ? (releasedMember.domain === 'exoplanet'
-              ? exoplanetGroups
-              : systemObjectGroups
-            ).get(releasedMember.id)
+          ? (releasedMember.domain === 'exoplanet' ? exoplanetGroups : systemObjectGroups)
+              .get(releasedMember.id)
           : undefined;
       // Natural drift can release inspection before leaving a system. Keep
       // the true child as an Orbit candidate while its own live host still owns
       // the scene; never treat a remembered body from another system as focus.
-      const rememberedGroup =
-        releasedMember &&
-        requestedGroup?.userData.destinationAnchorId === arrived
-          ? requestedGroup
-          : undefined;
+      const rememberedGroup = releasedMember && requestedGroup?.userData.destinationAnchorId === arrived
+        ? requestedGroup : undefined;
       const group = focusedId ? requestedGroup : rememberedGroup;
-      const orbitMemberId =
-        focusedId ??
-        (rememberedGroup && releasedMember ? releasedMember.id : null);
+      const orbitMemberId = focusedId ?? (rememberedGroup && releasedMember ? releasedMember.id : null);
       const released = stellarCandidate(rt.releasedDestinationId);
       if (released) {
         const system = getDestinationSystemByAnchor(released.id);
         released.maxDistance = system
-          ? destinationSystemNavigation(
-              system,
-              camera.position.distanceTo(released.center),
-            ).exitDistance
+          ? destinationSystemNavigation(system, camera.position.distanceTo(released.center)).exitDistance
           : 0;
       }
       const catalog = function* () {
@@ -3404,39 +3199,22 @@ export default function SolarSystemScene({
         }
       };
       camera.updateMatrixWorld();
-      const candidate =
-        group && orbitMemberId
-          ? {
-              id: orbitMemberId,
-              center: focusedId
-                ? destinationApproachTarget(group)
-                : group.getWorldPosition(new THREE.Vector3()),
-              visible: visibleInScene(group),
-            }
-          : undefined;
+      const candidate = group && orbitMemberId ? {
+        id: orbitMemberId,
+        center: focusedId ? destinationApproachTarget(group) : group.getWorldPosition(new THREE.Vector3()),
+        visible: visibleInScene(group),
+      } : undefined;
       const arrivedCandidate = stellarCandidate(arrived);
       const center = resolveLocalStellarOrbitAnchor(camera, controls.target, {
-        focused: candidate,
-        arrived: arrivedCandidate,
-        released,
-        catalog: catalog(),
+        focused: candidate, arrived: arrivedCandidate, released, catalog: catalog(),
       });
       if (!center) return null;
       const radius = group?.userData.destinationBody?.render.radius;
-      let minDistance =
-        arrivedCandidate?.visible && center.equals(arrivedCandidate.center)
-          ? 34
-          : 5;
+      let minDistance = arrivedCandidate?.visible && center.equals(arrivedCandidate.center) ? 34 : 5;
       if (candidate && center.equals(candidate.center)) {
-        const isPlanet =
-          Boolean(rt.focusedExoplanetId) ||
-          (!focusedId && releasedMember?.domain === 'exoplanet');
-        minDistance = Math.max(
-          isPlanet ? 0.6 : 0.45,
-          typeof radius === 'number' && Number.isFinite(radius)
-            ? radius * (isPlanet ? 1.18 : 1.28)
-            : 0,
-        );
+        const isPlanet = Boolean(rt.focusedExoplanetId) || (!focusedId && releasedMember?.domain === 'exoplanet');
+        minDistance = Math.max(isPlanet ? 0.6 : 0.45,
+          typeof radius === 'number' && Number.isFinite(radius) ? radius * (isPlanet ? 1.18 : 1.28) : 0);
       }
       return { center, minDistance };
     };
@@ -3444,8 +3222,7 @@ export default function SolarSystemScene({
       const rt = runtimeRef.current;
       if (!rt || !canChangeCameraMode()) return;
       if (controls.freeLook === (mode === 'free-roam')) return;
-      const anchor =
-        mode === 'orbit' ? resolveSharedCameraOrbitAnchor(rt) : null;
+      const anchor = mode === 'orbit' ? resolveSharedCameraOrbitAnchor(rt) : null;
       if (mode === 'orbit' && !anchor) return;
       controls.cancelPointerGesture();
       pressed.clear();
@@ -3533,32 +3310,15 @@ export default function SolarSystemScene({
       frameInterval: number,
       motionPaused: boolean,
     ) => {
-      const pacingAnimated =
-        telemetryDomain === 'GALACTIC'
-          ? host.dataset.galaxyAnimationActive === 'true'
-          : !motionPaused && !motionPreference.matches;
-      const pacingKey = [
-        telemetryDomain,
-        telemetryDomain === 'GALACTIC' ? host.dataset.galaxyView : lastScale,
-        host.dataset.galaxyTarget,
-        host.dataset.galaxyQuality,
-        host.dataset.pixelRatio,
-        host.dataset.galaxyNavigationMode,
-        pacingAnimated ? 'ANIMATED' : 'PAUSED',
-      ].join('|');
-      pacingWindow.add(
-        now,
-        frameInterval,
-        pacingKey,
-        !document.hidden,
-        telemetryDomain === 'GALACTIC'
-          ? {
-              rawMs: Number(host.dataset.galaxyAnimationRawDeltaMs),
-              deltaMs: Number(host.dataset.galaxyAnimationClockDeltaMs),
-              active: pacingAnimated,
-            }
-          : undefined,
-      );
+      const pacingAnimated = telemetryDomain === 'GALACTIC'
+        ? host.dataset.galaxyAnimationActive === 'true'
+        : !motionPaused && !motionPreference.matches;
+      const pacingKey = [telemetryDomain, telemetryDomain === 'GALACTIC' ? host.dataset.galaxyView : lastScale,
+        host.dataset.galaxyTarget, host.dataset.galaxyQuality, host.dataset.pixelRatio,
+        host.dataset.galaxyNavigationMode, pacingAnimated ? 'ANIMATED' : 'PAUSED'].join('|');
+      pacingWindow.add(now, frameInterval, pacingKey, !document.hidden,
+        telemetryDomain === 'GALACTIC' ? {rawMs:Number(host.dataset.galaxyAnimationRawDeltaMs),
+          deltaMs:Number(host.dataset.galaxyAnimationClockDeltaMs),active:pacingAnimated} : undefined);
       // A frame exactly at a reset boundary has no elapsed sample interval.
       if (!document.hidden && now > sampleStartedAt) {
         sampleFrames++;
@@ -3567,9 +3327,7 @@ export default function SolarSystemScene({
       }
       const sampleWindowMs = now - sampleStartedAt;
       if (!document.hidden && sampleWindowMs >= 1000) {
-        host.dataset.framePacingSummary = JSON.stringify(
-          pacingWindow.snapshot(),
-        );
+        host.dataset.framePacingSummary = JSON.stringify(pacingWindow.snapshot());
         host.dataset.frameSampleWindowMs = sampleWindowMs.toFixed(3);
         host.dataset.frameFps = (
           (sampleFrames * 1000) /
@@ -3602,9 +3360,7 @@ export default function SolarSystemScene({
       }
     };
     const updateProjectedStellarLabels = (
-      now: number,
-      surveyOpacity: number,
-      scale: CosmicScale | 'BRIDGE',
+      now: number, surveyOpacity: number, scale: CosmicScale | 'BRIDGE',
     ) => {
       const runtime = runtimeRef.current;
       const labelStartedAt = performance.now();
@@ -3618,8 +3374,14 @@ export default function SolarSystemScene({
       const travelTarget = bridge ? null : runtime?.stellarTravel?.targetId;
       const labelOccluders: StellarLabelOccluder[] = [];
       if (currentAnchor) {
-        for (const [id, group] of [...systemObjectGroups, ...exoplanetGroups]) {
-          if (group.userData.destinationAnchorId !== currentAnchor) continue;
+        for (const [id, group] of [
+          ...systemObjectGroups,
+          ...exoplanetGroups,
+        ]) {
+          if (
+            group.userData.destinationAnchorId !== currentAnchor
+          )
+            continue;
           const mesh = (group.userData.bodyMesh ??
             group.userData.planetMesh) as THREE.Mesh | undefined;
           if (!mesh) continue;
@@ -3653,77 +3415,64 @@ export default function SolarSystemScene({
       // destination they have their own physical mesh, projected name and pick.
       const resolvedCompanions = currentAnchor
         ? (getDestinationSystemByAnchor(currentAnchor)?.bodies ?? [])
-            .filter((body) => body.role === 'COMPANION')
-            .flatMap((body) => getStellarObject(body.objectId) ?? [])
+            .filter(body => body.role === 'COMPANION')
+            .flatMap(body => getStellarObject(body.objectId) ?? [])
         : [];
       const labels: StellarLabelCandidate[] =
-        surveyOpacity > 0.002 || currentAnchor || travelTarget
-          ? [...localStellarObjects, ...resolvedCompanions].flatMap(
-              (object) => {
-                const member = systemObjectGroups.get(object.id);
-                const inSystem = Boolean(
-                  currentAnchor &&
-                  member?.userData.destinationAnchorId === currentAnchor,
-                );
-                const group = inSystem ? member : stellarGroups.get(object.id);
-                const opacity = inSystem
-                  ? 1
-                  : object.id === travelTarget
-                    ? Math.max(0.65, surveyOpacity)
-                    : surveyOpacity;
-                if (
-                  !group ||
-                  opacity <= 0.002 ||
-                  (!bridge && !group.visible) ||
-                  (inSystem &&
-                    (!group.parent?.visible ||
-                      !group.parent.parent?.visible)) ||
-                  (!inSystem && runtime?.focusedSystemObjectId === object.id)
-                )
-                  return [];
-                const worldPosition = new THREE.Vector3();
-                group.getWorldPosition(worldPosition);
-                if (
-                  stellarLabelOccluded(
-                    camera.position,
-                    worldPosition,
-                    object.id,
-                    labelOccluders,
-                  )
-                )
-                  return [];
-                const projected = worldPosition.clone().project(camera);
-                const forced =
-                  inSystem ||
-                  object.id === selectedStellarRef.current ||
-                  object.id === runtime?.stellarTravel?.targetId ||
-                  object.id === hoveredStellarRef.current;
-                return [
-                  {
-                    id: object.id,
-                    name: object.name.replace(/\s*\(unresolved.*\)$/i, ''),
-                    x: (projected.x * 0.5 + 0.5) * host.clientWidth,
-                    y: (-projected.y * 0.5 + 0.5) * host.clientHeight,
-                    depth: projected.z,
-                    priority: forced
-                      ? 1000
-                      : object.id === 'sirius-a' ||
-                          object.id === 'alpha-centauri-a' ||
-                          object.id === 'proxima-centauri'
-                        ? 40
-                        : 20,
-                    forced,
-                    resolvedMember: inSystem,
-                    opacity,
-                    interactive:
-                      !bridge &&
-                      !galaxyLoading &&
-                      (inSystem || surveyInteractive),
-                  },
-                ];
-              },
+          (surveyOpacity > 0.002 || currentAnchor || travelTarget)
+        ? [...localStellarObjects, ...resolvedCompanions].flatMap((object) => {
+            const member = systemObjectGroups.get(object.id);
+            const inSystem = Boolean(currentAnchor && member?.userData.destinationAnchorId === currentAnchor);
+            const group = inSystem ? member : stellarGroups.get(object.id);
+            const opacity = inSystem ? 1 :
+              object.id === travelTarget ? Math.max(0.65, surveyOpacity) : surveyOpacity;
+            if (
+              !group ||
+              opacity <= 0.002 ||
+              (!bridge && !group.visible) ||
+              (inSystem && (!group.parent?.visible || !group.parent.parent?.visible)) ||
+              (!inSystem && runtime?.focusedSystemObjectId === object.id)
             )
-          : [];
+              return [];
+            const worldPosition = new THREE.Vector3();
+            group.getWorldPosition(worldPosition);
+            if (
+              stellarLabelOccluded(
+                camera.position,
+                worldPosition,
+                object.id,
+                labelOccluders,
+              )
+            )
+              return [];
+            const projected = worldPosition.clone().project(camera);
+            const forced =
+              inSystem ||
+              object.id === selectedStellarRef.current ||
+              object.id === runtime?.stellarTravel?.targetId ||
+              object.id === hoveredStellarRef.current;
+            return [
+              {
+                id: object.id,
+                name: object.name.replace(/\s*\(unresolved.*\)$/i, ''),
+                x: (projected.x * 0.5 + 0.5) * host.clientWidth,
+                y: (-projected.y * 0.5 + 0.5) * host.clientHeight,
+                depth: projected.z,
+                priority: forced
+                  ? 1000
+                  : object.id === 'sirius-a' ||
+                      object.id === 'alpha-centauri-a' ||
+                      object.id === 'proxima-centauri'
+                    ? 40
+                    : 20,
+                forced,
+                resolvedMember: inSystem,
+                opacity,
+                interactive: !bridge && !galaxyLoading && (inSystem || surveyInteractive),
+              },
+            ];
+          })
+        : [];
       const labelResult = overviewLabels.update(
         labels,
         now,
@@ -3745,6 +3494,7 @@ export default function SolarSystemScene({
       lastFrameAt = now;
       publishCameraMode();
       if (galaxy || galaxyLost) {
+        keyboardNeighborhood = false;
         invalidateOverviewResize();
         solarGuardPreviousPosition = null;
         startTelemetryDomain('GALACTIC', now);
@@ -3765,26 +3515,16 @@ export default function SolarSystemScene({
             renderer.info.reset();
             const weight = galaxy.bridge();
             const surveyAlpha = tickSurveyHandoff(
-              galaxy.bridgeZoomDirection(),
-              frameInterval,
+              galaxy.bridgeZoomDirection(), frameInterval,
             );
             if (weight < 1) {
               mapLocalCamera();
-              const origin =
-                runtimeRef.current?.renderOriginOffset ?? new THREE.Vector3();
+              const origin = runtimeRef.current?.renderOriginOffset ?? new THREE.Vector3();
               const distance = camera.position.clone().add(origin).length();
-              const envelope = solarNavigationEnvelope(
-                runtimeRef.current?.solarNavigationAspect ?? camera.aspect,
-              );
-              const localBlend = smoothstep(
-                envelope.stellarStart,
-                envelope.stellarEnd,
-                distance,
-              );
-              const alpha =
-                stellarSurveyLabelOpacity(localBlend, weight) * surveyAlpha;
-              if (alpha > 0.002)
-                updateProjectedStellarLabels(now, alpha, 'BRIDGE');
+              const envelope = solarNavigationEnvelope(runtimeRef.current?.solarNavigationAspect ?? camera.aspect);
+              const localBlend = smoothstep(envelope.stellarStart, envelope.stellarEnd, distance);
+              const alpha = stellarSurveyLabelOpacity(localBlend, weight) * surveyAlpha;
+              if (alpha > 0.002) updateProjectedStellarLabels(now, alpha, 'BRIDGE');
               else overviewLabels.hide();
             } else overviewLabels.hide();
             const currentGalaxy = galaxy;
@@ -3840,9 +3580,7 @@ export default function SolarSystemScene({
       }
       const solarTransitionRunning = Boolean(runtime?.transition);
       const stellarTravelRunning = Boolean(runtime?.stellarTravel);
-      const solarEnvelope = solarNavigationEnvelope(
-        runtime?.solarNavigationAspect ?? camera.aspect,
-      );
+      const solarEnvelope = solarNavigationEnvelope(runtime?.solarNavigationAspect ?? camera.aspect);
       let manualTranslation = false;
       if (
         runtime?.transition &&
@@ -3854,22 +3592,17 @@ export default function SolarSystemScene({
         renderer.domElement.style.cursor = 'wait';
       }
       if (
-        (!controls.enabled &&
-          !runtime?.transition &&
-          !runtime?.stellarTravel) ||
+        (!controls.enabled && !runtime?.transition && !runtime?.stellarTravel) ||
         document.hidden
       )
         pendingWheel = 0;
-      const explicitlyOrbiting =
-        runtime?.manualCameraMode === 'orbit' && !controls.freeLook;
-      const lockedSolarInspection =
-        !controls.freeLook &&
-        Boolean(
-          (runtime?.focusedId && followingRef.current) ||
-          runtime?.focusedExoplanetId ||
-          runtime?.focusedSystemObjectId ||
-          explicitlyOrbiting,
-        );
+      const explicitlyOrbiting = runtime?.manualCameraMode === 'orbit' && !controls.freeLook;
+      const lockedSolarInspection = !controls.freeLook && Boolean(
+        (runtime?.focusedId && followingRef.current) ||
+        runtime?.focusedExoplanetId ||
+        runtime?.focusedSystemObjectId ||
+        explicitlyOrbiting,
+      );
       controls.enablePan = !lockedSolarInspection;
       controls.zoomToCursor =
         !controls.freeLook &&
@@ -3893,11 +3626,7 @@ export default function SolarSystemScene({
       } else heldZoom.clear();
       cameraKeys.length = 0;
       if (pendingWheel && !runtime?.transition && !runtime?.stellarTravel) {
-        const step = smoothWheelStep(
-          pendingWheel,
-          frameInterval / 1000,
-          motionPaused,
-        );
+        const step = smoothWheelStep(pendingWheel, frameInterval / 1000, motionPaused);
         pendingWheel = step.pending;
         if (step.applied) {
           forwardingWheel = true;
@@ -3954,8 +3683,13 @@ export default function SolarSystemScene({
           runtime.transition?.targetDomain === 'exoplanet' ||
           runtime.transition?.targetDomain === 'system-object',
         );
+        // A manual Orbit switch changes the pivot, not the neighborhood.
+        // Zoom, travel and focus changes still release the neighborhood.
+        if (runtime.transition || activeFocus || destinationDomain ||
+            runtime.stellarTravel || (!controls.freeLook && !explicitlyOrbiting))
+          keyboardNeighborhood = false;
         const desiredStellarBlend =
-          runtime.stellarTravel || destinationDomain
+          runtime.stellarTravel || destinationDomain || keyboardNeighborhood
             ? 1
             : activeFocus
               ? 0
@@ -4053,11 +3787,8 @@ export default function SolarSystemScene({
           group.getWorldPosition(new THREE.Vector3()),
         );
         const ownedAnchor =
-          isArrivedHost ||
-          isRecentHost ||
-          runtime?.stellarTravel?.targetId === id;
-        const systemGroup = group.userData.systemGroup as
-          THREE.Group | undefined;
+          isArrivedHost || isRecentHost || runtime?.stellarTravel?.targetId === id;
+        const systemGroup = group.userData.systemGroup as THREE.Group | undefined;
         // Close catalog anchors can sit inside each other's schematic detail
         // radius. Transfer local detail during the flight, not by proximity
         // alone. A manual departure still follows the original distance fade.
@@ -4094,8 +3825,7 @@ export default function SolarSystemScene({
         const markerReveal = stellarPhotosphereBlend(
           systemReveal,
           systemReveal > 0
-            ? (destination?.bodies.find((body) => body.role === 'ANCHOR')
-                ?.render.radius ?? 0)
+            ? (destination?.bodies.find((body) => body.role === 'ANCHOR')?.render.radius ?? 0)
             : 0,
           systemGroup?.scale.x ?? 0,
           hostDistance,
@@ -4123,9 +3853,7 @@ export default function SolarSystemScene({
           delta,
         );
         coreMaterial.opacity =
-          (coreMaterial.userData.baseOpacity as number) *
-          markerBlend *
-          systemReveal;
+          (coreMaterial.userData.baseOpacity as number) * markerBlend * systemReveal;
         const glowScale =
           THREE.MathUtils.lerp(23, 7, systemReveal) * object.visual.glowScale;
         const coreScale =
@@ -4158,16 +3886,12 @@ export default function SolarSystemScene({
         }
         if (systemGroup) {
           systemGroup.visible = systemReveal > 0.001;
-          const orbitGuides = systemGroup.userData.orbitGuides as
-            THREE.Group | undefined;
-          if (orbitGuides)
-            orbitGuides.visible = destinationOrbitGuidesVisible(
-              id === arrivedStellarRef.current,
-              Boolean(
-                runtime?.focusedExoplanetId || runtime?.focusedSystemObjectId,
-              ),
-              runtime?.transition,
-            );
+          const orbitGuides = systemGroup.userData.orbitGuides as THREE.Group | undefined;
+          if (orbitGuides) orbitGuides.visible = destinationOrbitGuidesVisible(
+            id === arrivedStellarRef.current,
+            Boolean(runtime?.focusedExoplanetId || runtime?.focusedSystemObjectId),
+            runtime?.transition,
+          );
         }
       });
       stellarOverview.update(
@@ -4320,10 +4044,7 @@ export default function SolarSystemScene({
             controls.target.sub(shift);
             runtime.renderOriginOffset.add(shift);
           }
-          if (
-            onStellarArriveRef.current(travel.targetId, true, travel.ticket) !==
-            false
-          )
+          if (onStellarArriveRef.current(travel.targetId, true, travel.ticket) !== false)
             arrivedStellarRef.current = travel.targetId;
         }
       } else if (runtime?.transition) {
@@ -4355,12 +4076,8 @@ export default function SolarSystemScene({
         if (raw >= 1) {
           runtime.transition = null;
           controls.enabled = true;
-          runtime.canonicalOverviewResizeEligible =
-            transition.targetDomain === 'solar' && transition.targetId === null;
-          if (
-            runtime.canonicalOverviewResizeEligible &&
-            transition.solarOverviewAspect !== undefined
-          )
+          runtime.canonicalOverviewResizeEligible = transition.targetDomain === 'solar' && transition.targetId === null;
+          if (runtime.canonicalOverviewResizeEligible && transition.solarOverviewAspect !== undefined)
             runtime.solarNavigationAspect = transition.solarOverviewAspect;
           if (transition.inspectionReentry) {
             runtime.releasedInspection = null;
@@ -4457,30 +4174,39 @@ export default function SolarSystemScene({
         if (pressed.has('e')) movement.add(up);
         if (pressed.has('q')) movement.sub(up);
         if (movement.lengthSq()) {
-          const localStellarSpeed = THREE.MathUtils.clamp(
-            camera.position.length() * 0.5,
-            85,
-            360,
-          );
-          const speedPerSecond =
-            runtime.cosmicScale === 'LOCAL_STELLAR' ||
-            runtime.cosmicScale === 'STELLAR_SYSTEM'
-              ? localStellarSpeed
-              : Math.max(
-                  0.8,
-                  camera.position.distanceTo(controls.target) * 0.62,
-                );
+          const pivotDistance = camera.position.distanceTo(controls.target);
+          const driftAcrossNeighborhood = controls.freeLook &&
+            !arrivedStellarRef.current && !activeFocus &&
+            !runtime.focusedExoplanetId && !runtime.focusedSystemObjectId;
+          if (driftAcrossNeighborhood &&
+              runtime.cosmicScale === 'LOCAL_STELLAR' && !galaxyLoading)
+            keyboardNeighborhood = true;
+          const neighborhoodFlight = keyboardNeighborhood && controls.freeLook;
+          const speedPerSecond = neighborhoodFlight
+            ? 360
+            : driftAcrossNeighborhood
+              ? neighborhoodDriftSpeed(
+                camera.position.clone().add(runtime.renderOriginOffset).length(),
+                pivotDistance,
+                solarEnvelope,
+              )
+            : runtime.cosmicScale === 'LOCAL_STELLAR' ||
+              runtime.cosmicScale === 'STELLAR_SYSTEM'
+              ? THREE.MathUtils.clamp(camera.position.length() * 0.5, 85, 360)
+              : Math.max(0.8, pivotDistance * 0.62);
           const speed =
-            speedPerSecond * delta * (pressed.has('shift') ? 2.4 : 1);
+            speedPerSecond *
+              (neighborhoodFlight ? Math.min(0.125, frameInterval / 1000) : delta) *
+              (pressed.has('shift') ? 2.4 : 1);
           movement.normalize().multiplyScalar(speed);
           const lockedStellarOrbit =
             !controls.freeLook &&
             Boolean(
               explicitlyOrbiting ||
-              stellarTravelRunning ||
-              arrivedStellarRef.current ||
-              runtime.focusedSystemObjectId ||
-              runtime.focusedExoplanetId,
+                stellarTravelRunning ||
+                arrivedStellarRef.current ||
+                runtime.focusedSystemObjectId ||
+                runtime.focusedExoplanetId,
             );
           if (lockedStellarOrbit) {
             // Tracking owns the real object pivot. Move only the camera, and
@@ -4522,11 +4248,10 @@ export default function SolarSystemScene({
       // Wheel and pinch share the body-centred inspection frame. After release,
       // dolly translates the sightline and two-finger/right-button pan is enabled;
       // neither route reuses a cursor/body anchor while in free drift.
-      const lockDestinationOrbit =
-        !controls.freeLook &&
-        Boolean(runtime?.focusedExoplanetId || runtime?.focusedSystemObjectId);
-      controls.enablePan =
-        !lockSolarOrbit && !lockDestinationOrbit && !explicitlyOrbiting;
+      const lockDestinationOrbit = !controls.freeLook && Boolean(
+        runtime?.focusedExoplanetId || runtime?.focusedSystemObjectId,
+      );
+      controls.enablePan = !lockSolarOrbit && !lockDestinationOrbit && !explicitlyOrbiting;
       controls.zoomToCursor =
         !controls.freeLook &&
         !lockSolarOrbit &&
@@ -4536,6 +4261,7 @@ export default function SolarSystemScene({
         camera.position.distanceTo(controls.target) < 260;
       controls.update();
       const zoomDirection = controls.consumeZoomDirection();
+      if (zoomDirection) keyboardNeighborhood = false;
       if (runtime && runtime.stellarBlend < 0.98 && !runtime.stellarTravel) {
         const obstacles = solarCameraObstacles(runtime, false);
         const safePosition = solarTransitionRunning
@@ -4854,10 +4580,10 @@ export default function SolarSystemScene({
           : arrivedStellarRef.current
             ? 'STELLAR_SYSTEM'
             : !activeFocus &&
-                camera.position
+                (keyboardNeighborhood || camera.position
                   .clone()
                   .add(runtime?.renderOriginOffset ?? new THREE.Vector3())
-                  .length() > solarEnvelope.stellarClassification
+                  .length() > solarEnvelope.stellarClassification)
               ? 'LOCAL_STELLAR'
               : (activeFocus
                     ? distance
@@ -4876,10 +4602,8 @@ export default function SolarSystemScene({
       // next deliberate outward wheel, pinch or zoom key must arm a new trip.
       if (
         galacticBoundaryDistance < 6000 ||
-        (resumeSavedOuterZoom &&
-          zoomDirection > 0 &&
-          !runtime?.transition &&
-          !runtime?.stellarTravel)
+        (resumeSavedOuterZoom && zoomDirection > 0 &&
+          !runtime?.transition && !runtime?.stellarTravel)
       ) {
         autoGalaxyArmed = true;
         resumeSavedOuterZoom = false;
@@ -4888,8 +4612,7 @@ export default function SolarSystemScene({
         discardPreparation();
       if (
         galacticBoundaryDistance > 2500 &&
-        autoGalaxyArmed &&
-        !preparation &&
+        autoGalaxyArmed && !preparation &&
         !galaxyLoading &&
         galaxyAutoRef.current
       )
@@ -4899,6 +4622,8 @@ export default function SolarSystemScene({
         !galaxyLoading &&
         galaxyAutoRef.current &&
         galacticBoundaryDistance > 12000 &&
+        // Reaching the boundary by keyboard drift is not a request to travel.
+        zoomDirection > 0 &&
         !runtime?.transition &&
         !runtime?.stellarTravel &&
         !document.querySelector('dialog[open]')
@@ -5280,21 +5005,13 @@ export default function SolarSystemScene({
       window.removeEventListener('pointercancel', cancelPress, true);
       window.removeEventListener('blur', cancelPress);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener(
-        'pointerdown',
-        invalidateOverviewResize,
-        { capture: true },
-      );
-      renderer.domElement.removeEventListener(
-        'wheel',
-        invalidateOverviewResize,
-        { capture: true },
-      );
+      renderer.domElement.removeEventListener('pointerdown', invalidateOverviewResize, { capture: true });
+      renderer.domElement.removeEventListener('wheel', invalidateOverviewResize, { capture: true });
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('keydown', cancelInspectionReentry, {
-        capture: true,
-      });
+      window.removeEventListener('keyup', onKeyUp, true);
+      renderer.domElement.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onBlur);
+      window.removeEventListener('keydown', cancelInspectionReentry, { capture: true });
       window.removeEventListener('blur', onBlur);
       galaxyGeneration++;
       discardPreparation();
@@ -5331,12 +5048,6 @@ export default function SolarSystemScene({
   const exoplanetInspection =
     sceneScale === 'PLANETARY' && Boolean(arrivedStellarId);
   const destinationDefinition = getDestinationSystemByAnchor(arrivedStellarId);
-  const destinationInstruction =
-    destinationDefinition?.kind === 'PLANETARY_SYSTEM'
-      ? 'SELECT A CONFIRMED PLANET'
-      : destinationDefinition?.bodies.some((body) => body.role === 'COMPANION')
-        ? 'SELECT A STELLAR COMPANION'
-        : 'INSPECT THE CATALOG OBJECT';
 
   return (
     <div
@@ -5352,41 +5063,6 @@ export default function SolarSystemScene({
         <path ref={layerLeaderPathRef} />
         <circle ref={layerLeaderDotRef} r="4" />
       </svg>
-      {!webglError && (
-        <div className="scene-instructions">
-          <span>
-            {stellarNavigation
-              ? 'DRAG TO LOOK · WASD / Q E TO DRIFT'
-              : freeNavigation
-                ? 'FREE ROAM · DRAG TO LOOK'
-                : 'DRAG TO ORBIT'}
-          </span>
-          <i />
-          <span>
-            {exoplanetInspection
-              ? 'CATALOG BODY · ILLUSTRATIVE APPEARANCE'
-              : destinationSystem
-                ? destinationInstruction
-                : stellarNavigation
-                  ? 'SCROLL TO CHANGE VIEW DEPTH'
-                  : solarInspectionId && following && !freeNavigation
-                    ? 'SCROLL / PINCH OUT TO SYSTEM'
-                    : 'SCROLL / PINCH TO APPROACH'}
-          </span>
-          <i />
-          <span>
-            {stellarNavigation
-              ? 'SHIFT ACCELERATES'
-              : exoplanetInspection
-                ? 'SCROLL TO CHANGE ORBIT'
-                : destinationSystem
-                  ? 'SCROLL TO CHANGE DEPTH'
-                  : solarInspectionId && following && !freeNavigation
-                    ? 'RELEASE FOR FREE DRIFT'
-                    : 'RIGHT-DRAG / WASD TO DRIFT'}
-          </span>
-        </div>
-      )}
       <div
         className={`scene-scale ${stellarNavigation || destinationSystem ? 'stellar' : ''}`}
       >
@@ -5458,11 +5134,7 @@ export default function SolarSystemScene({
             </em>
             <small>{getStellarSystem(hovered.object.systemId)?.name}</small>
           </div>
-          <b>
-            {stellarNavigation
-              ? 'CLICK STAR TO TRAVEL'
-              : 'CLICK STAR TO SELECT'}
-          </b>
+          <b>{stellarNavigation ? 'CLICK STAR TO TRAVEL' : 'CLICK STAR TO SELECT'}</b>
         </div>
       )}
       {hovered?.kind === 'exoplanet' && (
@@ -5495,8 +5167,8 @@ export default function SolarSystemScene({
         <div className="webgl-fallback" role="status">
           <strong>3D rendering is unavailable.</strong>
           <p>
-            Browse the Catalog, or choose a Solar System world in the planet
-            rail, to read its information without the 3D view.
+            Browse the Catalog, or choose a Solar System world in the planet rail,
+            to read its information without the 3D view.
           </p>
         </div>
       )}

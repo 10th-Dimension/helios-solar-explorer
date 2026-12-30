@@ -1,6 +1,6 @@
 # Helios Education 1.0 — v1.1.0
 
-[Launch the live public Helios Site](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/) · [Source repository](https://github.com/10th-Dimension/helios-solar-explorer)
+> Historical release record for Education 1.0 only. It does not describe the nine-story reader in this checkout or establish the current hosted revision. [Current source guide](README.md#current-reader-guide).
 
 Education 1.0 turns Helios's continuous 3D universe into a guided learning space. The full application is available as MIT-licensed open source; historical NASA image assets retain their separate provenance notices.
 

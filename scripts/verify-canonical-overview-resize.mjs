@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import * as THREE from 'three';
 import {solarOverviewFrame,solarNavigationEnvelope} from '../app/solarDisplayScale.ts';
-import {isLocalCameraKey, zoomKeyDirection, LocalZoomHold} from '../app/localCameraKeyboard.ts';
+import {isLocalCameraKey, zoomKeyDirection, LocalZoomHold, LocalFlightKeys} from '../app/localCameraKeyboard.ts';
 import {canResizeCanonicalOverview} from '../app/canonicalOverviewResize.ts';
 const source=readFileSync(new URL('../app/SolarSystemScene.tsx',import.meta.url),'utf8');
 function extract(start,end){const a=source.indexOf(start), b=source.indexOf(end,a); assert.ok(a>=0 && b>a,'Missing or reordered scene fixture: '+start);return source.slice(a,b);}
@@ -79,7 +79,7 @@ console.log(`Canonical overview resize: ${cases} actual-handler cases passed, in
 class Element {constructor(ui=false){this.ui=ui;}closest(){return this.ui;}}
 const keySource=extract('    const onKeyDown =','    const cancelInspectionReentry');
 for(const key of ['ArrowRight','ArrowUp','+','-','w','a','s','d','q','e','i','m','Escape']) for(const ui of [false,true]) {
- const x=harness(); const canvas=new Element();x.HTMLElement=Element;x.renderer.domElement=canvas;x.document={querySelector:()=>null};x.cameraKeys=[];x.pressed=new Set();x.isLocalCameraKey=isLocalCameraKey;x.zoomKeyDirection=zoomKeyDirection;x.heldZoom=new LocalZoomHold();
+ const x=harness(); const canvas=new Element();x.HTMLElement=Element;x.renderer.domElement=canvas;x.document={querySelector:()=>null};x.cameraKeys=[];x.pressed=new LocalFlightKeys();x.isLocalCameraKey=isLocalCameraKey;x.zoomKeyDirection=zoomKeyDirection;x.heldZoom=new LocalZoomHold();
  x.invalidateOverviewResize=vm.runInNewContext(compile(invalidate+'invalidateOverviewResize;'),x);
  const handler=vm.runInNewContext(compile(keySource+'onKeyDown;'),x);
  handler({key,target:ui?new Element(true):canvas,preventDefault(){}});

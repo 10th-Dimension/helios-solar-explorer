@@ -1,8 +1,25 @@
 # Education in Helios 2.0
 
+## Current reader guide
+
+1. Open **EDUCATION** from the existing scene. On desktop, expand **Show Info** (in Universe: **Show info & controls**) if needed. On a phone, open **All Controls**. Opening Education leaves that scene in place.
+2. Choose any of the nine stories listed in the [main overview](../../README.md#education-nine-independent-stories). Each story stands alone; its three sections and references are readable immediately.
+3. Open a **Take me there** button to visit a relevant object or layer. Use **Show current view** to reveal the scene and **Read lesson** to return to the story. Under limited WebGL capability the complete text and questions still work, without unavailable travel controls.
+4. Under **Check your reasoning**, select any answer in any order. Feedback explains that choice, whether correct or not. Change it freely and choose **Revisit** to return to the relevant section.
+5. **All lessons** or **Back to the lesson library** returns to the cards. **Minimize** temporarily folds Education away; **Expand education** restores it. **Exit** closes Education. Escape first restores the reading view or expands a minimized panel when applicable.
+6. In the newborn-star story, expand the optional **Webb image** panels to see the Pillars of Creation and Cosmic Cliffs. Each **Photo credits** disclosure names the original credited image and its separate reuse terms.
+
+The reader contains nine stories, 27 sections, 27 optional questions (Foundation, Application and Challenge), and 12 links into the existing scene. There are no staged completion gates, gradebook, learner account or automatic saved lesson attempt. Earlier browser records are left alone but do not reopen the old interface. The main text is the nonvisual route, not a separate task to complete.
+
+Before teaching, try the lesson on your actual devices, read the reference material, and ask learners what the observations establish and what remains uncertain. Do not require them to measure the compressed 3D model or operate it to answer a question. See [limitations](KNOWN_LIMITATIONS.md), [scientific provenance](../SCIENCE.md), and [adding or correcting stories](CONTRIBUTING_LESSONS.md#current-reading-library).
+
+## Archived four-journey classroom materials
+
+The following historical guide and worksheets refer to Education 1.0 and the pre-reader Helios 2.0 interface. The controls, answer key, stage counts and progress behavior below do not describe this checkout.
+
 Helios keeps the 3D universe as the main interface. Education adds guided questions, explanations and source inspection to the existing scene. Free exploration remains available.
 
-**[Open HELIOS](https://helios-solar-explorer.eager-ape-4538.chatgpt.site/)** and, at Home, expand **Show info & controls** if needed. Choose **EDUCATION** to start a journey. Lessons include explanations, source disclosures, questions and written alternatives; progress stays in your browser.
+In the earlier hosted build, at Home, learners expanded **Show info & controls** and chose **EDUCATION** to start a guided journey. That implementation included saved progress and stage gates.
 
 ## Start here
 
@@ -19,7 +36,7 @@ Helios keeps the 3D universe as the main interface. Education adds guided questi
 - [Security review](../EDUCATION_SECURITY.md)
 - [Scientific provenance](../SCIENCE.md)
 
-## Four guided journeys in the public build
+## Four guided journeys in the historical build
 
 | Lesson | What learners investigate |
 | --- | --- |
@@ -38,4 +55,4 @@ Run the application and complete the intended lesson on the actual devices and b
 
 ## Version context
 
-Education 1.0 first shipped in package/release `1.1.0`. Helios 2.0 retains those guided journeys and adds a lesson map and a way to minimize the reader. The [expanded library preview](../../README.md#education-library-preview) shows nine standalone stories in development. The guides and answer key here cover the public journeys. See the [changelog](../../CHANGELOG.md) for release history.
+Education 1.0 first shipped in package/release `1.1.0`. The earlier Helios 2.0 revision retained those guided journeys and added a lesson map and reader minimize control. The independent stories in this checkout replace that active interface; all historical guides, worksheet and answer key below remain available only as archived material. See the [changelog](../../CHANGELOG.md) for release history.

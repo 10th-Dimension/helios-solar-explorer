@@ -1,6 +1,7 @@
 import { revealHomeTools } from './universe-science';
 import { expect, test, type Page } from '@playwright/test';
-import { lessons } from '../../app/education';
+import type { ReadingLesson } from '../../app/readingLessons';
+import { readingTopics } from '../../app/readingLibrary';
 
 async function disableWebGL(page: Page) {
   await page.addInitScript(() => {
@@ -103,120 +104,118 @@ test('@webgl renders one scene, selects Earth, inspects layers and keeps its lea
   expect(errors).toEqual([]);
 });
 
-for (const lesson of lessons) {
-  test(`completes ${lesson.title} using its written alternatives and current questions`, async ({
+// The installed read-through library replaces the gated classroom journeys.
+const readings: readonly ReadingLesson[] = (
+  readingTopics as readonly { lessons: readonly ReadingLesson[] }[]
+).flatMap((topic) => topic.lessons);
+for (const story of readings) {
+  test(`Education 07 no-3D: ${story.id} is readable, sourced, and every answer gives its own feedback`, async ({
     page,
   }) => {
     await disableWebGL(page);
     const errors = await openExplorer(page);
-    // Exercise every written alternative through the actual fallback lesson DOM.
     await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
     const panel = page.getByRole('complementary', { name: 'Education Mode' });
-    await panel
-      .getByRole('button', {
-        name: `Start lesson: ${lesson.title}`,
+    const card = panel.locator('[data-reading-id="' + story.id + '"]');
+    await card.click();
+    const article = panel.getByRole('article', {
+      name: story.title,
+      exact: true,
+    });
+    await expect(article).toBeVisible();
+    await expect(
+      article.getByText(story.introduction, { exact: true }),
+    ).toBeVisible();
+    await expect(article.locator('.reading-scene')).toHaveCount(0);
+    await expect(
+      panel.getByRole('button', { name: 'Show current view' }),
+    ).toHaveCount(0);
+    for (const section of story.sections) {
+      const region = article.getByRole('region', {
+        name: section.title,
         exact: true,
-      })
-      .click();
-    for (const stage of lesson.stages) {
-      await expect(
-        panel.getByRole('heading', { name: stage.title, exact: true }),
-      ).toBeFocused();
-      await expect(panel.locator('.education-alternative')).toHaveAttribute(
-        'open',
-        '',
-      );
-      await panel
-        .getByRole('button', {
-          name: 'Use this alternative for this stage',
-          exact: true,
-        })
-        .click();
-      if (stage.question) {
-        const option = stage.question.options.find(
-          (item) => item.id === stage.question!.correctOptionId,
-        )!;
-        await panel
+      });
+      await expect(region).toBeVisible();
+      for (const paragraph of section.paragraphs)
+        await expect(
+          region.getByText(paragraph, { exact: true }),
+        ).toBeVisible();
+      const sources = region.getByRole('list', {
+        name: 'Sources for ' + section.title,
+      });
+      const links = sources.getByRole('link');
+      expect(
+        await links.evaluateAll((nodes) =>
+          nodes.map((n) => n.getAttribute('href')),
+        ),
+      ).toEqual(section.sources.map((s) => s.href));
+      for (const link of await links.all())
+        await expect(link).toHaveAttribute('rel', /noopener/);
+    }
+    // Every question is visible before any response; nothing depends on a correct answer.
+    const groups = article.locator('fieldset');
+    await expect(groups).toHaveCount(story.questions.length);
+    for (let i = 0; i < story.questions.length; i++) {
+      const q = story.questions[i],
+        group = groups.nth(i);
+      await expect(group.locator('legend')).toContainText(q.prompt);
+      const feedback = group.getByRole('status');
+      await expect(feedback).toBeEmpty();
+      for (const option of q.options) {
+        await group
           .getByRole('radio', { name: option.label, exact: true })
           .check();
+        await expect(feedback).toContainText(
+          option.id === q.correct ? 'Correct.' : 'Not quite.',
+        );
+        await expect(feedback).toContainText(option.feedback);
       }
-      await panel
-        .getByRole('button', { name: /^(Next stage|Complete lesson)/ })
+      const source = story.sections.find((s) => s.id === q.sectionId)!;
+      await group
+        .getByRole('button', { name: 'Revisit: ' + source.title, exact: true })
         .click();
+      await expect(
+        article.getByRole('heading', { name: source.title, exact: true }),
+      ).toBeFocused();
     }
-    await expect(
-      panel.getByRole('heading', { name: 'Lesson complete', exact: true }),
-    ).toBeVisible();
-    await expect(panel).toContainText(
-      `Questions correct: ${lesson.stages.filter((stage) => stage.question).length} of ${lesson.stages.filter((stage) => stage.question).length}`,
-    );
-    await page.reload();
-    await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
-    await expect(
-      panel.getByRole('heading', { name: 'Lesson complete', exact: true }),
-    ).toBeVisible();
+    if (story.id === 'nebulae-hidden-stars') {
+      const folds = article.locator('details.education-webb-illustration');
+      await expect(folds).toHaveCount(2);
+      for (const fold of await folds.all())
+        await fold.locator(':scope > summary').click();
+      const images = article.locator('figure img');
+      await expect(images).toHaveCount(2);
+      for (const img of await images.all()) {
+        await img.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() =>
+            img.evaluate(
+              (n) =>
+                n instanceof HTMLImageElement &&
+                n.complete &&
+                n.naturalWidth > 0,
+            ),
+          )
+          .toBe(true);
+        await expect(img).toHaveAttribute('alt', /.{15}/);
+        const figure = img.locator('..');
+        await figure.getByText('Photo credits', { exact: true }).click();
+        await expect(
+          figure.getByRole('link', { name: /Original photo/ }),
+        ).toHaveAttribute(
+          'href',
+          /^https:\/\/(esawebb\.org\/images\/pillarsofcreation_composite\/|www\.astropix\.org\/image\/stsci\/2022-031a)$/,
+        );
+      }
+    }
+    await article
+      .getByRole('button', { name: 'Back to the lesson library' })
+      .click();
+    await expect(card).toBeFocused();
+    await expect(page.locator('.travel-telemetry')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }
-
-test('persists a retry and resumes it without requiring a correct answer', async ({
-  page,
-}) => {
-  await disableWebGL(page);
-  await openExplorer(page);
-  await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
-  const panel = page.getByRole('complementary', { name: 'Education Mode' });
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Our Solar System',
-      exact: true,
-    })
-    .click();
-  await expect(panel.locator('.education-alternative')).toHaveAttribute(
-    'open',
-    '',
-  );
-  await panel
-    .getByRole('button', { name: 'Use this alternative for this stage' })
-    .click();
-  await panel.getByRole('radio').first().check();
-  await expect(
-    panel.getByRole('button', { name: /^Next stage/ }),
-  ).toBeEnabled();
-  await panel
-    .getByRole('button', { name: 'Retry question', exact: true })
-    .click();
-  await expect(
-    panel.getByRole('button', { name: /^Next stage/ }),
-  ).toBeDisabled();
-  await panel
-    .getByRole('button', {
-      name: 'Pause education and return to free exploration',
-    })
-    .click();
-  await page.reload();
-  await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
-  await panel
-    .getByRole('button', { name: 'Resume lesson', exact: true })
-    .click();
-  await expect(
-    panel.getByRole('button', { name: /^Next stage/ }),
-  ).toBeDisabled();
-  await expect(
-    panel.getByText('Written alternative recorded for this stage.', {
-      exact: true,
-    }),
-  ).toBeVisible();
-  const question = lessons[0].stages[0].question!;
-  const wrong = question.options.find(
-    (option) => option.id !== question.correctOptionId,
-  )!;
-  await panel.getByRole('radio', { name: wrong.label, exact: true }).check();
-  await expect(
-    panel.getByRole('button', { name: /^Next stage/ }),
-  ).toBeEnabled();
-  await expect(panel).toContainText('Not quite');
-});
 
 test('@webgl closing a lesson cancels its pending interior action', async ({
   page,
@@ -225,18 +224,22 @@ test('@webgl closing a lesson cancels its pending interior action', async ({
   await renderScene(page);
   await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
   const panel = page.getByRole('complementary', { name: 'Education Mode' });
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Inside the Planets',
-      exact: true,
-    })
-    .click();
+  await panel.locator('[data-reading-id="solar-sound"]').click();
   // Freeze before travel so slow GPUs cannot complete the approach before
   // the dismissal click. Then deliver arrival after the lesson is closed.
   await page.clock.pauseAt(
     new Date(await page.evaluate(() => Date.now() + 1000)),
   );
-  await panel.locator('.education-travel').click();
+  await panel.locator('.reading-scene').click();
+  await expect(page.locator('.spatial-travel')).toHaveCount(1);
+  // The full reader owns the top-right corner. Return to the scene without
+  // closing the lesson or advancing its pending trip before opening Catalog.
+  await panel.getByRole('button', { name: 'Show current view' }).click();
+  await expect(panel).toHaveAttribute('data-view', 'scene');
+  await expect(panel.locator('#education-reading')).toBeHidden();
+  await expect(
+    panel.getByRole('button', { name: 'Read lesson' }),
+  ).toBeVisible();
   await expect(page.locator('.spatial-travel')).toHaveCount(1);
   await page.getByRole('button', { name: 'CATALOG', exact: true }).click();
   await expect(panel).toHaveCount(0);
@@ -321,7 +324,7 @@ test('WebGL failure still exposes world information and lesson alternatives', as
   await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
   await expect(
     page.getByRole('button', {
-      name: 'Start lesson: Our Solar System',
+      name: 'Our Solar System',
       exact: true,
     }),
   ).toBeVisible();
@@ -332,19 +335,34 @@ test('narrow layout starts on AUTO and keeps lesson switching within the viewpor
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openExplorer(page);
-  await expect(
-    page.getByRole('combobox', { name: 'Graphics quality' }),
-  ).toHaveValue('AUTO');
+  const fallback = await page.locator('.webgl-fallback').isVisible();
+  const assertQuality = async () => {
+    const graphics = page.getByRole('combobox', { name: 'Graphics quality' });
+    if (fallback) {
+      await expect(
+        page.getByText('3D rendering is unavailable.', { exact: true }),
+      ).toBeVisible();
+      await expect(graphics).toHaveCount(0);
+    } else {
+      await expect(page.locator('.solar-scene canvas')).toHaveCount(1);
+      await expect(page.locator('.solar-scene')).toHaveAttribute(
+        'data-draw-calls',
+        /[1-9]\d*/,
+      );
+      await expect(graphics).toHaveValue('AUTO');
+    }
+  };
+  await assertQuality();
   await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
   const panel = page.getByRole('complementary', { name: 'Education Mode' });
-  await panel
-    .getByRole('button', { name: 'Start lesson: Inside the Sun', exact: true })
-    .click();
+  await panel.locator('[data-reading-id="solar-sound"]').click();
+  const reading = panel.getByRole('article');
   if (await page.locator('.solar-scene canvas').count()) {
-    await panel.locator('.education-travel').click();
+    await panel.locator('.reading-scene').click();
+    await expect(panel).toHaveAttribute('data-view', 'scene');
     await expect(
-      panel.getByRole('button', { name: 'Read lesson', exact: true }),
-    ).toBeVisible();
+      page.locator('.interior-inspector .active-layer-note strong'),
+    ).toContainText(/convect/i);
     await panel
       .getByRole('button', { name: 'Read lesson', exact: true })
       .click();
@@ -352,29 +370,61 @@ test('narrow layout starts on AUTO and keeps lesson switching within the viewpor
     await expect(
       page.getByText('3D rendering is unavailable.', { exact: true }),
     ).toBeVisible();
-    await expect(panel.locator('.education-travel')).toHaveCount(0);
-    await expect(panel.locator('.education-alternative')).toHaveAttribute(
-      'open',
-      '',
-    );
-    await expect(
-      panel.getByRole('button', { name: /^Next stage/ }),
-    ).toBeVisible();
+    await expect(panel.locator('.reading-scene')).toHaveCount(0);
   }
+  await expect(reading).toBeVisible();
   await expect(
-    panel.getByRole('heading', {
-      name: 'Energy begins in the core',
-      exact: true,
-    }),
+    reading.getByRole('heading', { name: 'Check your reasoning' }),
   ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+  const hub = page.locator('.explore-hud .phone-hub-toggle');
+  const phoneTools = page.locator('#local-tools');
+  await expect(hub).toHaveAttribute('aria-expanded', 'false');
+  await expect(phoneTools).toBeHidden();
   await expect(
     page.getByRole('combobox', { name: 'Graphics quality' }),
-  ).toHaveValue('AUTO');
+  ).toHaveCount(0);
+  const savedQuality = phoneTools.locator(
+    'select[aria-label="Graphics quality"]',
+  );
+  if (fallback) {
+    await expect(savedQuality).toHaveCount(0);
+  } else {
+    await expect(savedQuality).toHaveCount(1);
+    await expect(savedQuality).toHaveValue('AUTO');
+    await expect(page.locator('.solar-scene')).toHaveAttribute(
+      'data-solar-focus',
+      'sun',
+    );
+  }
+  await panel
+    .getByRole('button', { name: 'Exit education', exact: true })
+    .click();
+  await expect(panel).toHaveCount(0);
+  if ((await hub.getAttribute('aria-expanded')) !== 'true') await hub.click();
+  await expect(hub).toHaveAttribute('aria-expanded', 'true');
+  await expect(phoneTools).toBeVisible();
+  await assertQuality();
+  if (!fallback) {
+    await expect(
+      page.getByRole('combobox', { name: 'Graphics quality' }),
+    ).toBeEnabled();
+    await expect(page.locator('.solar-scene')).toHaveAttribute(
+      'data-solar-focus',
+      'sun',
+    );
+    await expect(
+      page.locator('.interior-inspector .active-layer-note strong'),
+    ).toContainText(/convect/i);
+  } else {
+    await expect(page.locator('.explore-location strong')).toHaveText(
+      'Home [Our Sun]',
+    );
+  }
 });
 
 test('@webgl travels from the catalog to an exoplanet and returns Home', async ({
@@ -410,26 +460,42 @@ test('@webgl travels from the catalog to an exoplanet and returns Home', async (
   await expect(
     planet.getByRole('button', { name: 'APPROACH', exact: true }),
   ).toHaveCount(0);
-  await planet
-    .getByRole('button', {
-      name: 'Close Proxima Centauri b information',
-      exact: true,
-    })
-    .click();
-  await expect(planet.locator('.destination-information')).toHaveCount(0);
+  const disclosure = page.locator('details.scene-science-controls');
+  const summary = disclosure.locator(
+    'summary[aria-controls="solar-overview-information"]',
+  );
+  const actualDock = page.locator(
+    'section[aria-label="Proxima Centauri b exoplanet selection"]',
+  );
+  await expect(summary).toHaveAccessibleName('Hide Info: Proxima Centauri b');
+  await summary.click();
+  await expect(disclosure).not.toHaveAttribute('open', '');
+  await expect(actualDock).toHaveCount(1);
+  await expect(actualDock).toBeHidden();
+  await expect(actualDock.locator('.destination-information')).toHaveCount(0);
+  await expect(page.locator('.solar-scene')).toHaveAttribute(
+    'data-destination-focus',
+    'proxima-centauri-b',
+  );
   await expect(page.locator('.explore-location strong')).toHaveText(
     'Proxima Centauri b',
   );
   await expect(
     planet.getByRole('button', { name: 'APPROACH', exact: true }),
   ).toHaveCount(0);
-  await planet
-    .getByRole('button', {
-      name: 'Open Proxima Centauri b information',
+  await expect(summary).toHaveAccessibleName('Show Info: Proxima Centauri b');
+  await summary.click();
+  await expect(disclosure).toHaveAttribute('open', '');
+  await expect(planet).toBeVisible();
+  await expect(
+    planet.getByRole('region', {
+      name: 'Proxima Centauri b information',
       exact: true,
-    })
-    .click();
-  await expect(planet.locator('.destination-information')).toBeVisible();
+    }),
+  ).toBeVisible();
+  await expect(
+    planet.getByRole('button', { name: 'APPROACH', exact: true }),
+  ).toHaveCount(0);
   await planet
     .getByRole('button', { name: 'BACK TO SYSTEM', exact: true })
     .click();
@@ -451,44 +517,38 @@ test('no-3D Education and Catalog never start frozen interstellar travel', async
   ).toBeVisible();
   await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
   const panel = page.getByRole('complementary', { name: 'Education Mode' });
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Beyond Our Solar System',
-      exact: true,
-    })
-    .click();
-  const lesson = lessons.find((item) => item.id === 'beyond-our-solar-system')!;
-  for (const stage of lesson.stages.slice(0, 2)) {
+  await panel.locator('[data-reading-id="weighing-exoplanets"]').click();
+  const story = readings.find((s) => s.id === 'weighing-exoplanets')!;
+  const article = panel.getByRole('article', {
+    name: story.title,
+    exact: true,
+  });
+  for (const section of story.sections) {
     await expect(
-      panel.getByRole('heading', { name: stage.title, exact: true }),
+      article.getByRole('heading', { name: section.title, exact: true }),
     ).toBeVisible();
-    await expect(panel.locator('.education-travel')).toHaveCount(0);
-    await expect(panel.locator('.education-alternative')).toHaveAttribute(
-      'open',
-      '',
-    );
-    await expect(panel.locator('.education-alternative')).toContainText(
-      stage.accessibleAlternative,
-    );
-    await expect(page.locator('.travel-telemetry')).toHaveCount(0);
     await expect(
-      panel.getByText('Scene interaction reached.', { exact: true }),
-    ).toHaveCount(0);
-    await expect(
-      panel.getByRole('button', { name: /^Next stage/ }),
-    ).toBeDisabled();
-    await panel
-      .getByRole('button', {
-        name: 'Use this alternative for this stage',
-        exact: true,
-      })
-      .click();
-    const answer = stage.question!.options.find(
-      (item) => item.id === stage.question!.correctOptionId,
-    )!;
-    await panel.getByRole('radio', { name: answer.label, exact: true }).check();
-    await panel.getByRole('button', { name: /^Next stage/ }).click();
+      article.getByText(section.paragraphs[0], { exact: true }),
+    ).toBeVisible();
   }
+  await expect(
+    article.getByRole('button', { name: /Take me there/i }),
+  ).toHaveCount(0);
+  await expect(page.locator('.travel-telemetry')).toHaveCount(0);
+  const location = page.locator('.explore-location strong');
+  await expect(location).toHaveText('Home [Our Sun]');
+  await panel
+    .getByRole('button', { name: 'Exit education', exact: true })
+    .click();
+  await expect(panel).toHaveCount(0);
+  await expect(
+    page.locator('summary[aria-controls="solar-overview-information"]'),
+  ).toBeFocused();
+  await expect(location).toHaveText('Home [Our Sun]');
+  await expect(
+    page.getByText('3D rendering is unavailable.', { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('.travel-telemetry')).toHaveCount(0);
   await page.getByRole('button', { name: 'CATALOG', exact: true }).click();
   const catalog = page.getByRole('complementary', {
     name: 'Helios object catalog',
@@ -588,9 +648,12 @@ test('short Catalog scrolls all nine hosts without moving the scene', async ({
       includeHidden: true,
     }),
   ).toHaveAttribute('aria-hidden', 'true');
+  const hub = page.getByRole('button', { name: 'All Controls', exact: true });
+  await expect(hub).toBeVisible();
+  await expect(hub).toBeFocused();
   await expect(
     page.getByRole('button', { name: 'CATALOG', exact: true }),
-  ).toBeFocused();
+  ).toHaveCount(0);
 });
 
 for (const reducedMotion of [false, true]) {
@@ -613,21 +676,121 @@ for (const reducedMotion of [false, true]) {
     const controls = page.getByRole('region', {
       name: 'The Sun exploration controls',
     });
+    const { solarInspectionArrival } =
+      await import('../../app/solarInspection');
+    const { solarSystem } = await import('../../app/spatial');
+    const sunRadius = solarSystem.entities.find(
+      ({ id }) => id === 'sun',
+    )!.renderRadius;
+    const phoneInfo = page.locator('.explore-hud .phone-info-toggle');
+    const arrived = async (id: string) => {
+      await expect(scene).toHaveAttribute('data-solar-focus', id);
+      await expect(scene).toHaveAttribute('data-local-travel', 'false');
+    };
+    const showObjectInfo = async () => {
+      if (await phoneInfo.isVisible()) {
+        if ((await phoneInfo.getAttribute('aria-expanded')) !== 'true')
+          await phoneInfo.click();
+        await expect(phoneInfo).toHaveAttribute('aria-expanded', 'true');
+      } else {
+        const summary = page.locator(
+          'summary[aria-controls="solar-overview-information"]',
+        );
+        if (!(await page.locator('#solar-overview-information').isVisible()))
+          await summary.click();
+      }
+      await expect(page.locator('#solar-overview-information')).toBeVisible();
+    };
+    const radius = () =>
+      scene.evaluate((el) => {
+        const d = (el as HTMLElement).dataset;
+        const c = d.localCamera!.split(',').map(Number);
+        const t = d.localTarget!.split(',').map(Number);
+        return Math.hypot(...c.map((x, i) => x - t[i]));
+      });
     for (let visit = 0; visit < 2; visit++) {
+      await revealHomeTools(page);
       await page.getByRole('button', { name: 'WORLDS', exact: true }).click();
       await page
         .getByRole('button', { name: 'Travel to The Sun', exact: true })
         .click();
+      await arrived('sun');
+      await showObjectInfo();
       await expect(controls).toBeVisible();
+      const box = (await canvas.boundingBox())!;
+      const framing = solarInspectionArrival(
+        'sun',
+        sunRadius,
+        box.width / box.height,
+        34,
+      );
+      await expect
+        .poll(async () => Math.abs((await radius()) - framing.distance))
+        .toBeLessThan(0.1);
+      await expect
+        .poll(async () =>
+          Number(await scene.getAttribute('data-solar-focus-offset')),
+        )
+        .toBeLessThan(0.003);
+      if (await phoneInfo.isVisible()) {
+        await phoneInfo.click();
+        await expect(phoneInfo).toHaveAttribute('aria-expanded', 'false');
+      }
+      const point = await canvas.evaluate((surface) => {
+        const { x, y, width, height } = surface.getBoundingClientRect();
+        const options = [
+          [x + 40, y + 100],
+          [x + width * 0.73, y + height * 0.62],
+          [x + width * 0.55, y + height * 0.65],
+          [x + width * 0.35, y + height * 0.7],
+        ];
+        const hit = options.find(
+          ([px, py]) => document.elementFromPoint(px, py) === surface,
+        );
+        return hit ? { x: hit[0], y: hit[1] } : null;
+      });
+      expect(point).not.toBeNull();
+      await page.mouse.move(point!.x, point!.y);
+      // A valid framed arrival is farther than the 30-unit planetary boundary.
+      // Cross it with a real, hit-tested wheel gesture before checking the glow
+      // on the way back out; simply checking SYSTEM at arrival is insufficient.
+      await page.mouse.wheel(
+        0,
+        (100 * Math.log(25 / framing.distance)) / Math.log(1.45),
+      );
+      await expect
+        .poll(async () => Math.abs((await radius()) - 25))
+        .toBeLessThan(0.45);
+      await expect
+        .poll(async () =>
+          Math.abs(Number(await scene.getAttribute('data-wheel-pending'))),
+        )
+        .toBeLessThan(0.01);
+      await expect(scene).toHaveAttribute('data-solar-focus', 'sun');
+      await expect(scene).toHaveAttribute('data-scale', 'PLANETARY');
       await expect(scale).toHaveText('PLANETARY');
       // Leave with the real wheel path while the Sun remains selected. A
       // selection reset alone cannot fix the screen-fixed orange background.
-      await canvas.hover({ position: { x: 40, y: 100 } });
+      const near = await radius();
       await page.mouse.wheel(0, 2400);
+      // 320 normalized pixels is the cap for one real event.
+      const expectedOut = near * Math.pow(1.45, 3.2);
+      await expect
+        .poll(async () => Math.abs((await radius()) / expectedOut - 1))
+        .toBeLessThan(0.03);
+      await expect
+        .poll(async () =>
+          Math.abs(Number(await scene.getAttribute('data-wheel-pending'))),
+        )
+        .toBeLessThan(0.01);
+      await expect(scene).toHaveAttribute('data-solar-focus', 'sun');
+      await expect(scene).toHaveAttribute('data-scale', 'SYSTEM');
       await expect(scale).toHaveText('SYSTEM');
       await expect(shell).toHaveCSS('background-image', 'none');
       await expect(canvas).toHaveCount(1);
+      await showObjectInfo();
       await page.getByRole('button', { name: 'SYSTEM', exact: true }).click();
+      await expect(scene).toHaveAttribute('data-solar-focus', '');
       await expect(controls).toHaveCount(0);
       await expect(scale).toHaveText('SYSTEM');
       await expect(shell).toHaveCSS('background-image', 'none');
@@ -637,7 +800,16 @@ for (const reducedMotion of [false, true]) {
       contentType: 'image/png',
     });
     // Switching worlds must not replace the orange haze with another tint.
-    await travelToEarth(page);
+    await revealHomeTools(page);
+    await page.getByRole('button', { name: 'WORLDS', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Travel to Earth', exact: true })
+      .click();
+    await arrived('earth');
+    await showObjectInfo();
+    await expect(
+      page.getByRole('region', { name: 'Earth exploration controls' }),
+    ).toBeVisible();
     await expect(shell).toHaveCSS('background-image', 'none');
     await page.getByRole('button', { name: 'SYSTEM', exact: true }).click();
     await expect(scale).toHaveText('SYSTEM');

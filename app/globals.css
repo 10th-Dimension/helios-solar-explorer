@@ -307,7 +307,6 @@ button { cursor: pointer; }
   .catalog-panel { width:100vw; padding:20px 18px 16px; }
   .catalog-heading > strong { font-size:31px; }
   .catalog-detail dl { grid-template-columns:1fr 1fr; }
-  .catalog-detail dl > div:last-child { display:none; }
   .travel-telemetry { top:64px; right:12px; width:min(290px,calc(100vw - 24px)); }
   .stellar-object-dock,.system-member-dock { left:12px; bottom:12px; width:calc(100vw - 24px); grid-template-columns:1fr; }
   .exoplanet-object-dock { left:12px; transform:none; }
@@ -397,7 +396,7 @@ dialog::backdrop { background:#010308b8; }
 .education-library-link,.education-clear { margin-top:20px; }
 .education-interaction { font-size:14px; color:#c3d6e8; }
 .education-active .system-intro { display:none; }
-.education-active:has(.education-panel[data-view="lesson"]) .space-stage > .solar-scene { right:calc(var(--education-width) + 40px); }
+.education-active:not(.galaxy-active):has(.education-panel[data-view="lesson"]) .space-stage > .solar-scene { right:calc(var(--education-width) + 40px); }
 .education-active .object-dock,.education-active .stellar-object-dock { left:18px; transform:none; width:calc(100vw - var(--education-width) - 64px); }
 .education-active .interior-inspector { width:min(340px,calc(100vw - var(--education-width) - 64px)); }
 .education-active .travel-telemetry { right:calc(var(--education-width) + 40px); }
@@ -564,7 +563,11 @@ body:has(.education-resize-handle[data-resizing="true"]) { user-select:none; cur
 }
 
 /* Universe reference frames share the existing canvas; hidden explorer controls leave the tab order. */
-.galaxy-active > :not(.space-stage):not(.galaxy-interface):not(dialog):not(.restore-ui):not(.phone-hub-toggle) { display: none !important; }
+.galaxy-active > :not(.space-stage):not(.galaxy-interface):not(dialog):not(.restore-ui):not(.phone-hub-toggle):not(.education-panel):not(.catalog-panel.open) { display: none !important; }
+.galaxy-active.mode-catalog > .education-panel { display: none !important; }
+/* Keep the scene running, but only one set of reading/scene controls is visible. */
+.galaxy-active:has(> .education-panel:is([data-view="lesson"], [data-view="library"])) > .galaxy-interface,
+.galaxy-active:has(> .education-panel:is([data-view="lesson"], [data-view="library"])) > .phone-hub-toggle { display: none !important; }
 .galaxy-active .space-stage > :not(.solar-scene), .galaxy-active .solar-scene > :not(canvas, .stellar-label-layer) { display: none !important; }
 .galaxy-interface { position: fixed; inset: 0; z-index: 80; pointer-events: none; color: #eff3ff; font-family: var(--font-geist-sans), Arial, sans-serif; }
 .galaxy-interface button, .galaxy-interface input, .galaxy-interface a, .galaxy-interface aside, .galaxy-interface dialog { pointer-events: auto; }

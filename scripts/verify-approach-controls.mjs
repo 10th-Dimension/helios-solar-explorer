@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { unmodifiedNavigationTap } from '../app/atlasNavigationIntent.ts';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
@@ -575,6 +576,7 @@ class LocalStarButton {
 }
 Object.assign(context, {
   Element: LocalStarButton,
+  unmodifiedNavigationTap,
   systemObjectGroups: new Map(),
   arrivedStellarRef: { current: null },
   onSelectSystemObjectRef: { current(id) { context.selectedSystemObjectId = id; } },
@@ -595,7 +597,7 @@ const startLabelPress = scenePressHandler('onPointerDown');
 const completeLabelPress = scenePressHandler('completePress');
 const labelAction = sceneHandler(labelFactory.arguments[2]);
 context.onSelectStellarRef = { current: context.activateSceneStar };
-function clickLabel(id) {
+function clickLabel(id, modifiers = {}) {
   const button = new LocalStarButton(id);
   const press = {
     target: button,
@@ -605,6 +607,7 @@ function clickLabel(id) {
     pointerId: 1,
     clientX: 31,
     clientY: 22,
+    ...modifiers,
   };
   startLabelPress(press);
   completeLabelPress(press);
@@ -658,6 +661,14 @@ for (const target of localStellarObjects.filter((o) => o.id !== 'sol')) {
   assert.equal(context.selectedStellarId, null);
   assert.equal(context.stellarTravelRequest.targetId, null);
   assert.equal(context.exoplanetFocusRequest.targetId, null);
+}
+
+for(const modifier of ['ctrlKey','metaKey','altKey','shiftKey']) {
+  context.returnToSystem();
+  Object.assign(context,{spatialScale:'LOCAL_STELLAR',arrivedStellarId:null,selectedStellarObject:getStellarObject('alpha-centauri-a'),stellarTravel:null});
+  const before=context.stellarTravelRequest;
+  clickLabel('alpha-centauri-a',{[modifier]:true});
+  assert.equal(context.stellarTravelRequest,before,'Modified native label tap must not travel: '+modifier);
 }
 context.arrivedStellarRef.current = '70-ophiuchi-a';
 context.systemObjectGroups.set('70-ophiuchi-b', {userData:{destinationAnchorId:'70-ophiuchi-a'}});

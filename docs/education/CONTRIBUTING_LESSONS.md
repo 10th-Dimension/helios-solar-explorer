@@ -1,8 +1,18 @@
 # Contributing educational content
 
+> This guide distinguishes the current nine-story source reader from the archived four-journey implementation.
+
+## Current reading library
+
+Edit the appropriate definition in `app/readingSolar.ts` or `app/readings/`; `app/readingLibrary.ts` preserves the topic ordering. `app/readingLessons.ts` describes the data contract. Keep stable story, section and question IDs; give each section readable scientific text with specific primary-source links. Keep the Foundation, Application and Challenge questions optional, with a correct-option ID, three distinct choices with tailored feedback, and a section ID for **Revisit**. Reuse exact existing scene target IDs and, where appropriate, a valid layer index. Verify reading with and without 3D, every changed answer and link, and travel/return in the native browser. Preserve exact photo credits, original source links and reuse terms separately. Run the configured source and browser checks and report their scope. Do not add stage gates, timers or saved scores.
+
+## Archived classroom contribution guide
+
+The rest of this page describes the retired stage-based implementation.
+
 Keep the universe central. A lesson should lead learners through existing objects and controls, with an equivalent text path, rather than replace the scene with a slideshow.
 
-This guide covers the guided journeys in the public build. The [standalone lesson preview](../../README.md#education-library-preview) shows a separate format in development.
+The following historical instructions cover the four guided journeys, not the [nine-story reader described above](#current-reading-library).
 
 ## Before changing science
 

@@ -13,7 +13,7 @@ import { catalogObjects } from '../app/catalog.ts';
 import { resolvedArrivalOffset } from '../app/resolvedArrival.ts';
 import { getDestinationSystemByAnchor } from '../app/destinationSystems.ts';
 import { shouldRebaseRenderOrigin } from '../app/cosmicCoordinates.ts';
-import { isLocalCameraKey, LocalZoomHold, zoomKeyDirection } from '../app/localCameraKeyboard.ts';
+import { isLocalCameraKey, LocalFlightKeys, LocalZoomHold, zoomKeyDirection } from '../app/localCameraKeyboard.ts';
 import { galaxyHome } from '../app/galaxies.ts';
 
 // Exercise the real controller callbacks and drift block without a WebGL/DOM
@@ -56,6 +56,8 @@ function pageController(phone = false) {
     selectedSystemObjectId: null, focusedSystemObjectId: null, destinationInfoOpen: true,
     destinationInfoToggleRef: {current:null}, interiorInspectorRef: {current:null},
     worldInfoButtonRef: {current:null}, quickTravelButtonRef: {current:null},
+    hubOpen: false, hubButton: {current:null}, educationButtonRef: {current:null}, scienceControlsOpen:false,
+    pendingReadingDestination:null,
     educationOpen: true, educationTarget: null, interiorMode: false,
     educationNavigationRef: { current: null }, educationNavigationRevision: { current: 0 },
     activeLayer: 0, compareOpen: false, minimalUi: false, quickTravelOpen: false,
@@ -114,6 +116,28 @@ await test('Dismissal cancels pending interior and comparison actions', async t 
         if (dismiss === 'CATALOG') assert.equal(context.experienceMode, 'CATALOG');
       });
     }
+  }
+});
+await test('Closing Education restores the current scene control and abandons a queued reading trip', () => {
+  for (const [phone, inUniverse, expanded, expected] of [
+    [true, false, false, 'hub'], [true, true, false, 'hub'],
+    [false, true, true, 'education'], [false, true, false, 'universe'], [false, false, false, 'summary'],
+  ]) {
+    const { context } = pageController(phone), focused = [];
+    context.galaxyState = { ...galaxyHome, active: inUniverse, view: inUniverse ? 'm31' : galaxyHome.view };
+    context.scienceControlsOpen = expanded;
+    const element = name => ({ isConnected:true, closest(){return null;}, focus(){focused.push(name);} });
+    context.hubButton.current = element('hub');
+    context.educationButtonRef.current = element('education');
+    context.destinationInfoToggleRef.current = element('summary');
+    context.document.querySelector = sel => sel.includes('galaxy-context-details') ? element('universe') : null;
+    context.pendingReadingDestination = {kind:'world',id:'mars'};
+    const panel = findAll(page, node => ts.isJsxSelfClosingElement(node) && node.tagName.getText(page) === 'EducationPanel')[0];
+    expression(attribute(panel, 'onClose'), page, context)();
+    assert.deepEqual(focused,[expected]);
+    assert.equal(context.pendingReadingDestination,null);
+    assert.equal(context.galaxyState.active,inUniverse);
+    assert.equal(context.educationOpen,false);
   }
 });
 await test('Open Education still applies targets only after matching arrival', () => {
@@ -197,11 +221,14 @@ class Element {
   matches(selector) { return selector.split(',').some(part => part.trim() === this.tag); }
   closest(selector) { return this.matches(selector) ? this : this.parent?.closest(selector) ?? null; }
 }
+class Canvas extends Element {
+  constructor() { super('canvas'); }
+}
 function sceneController() {
   const camera = new THREE.PerspectiveCamera(); camera.position.set(0, 0, 100);
   const context = vm.createContext({
-    THREE, camera, HTMLElement: Element, renderer: {domElement:new Element('canvas')}, cameraKeys: [], isLocalCameraKey, heldZoom: new LocalZoomHold(), zoomKeyDirection, modal: null, galaxy: null, galaxyLoading: false, pressed: new Set(), delta: 1 / 60,
-    controls: { target: new THREE.Vector3() }, followingRef: { current: true }, arrivedStellarRef: { current: null },
+    THREE, camera, HTMLElement: Element, renderer: {domElement:new Canvas()}, cameraKeys: [], isLocalCameraKey, heldZoom: new LocalZoomHold(), zoomKeyDirection, modal: null, galaxy: null, galaxyLoading: false, pressed: new LocalFlightKeys(), delta: 1 / 60, keyboardNeighborhood:false, frameInterval:1000/60, manualTranslation:false, activeFocus:null,
+    controls: { target: new THREE.Vector3(),freeLook:false,enabled:true }, followingRef: { current: true }, arrivedStellarRef: { current: null },
     runtime: { transition: null, stellarTravel: null, focusedId: null, cosmicScale: 'STELLAR_SYSTEM' },
     stellarTravelRunning: false,
   });
@@ -209,7 +236,7 @@ function sceneController() {
   context.runtimeRef = { current: context.runtime };
   context.invalidateOverviewResize = () => { context.runtime.canonicalOverviewResizeEligible = false; };
   context.document = { querySelector: selector => selector === 'dialog[open]' ? context.modal : null };
-  const events = new EventTarget();
+  const events = new (class extends EventTarget { removeEventListener(type,listener,options){ super.removeEventListener(type,listener,typeof options==='boolean'?{capture:options}:options); } })();
   context.window = events;
   const eventNames = ['keydown', 'keyup', 'blur'];
   const registrations = findAll(scene, node => ts.isCallExpression(node) && node.expression.getText(scene) === 'window.addEventListener'
@@ -242,13 +269,13 @@ await test('Modal summaries/links, editable descendants and prevented keys do no
     assert.equal(context.controls.target.lengthSq(), 0);
   }
   const { context, down, frame } = sceneController();
-  down({ key: 'w', target: new Element('canvas'), defaultPrevented: true }); frame();
+  down({ key: 'w', target: context.renderer.domElement, defaultPrevented: true }); frame();
   assert.equal(context.pressed.size, 0);
   assert.equal(context.camera.position.z, 100);
 });
 await test('An open dialog stops held movement; fresh scene input works after closing', () => {
   const { context, down, up, frame } = sceneController();
-  const canvas = new Element('canvas');
+  const canvas = context.renderer.domElement;
   down({ key: 'w', target: canvas, defaultPrevented: false }); frame();
   assert.ok(context.camera.position.z < 100, 'Ordinary scene movement still works');
   const before = context.camera.position.clone(), targetBefore = context.controls.target.clone();
@@ -620,13 +647,13 @@ await test('Stellar departure clears local focus through travel and arrival', ()
 await test('Window blur releases every movement key and Shift even when keyup is lost', () => {
   for (const key of ['w', 'a', 's', 'd', 'q', 'e']) {
     const { context, frame, events, cleanup } = sceneController();
-    const dispatch = (type, key) => { const event = new Event(type); Object.defineProperty(event, 'key', { value: key }); events.dispatchEvent(event); };
+    const dispatch = (type, key) => { const event = new Event(type); Object.defineProperty(event, 'key', { value: key }); Object.defineProperty(event,'target',{value:context.renderer.domElement}); events.dispatchEvent(event); };
     dispatch('keydown', key); dispatch('keydown', 'Shift'); frame();
     assert.ok(context.camera.position.distanceTo(new THREE.Vector3(0, 0, 100)) > 0);
     events.dispatchEvent(new Event('blur')); // No keyup: released in another window.
     const position = context.camera.position.clone(), target = context.controls.target.clone();
     frame(); events.dispatchEvent(new Event('focus')); frame();
-    console.log('Blur state:', { key, heldKeys: [...context.pressed], driftAfterBlur: context.camera.position.distanceTo(position) });
+    console.log('Blur state:', { key, heldKeys: ['w','a','s','d','q','e','shift'].filter(key => context.pressed.has(key)), driftAfterBlur: context.camera.position.distanceTo(position) });
     assert.equal(context.pressed.size, 0, 'Blur clears the lost key and acceleration modifier');
     assert.equal(context.camera.position.distanceTo(position), 0, 'No background/resumed drift');
     assert.equal(context.controls.target.distanceTo(target), 0);
@@ -639,12 +666,12 @@ await test('Window blur releases every movement key and Shift even when keyup is
 });
 
 await test('Galactic ownership suppresses keys in the preserved stellar renderer', () => {
- for (const loading of [false,true]) { const {context,down,cleanup}=sceneController();context.galaxy={};context.galaxyLoading=loading;down({key:'w',target:new Element('canvas'),defaultPrevented:false});assert.equal(context.pressed.size,0);assert.equal(context.camera.position.z,100);cleanup(); }
+ for (const loading of [false,true]) { const {context,down,cleanup}=sceneController();context.galaxy={};context.galaxyLoading=loading;down({key:'w',target:context.renderer.domElement,defaultPrevented:false});assert.equal(context.pressed.size,0);assert.equal(context.camera.position.z,100);cleanup(); }
 });
 await test('Galaxy preparation keeps the still-visible local camera controllable', () => {
  const {context,down,frame,cleanup}=sceneController();
  context.galaxy=null;context.galaxyLoading=true;
- down({key:'w',target:new Element('canvas'),defaultPrevented:false});frame();
+ down({key:'w',target:context.renderer.domElement,defaultPrevented:false});frame();
  assert.equal(context.pressed.size,1);
  assert.ok(context.camera.position.z<100,'Local movement continues until the prepared domain takes ownership');
  cleanup();
@@ -657,7 +684,7 @@ await test('Released solar close-pivot drift continues without enabling approach
     context.runtime.focusedExoplanetId = destination ? 'proxima-b' : null;
     context.runtime.focusedSystemObjectId = null;
     context.arrivedStellarRef.current = destination;
-    down({key:'s',target:new Element('canvas'),defaultPrevented:false});
+    down({key:'s',target:context.renderer.domElement,defaultPrevented:false});
     frame();
     assert.equal(context.camera.position.z > 100, destination === null);
     cleanup();

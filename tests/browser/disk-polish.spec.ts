@@ -1,12 +1,13 @@
 import { openUniverseControls, openUniverseTravel } from './universe-science';
 import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { lensFragment } from '../../app/BlackHoleLens';
 import { galaxyCatalog } from '../../app/galaxies';
 
-// This patch deliberately changes emissivity only. These whitespace-independent
-// snapshots protect the established sky, ray integration and radiometric model.
+// Preserve the original sky hash and the canonical approved ray/radiometric model.
+// The verifier also checks the later approved nucleus, occlusion and host-light behavior.
 test('disk polish leaves the approved lens and radiometric model unchanged', () => {
   const s = readFileSync('app/BlackHoleLens.ts', 'utf8');
   const digest = (text: string) =>
@@ -14,19 +15,14 @@ test('disk polish leaves the approved lens and radiometric model unchanged', () 
   expect(
     digest(s.slice(s.indexOf('vec3 sky('), s.indexOf('vec3 acceleration('))),
   ).toBe('aeded591becc50187a23d3bd4a554373678596745301738f1f993984ef133aeb');
-  expect(
-    digest(
-      s.slice(s.indexOf('void main(){vec2 xy'), s.indexOf('const vertex')),
-    ),
-  ).toBe('852e77be3ba0af00910154d6bb63d783e9cbfcf1f1f541ee1643c523b130c0a3');
-  expect(
-    digest(s.slice(s.indexOf('float heat='), s.indexOf('float structure='))),
-  ).toBe('934f55310c9f75f6cf45ce57cfc40cae9a4ff2910a2a77e39b194f23e1842be0');
-  expect(
-    digest(
-      s.slice(s.indexOf('float inner='), s.indexOf('void main(){vec2 xy')),
-    ),
-  ).toBe('649b2f8b03981dbd57b3ddab7a02979b6ac52520eace0290a48ad4c3c5a26576');
+  const evidence = execFileSync(
+    process.execPath,
+    ['--experimental-strip-types', 'scripts/verify-black-hole-fade.mjs'],
+    { encoding: 'utf8' },
+  );
+  expect(evidence).toContain(
+    'exact v35 settled light and preserved original star contribution',
+  );
   expect(s).not.toContain('r*24.+n*12.-flow*5.');
   expect(s).not.toContain('noise(q*17.)');
 });

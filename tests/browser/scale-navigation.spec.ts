@@ -2,6 +2,7 @@ import {
   openScience,
   openUniverseTravel,
   openUniverseControls,
+  revealHomeTools,
 } from './universe-science';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -37,9 +38,24 @@ async function ready(page: Page, reduced = true) {
   });
   await page.goto('/');
   await expect(scene(page)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
-  await page
-    .getByRole('combobox', { name: 'Graphics quality' })
-    .selectOption('BALANCED');
+  const quality = page.getByRole('combobox', { name: 'Graphics quality' });
+  if (
+    await page.evaluate(
+      () =>
+        matchMedia('(max-width: 550px)').matches ||
+        (matchMedia('(pointer: coarse)').matches &&
+          Math.min(screen.width, screen.height) <= 550),
+    )
+  ) {
+    const hub = page.locator('.explore-hud .phone-hub-toggle');
+    await expect(hub).toBeVisible();
+    if ((await hub.getAttribute('aria-expanded')) !== 'true') await hub.click();
+    await expect(hub).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#local-tools')).toBeVisible();
+  }
+  await expect(quality).toBeVisible();
+  await quality.selectOption('BALANCED');
+  await expect(quality).toHaveValue('BALANCED');
   return errors;
 }
 async function orderedBar(page: Page) {
@@ -211,8 +227,12 @@ test('@webgl existing Pause Motion and Hide HUD controls survive the new scale b
 }, info) => {
   test.setTimeout(120000);
   const errors = await ready(page, false);
+  await revealHomeTools(page);
+  await expect(page.locator('#solar-overview-information')).toBeVisible();
   await page.getByRole('button', { name: /^Pause Motion$/i }).click();
   await select(page, 'Earth');
+  await revealHomeTools(page);
+  await expect(page.locator('#solar-overview-information')).toBeVisible();
   await expect(
     page.getByRole('button', { name: /^Resume Motion$/i }),
   ).toHaveAttribute('aria-pressed', 'true');
@@ -251,6 +271,8 @@ test('@webgl existing Pause Motion and Hide HUD controls survive the new scale b
   });
   await select(page, 'Universe');
   await select(page, 'Solar System');
+  await revealHomeTools(page);
+  await expect(page.locator('#solar-overview-information')).toBeVisible();
   await expect(
     page.getByRole('button', { name: /^Resume Motion$/i }),
   ).toHaveAttribute('aria-pressed', 'true');
@@ -258,6 +280,7 @@ test('@webgl existing Pause Motion and Hide HUD controls survive the new scale b
   await expect(
     page.getByRole('button', { name: /^Pause Motion$/i }),
   ).toHaveAttribute('aria-pressed', 'false');
+  await expect(scene(page)).toHaveAttribute('data-motion', 'ANIMATED');
   expect(errors).toEqual([]);
 });
 
@@ -442,6 +465,7 @@ test('non-WebGL six-scale bars preserve information access, disable only local 3
       await expect(await button(page, name)).toBeEnabled();
   };
   await assertAvailableRoutes();
+  await revealHomeTools(page);
   for (const name of ['EDUCATION', 'CATALOG', 'WORLDS', 'SCIENCE'])
     await expect(page.getByRole('button', { name, exact: true })).toBeEnabled();
   for (const name of ['Milky Way', 'Universe'] as const) {
@@ -474,6 +498,7 @@ test('non-WebGL six-scale bars preserve information access, disable only local 3
     await expect(await button(page, name)).toBeFocused();
     await assertAvailableRoutes();
   }
+  await revealHomeTools(page);
   await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
   await expect(page.locator('.education-panel')).toBeVisible();
 });

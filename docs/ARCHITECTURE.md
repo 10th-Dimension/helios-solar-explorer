@@ -4,7 +4,7 @@
 
 `SolarSystemScene.tsx` owns one Three.js renderer, scene, perspective camera, OrbitControls instance, RAF loop and canvas. Solar, stellar and destination groups share this lifecycle. Mode changes and information panels are React state/overlays, not new universes. Cleanup removes listeners/observers and disposes GPU resources.
 
-`page.tsx` owns selection, arrival, travel requests, Catalog, information and interior state. Object selection does not automatically open a large information drawer. The scene communicates compact state, not per-frame React renders.
+`page.tsx` owns selection, arrival, travel requests, Catalog, information and interior state. Opening Catalog in Universe retains the camera/flight context; explicit travel is a separate action. In-app stellar source-record links open the snapshot in a dialog over the current scene, whilst standalone source-record routes still render the same evidence. Object selection does not automatically open a large information drawer. The scene communicates compact state, not per-frame React renders.
 
 Renderer initialization failure is an explicit capability state. It invalidates pending stellar/approach/lesson requests and guards late callbacks. Catalog evidence and world information remain readable; unsupported travel is disabled. Education offers its written route without manufacturing observed arrival. Closing destination information only changes information visibility, not camera/selection state.
 
@@ -32,7 +32,7 @@ No ChatGPT account, Sites project, original deployment manifest, database bindin
 
 `science.ts` derives a claim graph from preserved records and central references. Confidence, verification status and source dates are separate. `SourceInspector` uses native disclosures without fetching scientific data during browsing.
 
-`education.ts` holds four lesson definitions and a pure reducer with versioned, validated persistence. `EducationPanel` owns the accessible UI, local-only storage and observed-target gates. Its navigation adapter in page.tsx reuses ordinary travel/interior/comparison requests, applies layers after actual arrival and never creates a renderer. Explicit written alternatives support learning without the canvas.
+`readingLibrary.ts`, `readingSolar.ts` and `readings/*.ts` hold nine independent stories, each with three sections and three optional questions. `EducationPanel` owns reader state, the library, scene/reading switch, focus and sizing. `ReadThroughLesson` displays the full text, references and answer-specific feedback. The `page.tsx` adapter reuses existing world, stellar, exoplanet and galaxy travel; selected interior layers are applied after arrival. Opening the reader does not navigate. Core reading and questions remain available without WebGL. Reader open/close and Catalog open/close are overlay operations, not permission to move the camera. Reader keyboard handling must remain isolated from the active scene. `education.ts` retains legacy types and the retired classroom data/reducer for compatibility; these no longer drive the Education menu.
 
 `AccessibleDialog` uses native focus containment, inert background and focus restoration. Hidden drawers are inert; form/panel keys do not trigger scene shortcuts. An animation clock honors system reduced motion and PAUSE MOTION while retaining manual navigation. Low-frequency DOM diagnostics report render resources and bounded frame samples; they are not remote analytics or a GPU benchmark.
 
@@ -44,7 +44,7 @@ No ChatGPT account, Sites project, original deployment manifest, database bindin
 
 ## Verification boundaries
 
-Source/data tests establish deterministic invariants, not visual quality. Production build establishes compilation, not runtime correctness. The automated [browser suite](BROWSER_TESTING.md) checks the exercised interaction paths, including lesson persistence, fallback and reduced motion. It establishes only those paths. CPU label-layout measurements are not FPS/GPU benchmarks. Sustained performance, long-session memory behavior and broad accessibility coverage remain future work.
+Source/data tests establish deterministic invariants, not visual quality. Production build establishes compilation, not runtime correctness. The automated [browser suite](BROWSER_TESTING.md) checks the exercised interaction paths, including the reader, fallback and reduced motion. It establishes only those paths. CPU label-layout measurements are not FPS/GPU benchmarks. Sustained performance, long-session memory behavior and broad accessibility coverage remain future work.
 
 ## From a local scene to the atlas
 

@@ -51,6 +51,8 @@ next-env.d.ts
 # browser verification
 /playwright-report/
 /test-results/
+/playwright-report-dolly/
+/test-results-dolly/
 
 # Local capture, hosting and development state
 .dev.vars*

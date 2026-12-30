@@ -1,5 +1,9 @@
 # Planet appearance polish
 
+## Renderer quality and continuity
+
+The combined renderer retains the credited observation-map files below. Images are downsampled from the original source for the active graphics tier (capped by the source dimensions and GPU limit), not incrementally resized from an already lower-resolution tier. The globe and other samplers use the same texture handle. Procedural surface/cloud refinements, filters and materials remain illustrative; they add no observational resolution or new historic imagery. The source map, acquisition date, credit and reuse terms remain unchanged.
+
 ## Observation maps
 
 - `public/planet-maps/mars-viking-jpl.jpg`: original 1440 x 720 NASA/JPL Solar System Simulator map, from Viking images processed by USGS. Credit: Caltech/JPL/USGS. Source and download: https://space.jpl.nasa.gov/tmaps/mars.html and https://space.jpl.nasa.gov/tmaps/pix/mar0kuu2.jpg . Historical colour/albedo mosaic with baked-in relief shading, not current weather or a height field.

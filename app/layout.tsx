@@ -26,6 +26,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
+  icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' } },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://helios-solar-explorer.eager-ape-4538.chatgpt.site/',
   ),

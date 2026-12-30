@@ -1,8 +1,31 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import {
+  educationReducer,
+  initialEducationSession,
+  EDUCATION_STORAGE_KEY,
+} from '../../app/education';
 import { revealHomeTools } from './universe-science';
-import { expect, test, type Page, type Locator } from '@playwright/test';
-import { EDUCATION_STORAGE_KEY, lessons } from '../../app/education';
 
-async function openEducation(page: Page, no3d = true) {
+const ids = [
+  'solar-scales',
+  'mars-pressure',
+  'jupiter-jets',
+  'solar-sound',
+  'nearby-parallax',
+  'weighing-exoplanets',
+  'nebulae-hidden-stars',
+  'andromeda-cepheid-distance',
+  'eht-nearer-harder-to-image',
+];
+const card = (panel: Locator, id: string) =>
+  panel.locator('[data-reading-id="' + id + '"]');
+const educationButton = (page: Page) =>
+  page.getByRole('button', { name: 'EDUCATION', exact: true });
+const allLessons = (panel: Locator) =>
+  panel.getByRole('button', { name: 'All lessons', exact: true });
+const scene = (page: Page) => page.locator('.solar-scene');
+
+async function library(page: Page, no3d = true) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   if (no3d)
@@ -18,596 +41,286 @@ async function openEducation(page: Page, no3d = true) {
     });
   await page.goto('/');
   await revealHomeTools(page);
-  if (!no3d) {
-    await page
-      .getByRole('combobox', { name: 'Graphics quality' })
-      .selectOption('BALANCED');
-    await expect(page.locator('.solar-scene')).toHaveAttribute(
-      'data-draw-calls',
-      /[1-9]\d*/,
-    );
-  }
-  await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
+  if (no3d) await expect(page.locator('.webgl-fallback')).toBeVisible();
+  else await expect(scene(page)).toHaveAttribute('data-draw-calls', /[1-9]\d*/);
+  await educationButton(page).click();
   const panel = page.getByRole('complementary', { name: 'Education Mode' });
-  await expect(panel.locator('.education-lesson-card')).toHaveCount(
-    lessons.length,
-  );
+  await expect(panel).toHaveAttribute('data-view', 'library');
+  await expect(panel.locator('[data-reading-id]')).toHaveCount(9);
   return { panel, errors };
 }
-async function stage(panel: Locator, title: string) {
-  await panel.locator('.education-outline-toggle').click();
-  await panel
-    .getByRole('navigation', { name: 'Lesson stage map' })
-    .getByRole('button', { name: title, exact: false })
-    .click();
-  await expect(
-    panel.getByRole('heading', { name: title, exact: true }),
-  ).toBeFocused();
-}
-async function progress(page: Page) {
-  return page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? '{}'),
-    EDUCATION_STORAGE_KEY,
-  );
-}
-async function fits(page: Page, target: Locator) {
-  const box = await target.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-}
 
-test('education polish: desktop entries fit the library and remain reachable on short screens', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const { panel, errors } = await openEducation(page);
-  const reading = panel.locator('#education-reading');
-  const entries = lessons.map((lesson) =>
-    panel.getByRole('button', {
-      name: `Start lesson: ${lesson.title}`,
-      exact: true,
-    }),
-  );
-  for (const entry of entries) {
-    await fits(page, entry);
-    await expect(entry).toBeInViewport({ ratio: 0.99 });
-  }
-  await page.screenshot({
-    path: testInfo.outputPath('education-library-desktop.png'),
-  });
-  // At laptop height the teacher guide and cards share a scrollable reading pane.
-  // Require each action to be fully reachable without scrolling the whole page.
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(reading).toHaveCSS('overflow-y', 'auto');
-  for (const entry of entries) {
-    await entry.scrollIntoViewIfNeeded();
-    await fits(page, entry);
-    await expect(entry).toBeInViewport({ ratio: 0.99 });
-    await expect(entry).toBeEnabled();
-    expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  }
-  await entries[0].scrollIntoViewIfNeeded();
-  const first = panel.locator('.education-lesson-card').first();
-  await first.getByText('About this journey', { exact: true }).click();
-  for (const objective of lessons[0].objectives)
-    await expect(first).toContainText(objective);
-  expect(errors).toEqual([]);
-});
-
-test('education polish: browsing, resume, replacement confirmation and all-stage completion are independent', async ({
+test('Education 01: a valid saved classroom session cannot restore the old menu or be erased', async ({
   page,
 }) => {
-  const lesson = lessons.find((item) => item.id === 'inside-the-sun')!;
-  const { panel, errors } = await openEducation(page);
-  await panel
-    .getByRole('button', { name: `Start lesson: ${lesson.title}` })
-    .click();
-  await stage(panel, lesson.stages.at(-1)!.title);
-  await panel
-    .getByRole('button', { name: 'Use this alternative for this stage' })
-    .click();
-  await panel.getByRole('radio').first().check();
-  await expect(
-    panel.getByRole('button', { name: 'Complete lesson', exact: true }),
-  ).toHaveCount(0);
-  await panel
-    .getByRole('button', { name: 'Continue unfinished stage' })
-    .click();
-  await expect(
-    panel.getByRole('heading', { name: lesson.stages[0].title, exact: true }),
-  ).toBeFocused();
-  await panel
-    .getByRole('button', { name: 'Lesson library', exact: true })
-    .click();
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Inside the Planets',
-      exact: true,
-    })
-    .click();
-  await expect(
-    panel.getByRole('region', { name: 'Confirm changing lesson' }),
-  ).toBeVisible();
-  await panel.getByRole('button', { name: 'Keep current lesson' }).click();
-  await panel
-    .getByRole('button', {
-      name: `Resume lesson: ${lesson.title}`,
-      exact: true,
-    })
-    .click();
-  expect((await progress(page)).alternativeStageIds).toEqual([
-    lesson.stages.at(-1)!.id,
-  ]);
-  await panel
-    .getByRole('button', { name: 'Pause lesson', exact: true })
-    .click();
-  await page.reload();
-  await revealHomeTools(page);
-  await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
-  await panel
-    .getByRole('button', { name: 'Resume lesson', exact: true })
-    .click();
-  for (const item of lesson.stages.slice(0, -1).reverse()) {
-    await stage(panel, item.title);
+  const started = educationReducer(initialEducationSession(), {
+    type: 'start',
+    lessonId: 'inside-the-planets',
+  });
+  const saved = JSON.stringify(
+    educationReducer(started, { type: 'alternative' }),
+  );
+  expect(started.lessonId).toBe('inside-the-planets');
+  // Seed just once per browser context: a reload cannot conceal deletion of the old record.
+  await page.addInitScript(
+    ({ key, value }) => {
+      if (!sessionStorage.getItem('helios.qa.education.seeded')) {
+        localStorage.setItem(key, value);
+        sessionStorage.setItem('helios.qa.education.seeded', '1');
+      }
+    },
+    { key: EDUCATION_STORAGE_KEY, value: saved },
+  );
+  const { panel, errors } = await library(page);
+  expect(
     await panel
-      .getByRole('button', { name: 'Use this alternative for this stage' })
-      .click();
-    await panel.getByRole('radio').first().check();
-  }
-  await panel
-    .getByRole('button', { name: 'Complete lesson', exact: true })
-    .click();
-  await expect(panel).toContainText(
-    'Finishing a journey records participation, not a perfect score.',
-  );
-  expect((await progress(page)).attemptCompleted).toBe(true);
-  await page.reload();
-  await revealHomeTools(page);
-  await page.getByRole('button', { name: 'EDUCATION', exact: true }).click();
-  await expect(
-    panel.getByRole('heading', { name: 'Lesson complete', exact: true }),
-  ).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
-test('education polish: long evidence never hides the route to alternatives or questions', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  const { panel, errors } = await openEducation(page);
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Inside the Planets',
-      exact: true,
-    })
-    .click();
-  const flow = panel.getByRole('navigation', {
-    name: 'Current stage sections',
-  });
-  await flow.getByRole('button', { name: /Read/ }).click();
-  await panel.locator('.source-inspector > summary').click();
-  await expect(panel.locator('.source-inspector-body')).toBeVisible();
-  await flow.getByRole('button', { name: /Check/ }).click();
-  await expect(panel.getByRole('radio').first()).toBeFocused();
-  await fits(page, panel.getByRole('radio').first());
-  await panel.getByRole('radio').first().check();
-  await expect(panel.locator('.education-feedback')).toContainText('Not quite');
-  await panel.locator('.education-next-hint').click();
-  await expect(panel.locator('.education-alternative > summary')).toBeFocused();
-  await panel
-    .getByRole('button', { name: 'Use this alternative for this stage' })
-    .click();
-  const next = panel.getByRole('button', { name: /^Next stage/ });
-  await expect(next).toBeEnabled();
-  await expect(next).toBeFocused();
-  await flow.getByRole('button', { name: /Check/ }).click();
-  await page.screenshot({
-    path: testInfo.outputPath('education-workspace-desktop.png'),
-  });
-  await panel
-    .getByRole('button', { name: 'Retry question', exact: true })
-    .click();
-  await expect(panel.getByRole('radio').first()).toBeFocused();
-  await expect(
-    panel.getByRole('button', { name: /^Next stage/ }),
-  ).toBeDisabled();
-  expect(errors).toEqual([]);
-});
-
-test('education polish: no-question stages keep useful Check navigation', async ({
-  page,
-}) => {
-  const { panel } = await openEducation(page);
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Our Solar System',
-      exact: true,
-    })
-    .click();
-  const unquizzed = lessons[0].stages.find((item) => !item.question)!;
-  await stage(panel, unquizzed.title);
-  await panel
-    .getByRole('navigation', { name: 'Current stage sections' })
-    .getByRole('button', { name: /Check/ })
-    .click();
-  await expect(
-    panel.getByRole('region', { name: 'Check your understanding' }),
-  ).toBeFocused();
-  await expect(panel.locator('.education-no-question')).toBeVisible();
-  await panel.locator('.education-next-hint').click();
-  await panel
-    .getByRole('button', { name: 'Use this alternative for this stage' })
-    .click();
-  const next = panel.getByRole('button', { name: /^Next stage/ });
-  await expect(next).toBeEnabled();
-  await expect(next).toBeFocused();
-  await page.keyboard.press('Enter');
-  await panel.getByRole('button', { name: 'Previous', exact: true }).click();
-  await expect(
-    panel.getByRole('heading', { name: unquizzed.title }),
-  ).toBeFocused();
-  await expect(
-    panel.getByRole('button', { name: 'Use this alternative for this stage' }),
-  ).toBeDisabled();
-});
-
-test('education polish: keyboard resize, stage-map focus and Escape preserve the workspace', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const { panel } = await openEducation(page);
-  await panel
-    .getByRole('button', { name: 'Start lesson: Inside the Sun', exact: true })
-    .click();
-  const handle = panel.getByRole('separator', { name: 'Resize lesson panel' });
-  await handle.focus();
-  const before = Number(await handle.getAttribute('aria-valuenow'));
-  await page.keyboard.press('ArrowLeft');
-  await expect(handle).toHaveAttribute('aria-valuenow', String(before + 24));
-  await page.keyboard.press('Enter');
-  await expect(handle).toHaveAttribute('aria-valuenow', '620');
-  const toggle = panel.locator('.education-outline-toggle');
-  await toggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('Escape');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(toggle).toBeFocused();
-  await stage(panel, lessons[1].stages[0].title);
-  await expect(
-    panel.getByRole('heading', {
-      name: lessons[1].stages[0].title,
-      exact: true,
-    }),
-  ).toBeFocused();
-  await expect(panel).toBeVisible();
-});
-
-for (const width of [390, 320])
-  test(`education polish: ${width}px written route is readable without horizontal overflow`, async ({
-    page,
-  }, testInfo) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const { panel, errors } = await openEducation(page);
-    await fits(
-      page,
-      panel.getByRole('button', {
-        name: 'Start lesson: Our Solar System',
-        exact: true,
-      }),
-    );
-    await panel
-      .getByRole('button', {
-        name: 'Start lesson: Inside the Sun',
-        exact: true,
-      })
-      .click();
-    await expect(panel.locator('.education-alternative')).toHaveAttribute(
-      'open',
-      '',
-    );
-    await panel.locator('.education-next-hint').click();
-    const alternative = panel.getByRole('button', {
-      name: 'Use this alternative for this stage',
-    });
-    await alternative.press('Enter');
-    await expect(alternative).toBeDisabled();
-    await alternative.evaluate((button: HTMLButtonElement) => button.click());
-    await expect(
-      panel.getByRole('status').filter({
-        hasText: 'Written alternative recorded for this stage.',
-      }),
-    ).toBeVisible();
-    await expect(panel.getByRole('radio').first()).toBeFocused();
-    await expect(panel.getByRole('radio').first()).not.toBeChecked();
-    const stageId = lessons[1].stages[0].id;
-    await expect
-      .poll(async () => (await progress(page)).alternativeStageIds)
-      .toEqual([stageId]);
-    expect((await progress(page)).observedStageIds).not.toContain(stageId);
-    await fits(page, panel.getByRole('radio').first());
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
+      .locator('[data-reading-id]')
+      .evaluateAll((elements) =>
+        elements.map((e) => e.getAttribute('data-reading-id')),
       ),
-    ).toBe(true);
-    const header = await page.locator('.explore-hud').boundingBox();
-    const bounds = await panel.boundingBox();
-    expect(bounds!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
-    await page.screenshot({
-      path: testInfo.outputPath(`education-written-${width}.png`),
-    });
-    await page.keyboard.press('Escape');
-    await expect(panel).toHaveCount(0);
-    await expect.poll(async () => (await progress(page)).status).toBe('paused');
-    expect((await progress(page)).alternativeStageIds).toEqual([stageId]);
+  ).toEqual(ids);
+  await expect(
+    panel.getByText(
+      /Start where you left off|Teacher guide|Start lesson: Inside the Planets/i,
+    ),
+  ).toHaveCount(0);
+  await card(panel, ids[8]).click();
+  await expect(panel.getByRole('article')).toBeVisible();
+  await expect(panel.getByRole('group')).toHaveCount(3);
+  await allLessons(panel).click();
+  await expect(card(panel, ids[8])).toBeFocused();
+  await page.reload();
+  await revealHomeTools(page);
+  await educationButton(page).click();
+  await expect(panel).toHaveAttribute('data-view', 'library');
+  expect(
+    await page.evaluate(
+      (key) => localStorage.getItem(key),
+      EDUCATION_STORAGE_KEY,
+    ),
+  ).toBe(saved);
+  expect(errors).toEqual([]);
+});
+
+for (const [name, width, height] of [
+  ['desktop', 1280, 720],
+  ['phone', 390, 844],
+  ['landscape', 844, 390],
+] as const) {
+  test(
+    'Education 02 ' +
+      name +
+      ': every card is reachable and text/questions fit without horizontal scrolling',
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const { panel, errors } = await library(page);
+      for (const id of ids) {
+        const target = card(panel, id);
+        await target.scrollIntoViewIfNeeded();
+        await expect(target).toBeInViewport({ ratio: 0.9 });
+      }
+      await card(panel, ids[8]).press('Enter');
+      const region = panel.getByRole('region', { name: 'Lesson workspace' });
+      await expect(region).toBeVisible();
+      const last = region.getByRole('button', {
+        name: 'Back to the lesson library',
+      });
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ ratio: 0.9 });
+      expect(
+        await region.evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+      ).toBe(true);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth + 1 &&
+            scrollY === 0,
+        ),
+      ).toBe(true);
+      await last.click();
+      await expect(card(panel, ids[8])).toBeFocused();
+      expect(errors).toEqual([]);
+    },
+  );
+}
+
+test('Education 03: minimize, expand, Escape, keyboard resizing, and card focus preserve the reading workspace', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 850 });
+  const { panel, errors } = await library(page);
+  await card(panel, 'mars-pressure').press('Enter');
+  const label = await cardNameFromHeading(panel);
+  const heading = panel.getByRole('heading', { name: label, exact: true });
+  await expect(heading).toBeFocused();
+  const handle = panel.getByRole('separator', { name: 'Resize lesson panel' });
+  await handle.press('Home');
+  await expect(handle).toHaveAttribute('aria-valuenow', '380');
+  await handle.press('ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '404');
+  await handle.press('Enter');
+  await expect(handle).toHaveAttribute('aria-valuenow', '620');
+  const field = panel.locator('fieldset').last();
+  await field.getByRole('radio').first().check();
+  await expect(field.getByRole('status')).not.toBeEmpty();
+  const value = await field.locator('input:checked').inputValue();
+  const region = panel.getByRole('region', { name: 'Lesson workspace' });
+  const top = await region.evaluate((e) => e.scrollTop);
+  await panel.getByRole('button', { name: 'Minimize', exact: true }).click();
+  await expect(panel).toHaveAttribute('data-view', 'minimized');
+  await expect(panel.locator('#education-reading')).toHaveJSProperty(
+    'inert',
+    true,
+  );
+  await panel.getByRole('button', { name: 'Expand education' }).press('Escape');
+  await expect(region).toBeVisible();
+  await expect(field.locator('input:checked')).toHaveValue(value);
+  await expect
+    .poll(() => region.evaluate((e) => e.scrollTop))
+    .toBeCloseTo(top, 0);
+  await allLessons(panel).click();
+  await expect(card(panel, 'mars-pressure')).toBeFocused();
+  await card(panel, 'mars-pressure').press('Escape');
+  await expect(panel).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+async function cardNameFromHeading(panel: Locator) {
+  return (await panel.locator('h2').innerText()).trim();
+}
+
+const trips = [
+  ['solar-scales', 0, 'world', 'jupiter'],
+  ['solar-scales', 1, 'world', 'venus'],
+  ['mars-pressure', 0, 'world', 'mars'],
+  ['jupiter-jets', 0, 'world', 'jupiter'],
+  ['solar-sound', 0, 'interior', 'sun'],
+  ['nearby-parallax', 0, 'star', 'proxima-centauri'],
+  ['weighing-exoplanets', 0, 'planet', 'proxima-centauri-b'],
+  ['nebulae-hidden-stars', 0, 'galaxy', 'pillars-of-creation'],
+  ['nebulae-hidden-stars', 1, 'galaxy', 'cosmic-cliffs'],
+  ['andromeda-cepheid-distance', 0, 'galaxy', 'm31'],
+  ['eht-nearer-harder-to-image', 0, 'galaxy', 'sgr-a'],
+  ['eht-nearer-harder-to-image', 1, 'galaxy', 'm87-bh'],
+] as const;
+
+// Software-WebGL fixture creation can consume >80s before a page exists.
+// Keep the strict configured per-assertion timeout; allow setup plus real travel/return.
+test.describe('actual Education scene trips', () => {
+  test.describe.configure({ timeout: 210000 });
+  for (const [id, index, kind, destination] of trips) {
+    test(
+      '@webgl Education 04 ' +
+        id +
+        ' actually reaches ' +
+        destination +
+        ' and retains its story',
+      async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const { panel, errors } = await library(page, false);
+        await card(panel, id).click();
+        const title = await cardNameFromHeading(panel);
+        const question = panel.locator('fieldset').first();
+        await question.getByRole('radio').first().check();
+        const choice = await question.locator('input:checked').inputValue();
+        await panel.locator('.reading-scene').nth(index).click();
+        if (kind === 'galaxy') {
+          await expect(scene(page)).toHaveAttribute(
+            'data-galaxy-view',
+            destination,
+          );
+          await expect(scene(page)).toHaveAttribute('data-galaxy-target', '');
+          await expect(page.locator('.galaxy-status')).toContainText(
+            'Exploring',
+          );
+          await expect(panel).toHaveAttribute('data-view', 'scene');
+        } else if (kind === 'star' || kind === 'planet') {
+          await expect(scene(page)).toHaveAttribute(
+            'data-destination-anchor',
+            'proxima-centauri',
+          );
+          if (kind === 'planet')
+            await expect(scene(page)).toHaveAttribute(
+              'data-destination-focus',
+              destination,
+            );
+          else
+            await expect(scene(page)).toHaveAttribute(
+              'data-destination-focus',
+              '',
+            );
+        } else {
+          await expect(scene(page)).toHaveAttribute(
+            'data-solar-focus',
+            destination,
+          );
+          if (kind === 'interior')
+            await expect(
+              page.locator('.interior-inspector .active-layer-note strong'),
+            ).toContainText(/convect/i);
+        }
+        const read = panel.getByRole('button', {
+          name: 'Read lesson',
+          exact: true,
+        });
+        if (await read.isVisible()) await read.click();
+        await expect(
+          panel.getByRole('article', { name: title, exact: true }),
+        ).toBeVisible();
+        await expect(question.locator('input:checked')).toHaveValue(choice);
+        await allLessons(panel).click();
+        await expect(card(panel, id)).toBeFocused();
+        expect(errors).toEqual([]);
+      },
+    );
+  }
+
+  test('@webgl Education 05: a reading can return from a Universe nebula straight to a different Solar reading target', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { panel, errors } = await library(page, false);
+    await card(panel, 'nebulae-hidden-stars').click();
+    await panel.locator('.reading-scene').first().click();
+    await expect(scene(page)).toHaveAttribute(
+      'data-galaxy-view',
+      'pillars-of-creation',
+    );
+    await expect(scene(page)).toHaveAttribute('data-galaxy-target', '');
+    await expect(page.locator('.galaxy-status')).toContainText('Exploring');
+    await panel
+      .getByRole('button', { name: 'Read lesson', exact: true })
+      .click();
+    await allLessons(panel).click();
+    await card(panel, 'solar-scales').click();
+    await panel.locator('.reading-scene').first().click();
+    await expect(page.locator('.galaxy-interface')).toHaveCount(0);
+    await expect(scene(page)).toHaveAttribute('data-solar-focus', 'jupiter');
+    await expect(page.locator('.solar-scene canvas')).toHaveCount(1);
     expect(errors).toEqual([]);
   });
+}); // actual Education scene trips
 
-test('@webgl education polish: mobile scene retains the task and a direct written route', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const { panel, errors } = await openEducation(page, false);
-  await panel
-    .getByRole('button', { name: 'Start lesson: Inside the Sun', exact: true })
-    .click();
-  await panel.locator('.education-travel').click();
-  const guide = panel.getByRole('region', { name: 'Current scene task' });
-  await expect(guide).toContainText(lessons[1].stages[0].instruction);
-  await expect(panel).toHaveAttribute('data-view', 'scene');
-  await expect(page.locator('.interior-inspector')).toBeVisible();
-  await expect(guide).toContainText('Exploration recorded');
-  await fits(page, guide);
-  await page.screenshot({
-    path: testInfo.outputPath('education-mobile-scene.png'),
-  });
-  await guide.getByRole('button', { name: 'Go to question' }).click();
-  await expect(panel.getByRole('radio').first()).toBeFocused();
-  await expect(panel).toHaveAttribute('data-view', 'lesson');
-  await panel.getByRole('button', { name: 'View scene', exact: true }).click();
-  await panel.getByRole('button', { name: 'Read lesson', exact: true }).click();
-  await expect(page.locator('.solar-scene canvas')).toHaveCount(1);
-  expect(errors).toEqual([]);
-});
-
-test('@webgl education polish: switching topics during travel cannot open a stale interior', async ({
+test("@webgl Education 06: switching stories cancels the retired story's pending exoplanet child selection", async ({
   page,
 }) => {
   await page.clock.install();
-  const { panel, errors } = await openEducation(page, false);
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Inside the Planets',
-      exact: true,
-    })
-    .click();
+  const { panel, errors } = await library(page, false);
+  await card(panel, 'weighing-exoplanets').click();
   await page.clock.pauseAt(
     new Date(await page.evaluate(() => Date.now() + 1000)),
   );
-  await panel.locator('.education-travel').click();
-  await expect(page.locator('.spatial-travel')).toHaveCount(1);
-  await stage(panel, lessons[2].stages[1].title);
-  await page.clock.fastForward(4000);
-  await expect(page.locator('.interior-inspector')).toHaveCount(0);
-  expect((await progress(page)).observedStageIds).not.toContain(
-    lessons[2].stages[1].id,
-  );
-  await panel.locator('.education-travel').click();
-  await panel
-    .getByRole('button', { name: 'Pause lesson', exact: true })
-    .click();
-  await page.clock.fastForward(4000);
-  await expect(page.locator('.interior-inspector')).toHaveCount(0);
-  await panel
-    .getByRole('button', { name: 'Resume lesson', exact: true })
-    .click();
-  await panel.locator('.education-travel').click();
-  await expect(page.locator('.interior-inspector')).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
-test('@webgl education polish: leaving a planet topic cancels its delayed selection and approach', async ({
-  page,
-}) => {
-  await page.clock.install();
-  const { panel, errors } = await openEducation(page, false);
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Beyond Our Solar System',
-      exact: true,
-    })
-    .click();
-  await stage(panel, lessons[3].stages[1].title);
-  await page.clock.pauseAt(
-    new Date(await page.evaluate(() => Date.now() + 1000)),
-  );
-  await panel.locator('.education-travel').click();
-  await panel.locator('.education-travel').click();
-  await stage(panel, lessons[3].stages[2].title);
+  await panel.locator('.reading-scene').click();
+  await allLessons(panel).click();
+  await card(panel, 'mars-pressure').click();
   await page.clock.fastForward(12000);
   await expect(
     page.getByRole('region', {
       name: 'Proxima Centauri b exoplanet selection',
     }),
   ).toHaveCount(0);
-  expect((await progress(page)).observedStageIds).not.toContain(
-    lessons[3].stages[1].id,
+  await expect(scene(page)).not.toHaveAttribute(
+    'data-destination-focus',
+    'proxima-centauri-b',
   );
-  await expect(page.locator('.solar-scene canvas')).toHaveCount(1);
-  expect(errors).toEqual([]);
-});
-
-test('education polish: landscape reading, stage map and completion controls stay usable', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 844, height: 390 });
-  const { panel, errors } = await openEducation(page);
-  await panel
-    .getByRole('button', { name: 'Start lesson: Inside the Sun', exact: true })
-    .click();
-  await panel.locator('.education-outline-toggle').click();
-  await page.screenshot({
-    path: testInfo.outputPath('education-stage-map-landscape.png'),
-  });
-  await panel
-    .getByRole('navigation', { name: 'Lesson stage map' })
-    .getByRole('button', { name: /Plasma rises and sinks/ })
-    .click();
-  await panel
-    .getByRole('navigation', { name: 'Current stage sections' })
-    .getByRole('button', { name: /Check/ })
-    .click();
-  const firstRadio = panel.getByRole('radio').first();
-  await expect(firstRadio).toBeFocused();
-  await fits(page, firstRadio);
-  expect(
-    await firstRadio.evaluate((element) => {
-      const r = element.getBoundingClientRect();
-      return (
-        element ===
-        document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-      );
-    }),
-  ).toBe(true);
-  await firstRadio.check();
-  await panel.locator('.education-next-hint').click();
-  await panel
-    .getByRole('button', { name: 'Use this alternative for this stage' })
-    .click();
-  await panel.getByRole('button', { name: /^Next stage/ }).click();
-  await expect(
-    panel.getByRole('heading', {
-      name: lessons[1].stages[3].title,
-      exact: true,
-    }),
-  ).toBeFocused();
-  await page.screenshot({
-    path: testInfo.outputPath('education-reading-landscape.png'),
-  });
-  expect(errors).toEqual([]);
-});
-
-test('@webgl education polish: landscape scene guide and interior occupy separate usable columns', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const { panel, errors } = await openEducation(page, false);
-  await panel
-    .getByRole('button', { name: 'Start lesson: Inside the Sun', exact: true })
-    .click();
-  await panel.locator('.education-travel').click();
-  const inspector = page.locator('.interior-inspector');
-  await expect(inspector).toBeVisible();
-  await expect(panel).toHaveAttribute('data-view', 'scene');
-  await fits(page, panel);
-  await fits(page, inspector);
-  const left = (await inspector.boundingBox())!,
-    right = (await panel.boundingBox())!;
-  expect(left.x + left.width).toBeLessThanOrEqual(right.x);
-  const hud = (await page.locator('.explore-hud').boundingBox())!;
-  expect(left.y).toBeGreaterThan(hud.y + hud.height);
-  expect(left.width).toBeLessThanOrEqual(340);
-  expect(right.width).toBeLessThanOrEqual(300);
-  expect(right.height).toBeLessThanOrEqual(190);
-  expect(
-    (await panel.locator('.education-header').boundingBox())!.height,
-  ).toBeLessThanOrEqual(60);
-  // Panels merely not overlapping is insufficient: preserve a central area
-  // large enough to orbit the actual object, not a thin strip of exposed sky.
-  const dragRegion = {
-    x: left.x + left.width + 12,
-    y: Math.max(100, hud.y + hud.height + 24),
-    width: right.x - (left.x + left.width) - 24,
-    height: 180,
-  };
-  expect(dragRegion.width).toBeGreaterThanOrEqual(160);
-  expect(dragRegion.x).toBeLessThan(844 / 2);
-  expect(dragRegion.x + dragRegion.width).toBeGreaterThan(844 / 2);
-  expect(dragRegion.y + dragRegion.height).toBeLessThan(390);
-  expect(
-    await page.evaluate((area) => {
-      const canvas = document.querySelector('.solar-scene canvas');
-      return [0, 0.5, 1].every((fx) =>
-        [0, 0.5, 1].every(
-          (fy) =>
-            document.elementFromPoint(
-              area.x + area.width * fx,
-              area.y + area.height * fy,
-            ) === canvas,
-        ),
-      );
-    }, dragRegion),
-  ).toBe(true);
-  const scene = page.locator('.solar-scene');
-  const cameraBefore = await scene.getAttribute('data-local-camera');
-  expect(cameraBefore).not.toBeNull();
-  await page.mouse.move(dragRegion.x + 30, dragRegion.y + 50);
-  await page.mouse.down();
-  await page.mouse.move(
-    dragRegion.x + dragRegion.width - 30,
-    dragRegion.y + 90,
-    { steps: 6 },
-  );
-  await page.mouse.up();
-  await expect
-    .poll(() => scene.getAttribute('data-local-camera'))
-    .not.toBe(cameraBefore);
-  await inspector.getByRole('button', { name: /^Convective zone/ }).click();
-  await panel.getByRole('button', { name: 'Read lesson', exact: true }).click();
-  await panel.locator('.education-outline-toggle').click();
-  await panel
-    .getByRole('navigation', { name: 'Lesson stage map' })
-    .getByRole('button', { name: /Plasma rises and sinks/ })
-    .click();
-  await panel.locator('.education-travel').click();
-  await expect(
-    panel.getByRole('region', { name: 'Current scene task' }),
-  ).toContainText('Exploration recorded');
-  await page.screenshot({
-    path: testInfo.outputPath('education-scene-landscape.png'),
-  });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await fits(page, panel);
-  await fits(page, inspector);
-  expect(
-    (await panel.locator('.education-header').boundingBox())!.height,
-  ).toBeLessThanOrEqual(60);
-  expect((await panel.boundingBox())!.height).toBeLessThanOrEqual(190);
-  await page.screenshot({
-    path: testInfo.outputPath('education-scene-resized-portrait.png'),
-  });
-  expect(errors).toEqual([]);
-});
-
-test('@webgl education polish: desktop stage map stays named and resizable beside its live scene', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const { panel, errors } = await openEducation(page, false);
-  await panel
-    .getByRole('button', {
-      name: 'Start lesson: Inside the Planets',
-      exact: true,
-    })
-    .click();
-  await panel.locator('.education-travel').click();
-  await expect(page.locator('.interior-inspector')).toBeVisible();
-  await panel.locator('.education-outline-toggle').click();
-  await expect(
-    panel
-      .getByRole('navigation', { name: 'Lesson stage map' })
-      .getByRole('button'),
-  ).toHaveCount(lessons[2].stages.length);
-  await page.screenshot({
-    path: testInfo.outputPath('education-stage-map-desktop.png'),
-  });
-  await expect(page.locator('.solar-scene canvas')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

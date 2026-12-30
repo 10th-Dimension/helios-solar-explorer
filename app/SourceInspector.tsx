@@ -128,7 +128,11 @@ export function SourceInspector({
                           rel="noopener noreferrer"
                         >
                           {source.title} <span aria-hidden="true">↗</span>
-                          <span className="sr-only"> (opens in a new tab)</span>
+                          <span className="sr-only">
+                            {source.url.startsWith('/source-record/')
+                              ? ' (opens in a dialog)'
+                              : ' (opens in a new tab)'}
+                          </span>
                         </a>
                         <p>
                           {source.organization}. {source.scope}

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import ts from 'typescript';
 import { blackHoleDiskEmissionGain, blackHoleNucleusScale } from '../app/BlackHoleLens.ts';
 import { blackHoleVisibility } from '../app/cosmicJourney.ts';
 
@@ -56,7 +57,7 @@ assert.equal(sha(canon(post)), '6b7f44ffa16c023acb1f4542daf3c849d35182a95ce23ff8
   'v35 host extinction, final lens blend and canvas alpha are unchanged');
 assert.match(source, /diskEmissionAttenuation: \{ value: 0 \}/, "Unbound shader uniform preserves v35 brightness");
 assert.match(source, /u\.diskEmissionAttenuation\.value = 1 - blackHoleDiskEmissionGain\(visibility\);\s*renderer\.setRenderTarget\(this\.traced\);/);
-const journey = readFileSync(new URL('../app/cosmicJourney.ts', import.meta.url), 'utf8');
+const journey = readFileSync(new URL('../app/cosmicJourney.ts', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const openGravityReference = 'https://arxiv.org/abs/2101.12098';
 assert.equal(journey.split(openGravityReference).length - 1, 1, 'Exactly one reference migrated');
 assert.equal(sha(journey.replace(openGravityReference, 'https://doi.org/10.1051/0004-6361/202040208')),
@@ -68,15 +69,70 @@ const domain = readFileSync(new URL('../app/GalaxyDomain.ts', import.meta.url), 
 assert.ok(canon(domain).includes('this.transit?.retainAtlasContext||(this.transit?.namedGalaxyVisit&&!this.transit.localScale)'));
 assert.ok(canon(domain).includes('t.namedGalaxyVisit?5400:2400'));
 assert.ok(canon(domain).includes('constscenicGalaxyVisit=t.namedGalaxyVisit&&!t.localScale;'));
-for (const [from, until, expected] of [
-  ['  private pose(view:', '  private replaceModel(', '5361d4b465190650520dbe3df8bb7faaa8adeb163dd4fabc713637f501c9ffc5'],
-  ['  render(renderer:', '  private anchorLocalReverse(', 'eb5cc0e70b0a39e076694e72f9e7010ac0a0feced35b400d81edefd1f4748339'],
-  ['  update(now:', '  private projectNebulaRoutes()', '7c07f3f42bcd2894fdf3b8ea31e4a9b288bf31aea47597cb1d79e1395654bce3'],
-]) {
-  const start = domain.indexOf(from), end = domain.indexOf(until, start);
-  assert.ok(start >= 0 && end > start, 'Missing camera/renderer boundary ' + from);
-  assert.equal(sha(domain.slice(start, end)), expected, 'Exact v39 camera/renderer body: ' + from);
+// Verify the exact Wider → Atlas exception, then compare the remaining
+// camera logic with the original baseline. Catalog guards are tested below.
+const liftGuard = "!(t.returnAction === 'wider' && t.to.view === 'atlas') &&";
+assert.equal(domain.split(liftGuard).length, 2);
+assert.ok(canon(domain).includes(canon(
+  "!t.nebulaScale && " + liftGuard + " t.from.view !== t.to.view) this.camera.position.y +=",
+)));
+const domainAst = ts.createSourceFile('GalaxyDomain.ts', domain.replace(liftGuard, ''), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const domainClass = domainAst.statements.find(n => ts.isClassDeclaration(n) && n.name?.text === 'GalaxyDomain');
+assert.ok(domainClass);
+function domainSyntax(n, omissions = new Set()) {
+  if (omissions.has(n)) return undefined;
+  const children = n.getChildren(domainAst).filter(x => x.kind !== ts.SyntaxKind.EndOfFileToken);
+  if (n.kind === ts.SyntaxKind.SyntaxList && children.at(-1)?.kind === ts.SyntaxKind.CommaToken && !children.some(ts.isOmittedExpression)) children.pop();
+  if (!children.length) {
+    return [n.kind, ts.isStringLiteral(n) || ts.isNumericLiteral(n) ? n.text : n.getText(domainAst)];
+  }
+  return [n.kind, ...children.map(x => domainSyntax(x, omissions)).filter(x => x !== undefined)];
 }
+let catalogHoldCode;
+for (const [name, expected] of [
+  ['pose','2fc579976973b26bcbec6676e1645d013e56e9086286ee86ab585027e3dc20c5'],
+  ['render','41035dcad36657bd8dae9b61d7d1ada14ffb3446a14ce2fe97d77e6744ec819c'],
+  ['update','3b7fc50c9b00bca3e2e8998da3ca1aa8ef5ecab54653ce2a09fce44dece3fb5a'],
+]) {
+  const method = domainClass.members.find(n => ts.isMethodDeclaration(n) && n.name?.getText(domainAst) === name);
+  const omitted = new Set();
+  if (name === 'update') {
+    const [open, close] = method.body.statements;
+    assert.ok(ts.isIfStatement(open) && ts.isIfStatement(close));
+    assert.equal(open.expression.getText(domainAst), "document.querySelector('.app-shell.galaxy-active.mode-catalog')");
+    assert.equal(close.expression.getText(domainAst), "this.catalogHeldAt !== null");
+    assert.equal(sha(JSON.stringify(domainSyntax(open))), 'f612f9f8cc35d6239c2aa7fa0b0e9d20e3b68e4676f4533bcd237efb302a1f25', 'Catalog hold guard');
+    assert.equal(sha(JSON.stringify(domainSyntax(close))), '0c472634a18e3fae8ebcd83e445aa90c033d67c694f80fe1574ffa98ed74e3b0', 'Catalog resume guard');
+    omitted.add(open); omitted.add(close);
+    catalogHoldCode = [open, close].map(n => n.getText(domainAst)).join('\n');
+  }
+  assert.equal(sha(JSON.stringify(domainSyntax(method, omitted))), expected, 'Camera/renderer baseline: ' + name);
+}
+assert.ok(catalogHoldCode);
+const browse = Function('document','now', ts.transpileModule(catalogHoldCode, {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText + '\nreturn "continue";');
+for (const newRouteWhileHeld of [false,true]) {
+  let modalOpen = true, blurred = 0, cancelled = 0;
+  const ctx = {
+    lastNow: 800, catalogHeldAt:null, transit:{started:600}, pacingRawDeltaMs:10, pacingClockDeltaMs:10,
+    controls:{ enabled:true, cancelPointerGesture(){cancelled++} }, blur(){blurred++}
+  };
+  const document={querySelector(selector){assert.equal(selector,'.app-shell.galaxy-active.mode-catalog');return modalOpen;}};
+  assert.equal(browse.call(ctx,document,1000), undefined, 'Reading Catalog returns before regular camera update');
+  assert.equal(ctx.catalogHeldAt,800); assert.equal(ctx.lastNow,1000);
+  assert.equal(ctx.controls.enabled,false); assert.equal(ctx.pacingRawDeltaMs,0); assert.equal(ctx.pacingClockDeltaMs,0);
+  assert.equal(blurred,1); assert.equal(cancelled,1);
+  assert.equal(browse.call(ctx,document,2000),undefined);
+  assert.equal(ctx.catalogHeldAt,800); assert.equal(blurred,1); assert.equal(cancelled,1);
+  assert.equal(ctx.transit.started,600);
+  if(newRouteWhileHeld) ctx.transit = {started:2100};
+  modalOpen=false;
+  assert.equal(browse.call(ctx,document,2400),"continue");
+  assert.equal(ctx.catalogHeldAt,null);
+  assert.equal(ctx.transit.started,newRouteWhileHeld?2100:2200,'Frozen flight resumes without expiring; new explicit destination is not shifted');
+  assert.equal(browse.call(ctx,document,2500),"continue");
+  assert.equal(ctx.transit.started,newRouteWhileHeld?2100:2200);
+}
+console.log('PASS: camera and renderer baseline with Wider → Atlas exception verified. Catalog pause/resume guards hold flight and suppress repeated gesture cancellation, including retarget.');
 
 project('gl_FragColor=vec4(host,0.);return;', 'gl_FragColor=texture2D(foreground,uvScreen);return;');
 project('boolcaptured=horizon>0.&&horizon<1e8;floatocclusion=captured?1.:0.;vec3col=captured?',

@@ -82,9 +82,14 @@ test('@webgl Sun approach, interrupted flight, inward return and repeated entry 
     await expect(page.locator('.galaxy-interface')).toHaveCount(0);
     await expect(scene).toHaveAttribute('data-scale', 'LOCAL_STELLAR');
     await expect(scene).toHaveAttribute('data-galaxy-active', 'false');
-    await expect(
-      page.getByRole('button', { name: /^Select / }).first(),
-    ).toBeVisible();
+    for (const name of [
+      'Travel to Home [Our Sun]',
+      'Travel to Proxima Centauri',
+    ]) {
+      const marker = page.getByRole('button', { name, exact: true });
+      await expect(marker).toBeVisible();
+      await expect(marker).toBeEnabled();
+    }
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await openUniverseTravel(page);
@@ -294,6 +299,11 @@ test('@webgl black-hole orbit, scale, quality and straight-light fallback recove
   page,
 }) => {
   test.setTimeout(150000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const scene = page.locator('.solar-scene');
@@ -349,6 +359,46 @@ test('@webgl black-hole orbit, scale, quality and straight-light fallback recove
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(viewport);
+    const shell = page.locator('main');
+    const phoneHub = page.locator('.galaxy-interface .phone-hub-toggle');
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          width: innerWidth,
+          height: innerHeight,
+          narrow: matchMedia('(max-width: 550px)').matches,
+        })),
+      )
+      .toEqual({ ...viewport, narrow: viewport.width <= 550 });
+    const compact = await page.evaluate(
+      () =>
+        matchMedia('(max-width: 550px)').matches ||
+        (matchMedia('(pointer: coarse)').matches &&
+          Math.min(screen.width, screen.height) <= 550),
+    );
+    // This asserts the actual rendered transition; no extra resize, forced input,
+    // CSS manipulation, or renderer error filtering is permitted.
+    if (compact) {
+      await expect(shell).toHaveAttribute(
+        'data-phone-hub',
+        /^(?:open|closed)$/,
+      );
+      await expect(phoneHub).toBeVisible();
+      await openUniverseControls(page);
+      await expect(
+        page.locator('.galaxy-interface .phone-hub-toggle'),
+      ).toHaveAttribute('aria-expanded', 'true');
+    } else {
+      await expect(shell).not.toHaveAttribute('data-phone-hub', /.+/);
+      await expect(phoneHub).toHaveCount(0);
+    }
+    const recenter = page.getByRole('button', {
+      name: 'Recenter',
+      exact: true,
+    });
+    await expect(recenter).toBeVisible();
+    await expect(recenter).toBeEnabled();
+    await recenter.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
         page.locator('.galaxy-navigation button').evaluateAll((buttons) =>
@@ -370,6 +420,11 @@ test('@webgl black-hole orbit, scale, quality and straight-light fallback recove
       )
       .toBe(true);
     await openScience(page);
+    if (viewport.width <= 550) {
+      await expect(
+        page.locator('.galaxy-interface .phone-hub-toggle'),
+      ).toHaveAttribute('aria-expanded', 'false');
+    }
     await page
       .getByRole('button', { name: 'Science & sources', exact: true })
       .click();
@@ -377,23 +432,82 @@ test('@webgl black-hole orbit, scale, quality and straight-light fallback recove
     await page.keyboard.press('Escape');
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  for (let i = 0; i < 5; i++)
-    await page
-      .getByRole('button', { name: 'Approach destination', exact: true })
-      .click();
+  const canvas = scene.locator('canvas');
+  await canvas.focus();
+  await expect(canvas).toBeFocused();
+  const initialRadius = Number(await scene.getAttribute('data-galaxy-radius'));
+  await page.keyboard.press('=');
+  await expect
+    .poll(async () => Number(await scene.getAttribute('data-galaxy-radius')))
+    .toBeLessThan(initialRadius);
+  for (let i = 1; i < 5; i++) await page.keyboard.press('=');
   await expect
     .poll(async () => Number(await scene.getAttribute('data-galaxy-radius')))
     .toBeLessThan(15);
   expect(
     Number(await scene.getAttribute('data-galaxy-radius')),
   ).toBeGreaterThanOrEqual(14);
-  const bounds = await scene.locator('canvas').boundingBox();
-  await page.mouse.move(
-    bounds!.x + bounds!.width * 0.6,
-    bounds!.y + bounds!.height * 0.3,
-  );
+  const bounds = await canvas.boundingBox();
+  const point = {
+    x: bounds!.x + bounds!.width * 0.6,
+    y: bounds!.y + bounds!.height * 0.3,
+  };
+  const wheelHitsCanvas = () =>
+    canvas.evaluate((element, p) => {
+      const hit = document.elementFromPoint(p.x, p.y);
+      return hit === element || Boolean(hit && element.contains(hit));
+    }, point);
+  await page.mouse.move(point.x, point.y);
+  await expect.poll(wheelHitsCanvas).toBe(true);
+  const beforeOutward = Number(await scene.getAttribute('data-galaxy-radius'));
   await page.mouse.wheel(0, 2000);
+  // A single high-delta wheel event is deliberately normalized to 320 pixels.
+  // Check the actual consumed motion before crossing the 65-radius exit.
+  const onePulseRadius = beforeOutward * Math.pow(1.45, 3.2);
+  await expect
+    .poll(async () =>
+      Math.abs(
+        Number(await scene.getAttribute('data-galaxy-radius')) - onePulseRadius,
+      ),
+    )
+    .toBeLessThanOrEqual(0.1);
+  await expect(scene).toHaveAttribute('data-galaxy-view', 'sgr-a');
+  await expect(scene).toHaveAttribute('data-galaxy-target', '');
+  await expect(scene).toHaveAttribute('data-galaxy-navigation-mode', 'ORBIT');
+  const physicalRay = async () => {
+    const camera = new THREE.Vector3().fromArray(
+      (await scene.getAttribute('data-galaxy-camera'))!.split(',').map(Number),
+    );
+    const target = new THREE.Vector3().fromArray(
+      (await scene.getAttribute('data-galaxy-camera-target'))!
+        .split(',')
+        .map(Number),
+    );
+    return camera.sub(target);
+  };
+  const beforeHandoff = await physicalRay();
+  const expectedHostRadius =
+    (beforeHandoff.length() * Math.pow(1.45, 1.2)) / 256;
+  await expect.poll(wheelHitsCanvas).toBe(true);
+  await page.mouse.wheel(0, 120);
   await expect(scene).toHaveAttribute('data-galaxy-view', 'milky-way');
+  await expect(scene).toHaveAttribute('data-galaxy-target', '');
+  await expect(scene).toHaveAttribute(
+    'data-galaxy-navigation-mode',
+    'FREE_ROAM',
+  );
+  await expect
+    .poll(
+      async () =>
+        Math.abs((await physicalRay()).length() - expectedHostRadius) /
+        expectedHostRadius,
+    )
+    .toBeLessThan(0.03);
+  expect(
+    (await physicalRay())
+      .normalize()
+      .distanceTo(beforeHandoff.clone().normalize()),
+  ).toBeLessThan(0.03);
   await openUniverseTravel(page);
   await page
     .locator('.scale-route-controls')
@@ -401,4 +515,5 @@ test('@webgl black-hole orbit, scale, quality and straight-light fallback recove
     .click();
   await expect(page.locator('.galaxy-interface')).toHaveCount(0);
   await expect(scene).not.toHaveAttribute('data-scale', 'GALACTIC');
+  expect(errors).toEqual([]);
 });
